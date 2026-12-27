@@ -108,3 +108,10 @@ Verified checkpoint d4ca0136a4f916e519dce4e8841f0a99a76e2a71. Strict type check,
 
 - Remaining work includes final WebKit and viewport regression, release documentation and deployment.
 - Known issues and limits — Stylized procedural animations. No physical device results yet.
+
+## 7 · Release candidate v0.0.5 and mobile regression
+
+Verified checkpoint 609617f0585c86caf426d7cfcf89f6bf8fa5d8cd. All 69 tests, TypeScript and Vite production build passed. Both browser engines completed the chain. WebKit viewport checks passed at five landscape sizes. Chromium verified skill input, SP and cooldowns across portals and interruption. Documented controls and versioned the release.
+
+- Remaining work includes deployment and live verification, then owner review.
+- Known issues and limits — No lint script. Existing Vite chunk warning. First WebKit combo attempt timed out, two reruns passed. Physical Safari remains untested for this phase.
