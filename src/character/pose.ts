@@ -1,9 +1,6 @@
 import { directions, joints, type Facing, type Joint, type Manifest, type State } from './manifest.ts'
 
-export function facingFor(dx: number, dy: number, previous: Facing): Facing {
-  if (!dx && !dy) return previous
-  return directions[(Math.round(Math.atan2(dx,dy) * 4 / Math.PI) + 8) % 8]!
-}
+export { facingFor } from '../simulation/facing.ts'
 
 export interface Transform { x: number; y: number; angle: number; sx: number; sy: number }
 export interface Quality {
