@@ -21,6 +21,12 @@ const errors: Record<Rejection,string> = {
   invalid:'คำสั่งไม่ถูกต้อง', map:'ใช้ไม่ได้ในพื้นที่นี้', dead:'พ่ายแพ้',
   hostility:'เป้าหมายไม่ถูกต้อง', unknownSkill:'ไม่พบทักษะ',
 }
+// Round up live timers so a positive cooldown never appears ready early.
+// Ignore floating-point noise at exact tenths on the simulation clock.
+export function tenths(seconds:number) {
+  return Math.max(0,Math.ceil(seconds*10-1e-8))
+}
+
 export function skillHud(fight:Combat) {
   const bar = document.querySelector<HTMLElement>('#skills')!
   const hint = document.querySelector<HTMLElement>('#skill-hint')!
@@ -79,7 +85,7 @@ export function skillHud(fight:Combat) {
     if (!hint.hidden && (time>=hintUntil || hintTarget!==fight.player.target)) hint.hidden = true
     let message = ''
     if (c) {
-      const timer = c.reserved ? '✓' : (Math.ceil(Math.max(0,c.until-time)*10)/10).toFixed(1)+'s'
+      const timer = c.reserved ? '✓' : (tenths(c.until-time)/10).toFixed(1)+'s'
       message = c.stage+' HIT COMBO  ›  '+c.next.name.th+'  '+timer
     } else if (time<finishUntil) message = '✦  3 HIT COMBO  ✦'
     if (message!==chain.textContent) {
@@ -90,7 +96,7 @@ export function skillHud(fight:Combat) {
     const next = c?.next.id
     for (const control of controls) {
       const {button,s,timer} = control
-      const ds = Math.ceil(fight.cooldown(s.id)*10-1e-8)
+      const ds = tenths(fight.cooldown(s.id))
       if (control.deciseconds!==ds) {
         control.deciseconds = ds
         timer.hidden = !ds

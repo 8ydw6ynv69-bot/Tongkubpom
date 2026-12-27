@@ -42,6 +42,8 @@ Hidden pages do not advance the clock. The first resumed frame is discarded. Loa
 
 ## Release checks
 
-All 69 Node tests, strict type checking and the Vite build passed. The minified JavaScript is 343.94 KB gzipped compared with 338.75 KB in Phase 02A. The existing Vite chunk warning remains. The project has no lint script.
+All 71 Node tests, strict type checking and the Vite build passed. The minified JavaScript is 343.94 KB gzipped compared with 338.75 KB in Phase 02A. The existing Vite chunk warning remains. The project has no lint script.
 
 Chromium and WebKit completed the chain using emulated touch at 844 × 390. An early WebKit run timed out waiting for stage two. Two later runs reached completion, including the release build. The final WebKit check found no overlap among the controls, location and resource panels at 568 × 320, 667 × 375, 844 × 390, 1024 × 768 and 1366 × 1024. A Chromium keyboard test used Rising Strike and immediately traveled to Silverhaven and back. The return HUD showed 92 SP and 1.5 seconds remaining. A focus interruption canceled a subsequent approach. These checks used headless Linux browsers. Physical Safari frame pacing, thermal behavior and touch comfort require owner verification.
+
+A release smoke trace exposed a possible initial 3.1 s reading from floating-point rounding. The display now uses the same tenth-second rounding for cooldowns and the combo clock. Two early production smoke attempts timed out on the first strike. A trace completed all three stages. The movement allowance now includes the start tick and rounds windup to a full simulation tick, while impact still checks the 36 pixel range. A separate simulation run with critical hits disabled completed 120 of 120 chains with varying slime wander start times. Unrelated obstacles, a late input or an enemy out of reach can still interrupt a chain.
