@@ -18,6 +18,7 @@ export interface CombatEvent {
   comboStage?:number
 }
 interface Request {
+  closing?:boolean
   skill:SkillDefinition
   target:string
 }
@@ -102,7 +103,11 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if (!approach) return false
     const {skill} = approach
     const error = validate(target,skill)
-    if (error || approach.target!==target.id || !pursue(hero,target,now,skill.range)) {
+    // When closing from afar, leave room for a wandering enemy to keep moving
+    // during the windup. The actual reach check at impact remains unchanged.
+    if (!reachable(player,target,skill.range)) approach.closing = true
+    const margin = approach.closing ? Math.min(skill.range*.18,target.stats.speed*skill.impact) : 0
+    if (error || approach.target!==target.id || !pursue(hero,target,now,skill.range-margin)) {
       combo.reset()
       approach = undefined
       walker.cancel()

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import type { Combat } from '../simulation/combat.ts'
 import { monsters } from '../simulation/entities.ts'
+import { skillHud } from './skillHud.ts'
 import { monsterTexture } from './monsters.ts'
 
 function element(id:string) { return document.getElementById(id)! }
@@ -35,7 +36,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   let index = 0
   panel.hidden = false
   target.hidden = true
-  meter(element('mana'),player.sp,player.stats.maxSp,'SP  ')
+  const mana = element('mana')
+  const skills = skillHud(fight)
 
   function update() {
     const now = fight.time
@@ -48,6 +50,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       caption.textContent = fight.attacking ? 'กำลังโจมตี' : 'โจมตี'
     }
     meter(hp,player.hp,player.stats.maxHp,'HP  ')
+    meter(mana,Math.floor(player.sp+1e-9),player.stats.maxSp,'SP  ')
+    skills.update()
     marks.clear()
     ring.clear()
     if (locked && locked.type !== 'player') {
@@ -113,6 +117,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     for (const n of numbers) n.text.destroy()
     marks.destroy()
     ring.destroy()
+    skills.destroy()
     panel.hidden = true
   }
   return {update,destroy}

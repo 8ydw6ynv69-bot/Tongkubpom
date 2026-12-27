@@ -231,3 +231,14 @@ test('chain definitions require contiguous unique stages',()=>{
   assert.throws(()=>skillBook([a,c]))
   assert.throws(()=>skillBook([a,b,{...c,combo:b.combo}]))
 })
+
+test('approach allows a walking slime to keep moving throughout the windup',()=>{
+  const f=setup(field.spawn,{skills:prototypeSkills})
+  cast(f,quick)
+  for(let i=0;!f.execution && i<240;i++)f.update(1/60)
+  assert.ok(f.execution)
+  const s=f.slots[0]
+  s.walker.select({x:-140,y:77})
+  advance(f,.2)
+  assert.equal(hits(f).length,1)
+})
