@@ -329,9 +329,16 @@ export class TownScene extends Phaser.Scene {
     }
     if (this.fight) this.facing = this.fight.player.facing
     if (this.character) {
-      const impact = this.fight?.player.impactAt
-      this.character.pose.swing = impact == null ? 0 :
-        Math.sin(Math.PI*(impact-this.fight!.time)/this.fight!.player.stats.impact)
+      const skill = this.fight?.execution
+      const now = this.fight?.time ?? 0
+      const basic = this.fight?.player
+      const pose = this.character.pose
+      if (skill) {
+        pose.stroke(skill.skill.animation, Math.min(1,(now-skill.start)/skill.skill.windup),
+          Math.max(0,(now-skill.impact)/skill.skill.recovery))
+      } else {
+        pose.stroke('basic', basic?.impactAt == null ? 0 : 1-(basic.impactAt-now)/basic.stats.impact,0)
+      }
       this.character.update(this.facing,walking ? 'walk' : 'idle',delta)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {

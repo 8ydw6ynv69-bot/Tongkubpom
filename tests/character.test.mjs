@@ -120,3 +120,19 @@ test('animation quality does not affect navigation or saved position and zoom', 
     assert.deepEqual(validateSave(save),{...save,position:goal})
   }
 })
+
+test('distinct skill strokes keep the sword on the hand in every direction',()=>{
+  const pose=new Pose(novice)
+  for (const direction of directions) {
+    const angles=new Set()
+    for(const motion of ['sweep','cross','rise']) {
+      pose.stroke(motion,1,.35)
+      pose.advance(direction,'idle',40,standard,true)
+      const {handR,blade}=pose.points
+      assert.deepEqual([blade.x,blade.y],[handR.x,handR.y])
+      assert.ok(Number.isFinite(blade.angle))
+      angles.add(blade.angle)
+    }
+    assert.equal(angles.size,3)
+  }
+})

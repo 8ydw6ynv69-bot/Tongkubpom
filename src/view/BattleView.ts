@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import type { Combat } from '../simulation/combat.ts'
 import { monsters } from '../simulation/entities.ts'
+import { slashEffects } from './effects.ts'
 import { skillHud } from './skillHud.ts'
 import { monsterTexture } from './monsters.ts'
 
@@ -38,6 +39,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   target.hidden = true
   const mana = element('mana')
   const skills = skillHud(fight)
+  const effects = slashEffects(scene)
+  let basicFlash = -Infinity
 
   function update() {
     const now = fight.time
@@ -70,14 +73,19 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       if (event.kind !== 'impact') continue
       const hit = event.target === player.id ? player : slots.find(s=>s.unit.id===event.target)?.unit
       if (!hit) continue
+      if (event.skill) effects.show(event,hit.position)
+      else if (hit!==player) basicFlash = event.time
       const n = numbers[index++ % numbers.length]!
       n.y = hit.position.y - (hit===player ? 55 : 42)
       n.start = event.time
-      n.text.setText('-'+event.amount).setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
-        .setColor(hit===player?'#ff867a':'#fff099')
+      n.text.setText((event.critical?'CRITICAL!\n':'')+'-'+event.amount)
+        .setAlign('center').setScale(event.critical ? 1.12 : 1)
+        .setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
+        .setColor(hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
       flash.set(hit.id,event.time)
     }
     fight.events.length = 0
+    effects.update(now)
     for (const n of numbers) {
       if (!n.text.visible) continue
       const age = now-n.start
@@ -104,7 +112,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
         marks.fillStyle(0xff6263).fillRect(x-17,y-47,34*u.hp/u.stats.maxHp,3)
       }
     }
-    if (locked && flash.has(locked.id)) {
+    if (locked && now-basicFlash<=.16 && flash.has(locked.id)) {
       const {x,y} = locked.position
       marks.lineStyle(3,0xffec86).lineBetween(x-15,y-3,x+18,y-32)
       marks.lineStyle(1.5,0xffffff).lineBetween(x-18,y,x+21,y-35)
@@ -117,6 +125,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     for (const n of numbers) n.text.destroy()
     marks.destroy()
     ring.destroy()
+    effects.destroy()
     skills.destroy()
     panel.hidden = true
   }
