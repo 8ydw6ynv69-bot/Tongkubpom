@@ -36,3 +36,10 @@ Verified checkpoint 743f5065654a33a68be6e9964ef732485f92ee88. 39 tests passed in
 
 - Remaining work includes rendering, HUD, travel after defeat, end-to-end regression and release.
 - Known issues and limits — Player death currently stops the simulation. Scene integration follows.
+
+## 6 · Playable combat HUD and visual feedback
+
+Verified checkpoint 276f8e3f4debabe8cdb4d170c6471decb54c1758. Strict type check, 39 tests and Vite build passed. Chromium at 844 × 390 verified portal entry, manual selection, attack, first hit for 29 damage, defeat and respawn. Added Thai HUD, original temporary art, blade motion, health bars and pooled impact text.
+
+- Remaining work includes browser regression on both engines, tuning, documentation, release verification and deployment.
+- Known issues and limits — Headless testing only. Owner device checks pending. Existing Vite chunk warning.
