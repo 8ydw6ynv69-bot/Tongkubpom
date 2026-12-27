@@ -24,7 +24,7 @@ npm run build
 npm run preview
 ```
 
-The production output is in `dist/`. For a Vercel preview, import the GitHub branch containing this implementation, choose Vite, select Node 24, and use `npm ci`, `npm run build` and output directory `dist`. No backend or environment variables are required.
+The production output is in `dist/`. For production on Vercel, set the production branch for `project-fantasy-camp` to `main`, choose Vite, select Node 24, and use `npm ci`, `npm run build` and output directory `dist`. No backend or environment variables are required.
 
 ## Structure and credits
 
