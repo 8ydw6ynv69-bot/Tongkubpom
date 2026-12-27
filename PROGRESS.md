@@ -80,3 +80,10 @@ Verified checkpoint 2a1b15ce382b9f5a0335a004247af9295c5043ee. Strict type checki
 
 - Remaining work includes skill profiles, combo state, HUD, effects, regression and deployment.
 - Known issues and limits — Execution tested with a fixture. UI feedback follows later.
+
+## 3 · Three Novice melee skills
+
+Verified checkpoint e8e209fc0e51a89d9f194b84b7d06ad10660db1a. Registered Quick Slash, Cross Blade and Rising Strike at 36 world pixels. Ten skill tests passed, including exact normal and critical amounts and one damage event per skill.
+
+- Remaining work includes combo timing, HUD, effects, regression and deployment.
+- Known issues and limits — Core skills are ready for UI binding.
