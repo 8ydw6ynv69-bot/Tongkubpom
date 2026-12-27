@@ -164,3 +164,5 @@ Owner approved Phase 03B. Rollback c47608b3792b3654bac9ea4dafedc92dc7b84103 matc
 A · Added class registry, confirmed Warrior transition, independent Job rewards on the existing kill path, validated ranks, passives and shared skill gating. All 56 focused tests passed.
 
 B · v0.0.9 Job Hall, mobile tree, v5 migration, auto skill filtering and Job farm report integrated. All 105 tests passed including eight new Job tests. Strict type checking and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 verified low-level rejection, Warrior confirmation, reload, locked skills, skill purchases, AUTO lock, 15 Job EXP at Base cap and confirmed reset. Physical iPhone and iPad checks pending. Sword is future metadata only.
+
+Deployment verified · GitHub main 59041195e7c2d8afc61a849bd6809dacb1695104. Vercel FW2tcq3K7NXWLvGXMTaTgkMftkB3 succeeded. Production HTML, CSS and JS returned HTTP 200 and matched the local build byte for byte at https://project-fantasy-camp.vercel.app. This entry remains on phase-03c. Await Game Owner approval.
