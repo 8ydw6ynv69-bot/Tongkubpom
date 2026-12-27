@@ -22,3 +22,10 @@ Verified checkpoint 8f181a8f9e2f89053d7d86edfa59d82ac3f5a57d. 33 tests and type 
 
 - Remaining work includes combat commands, attack impacts, death, HUD, integration and release.
 - Known issues and limits — Simulation only. Retaliation needs hit events in the combat checkpoint.
+
+## 4 · Target commands and fixed-step attack scheduling
+
+Verified checkpoint b809ff1ab557f0c63248daf39a4dddbed0d9b59c. 36 tests and type check passed. Identical swing and impact times at 10, 30, 60 and 120 FPS. Manual and ground commands cancel without resetting cooldowns.
+
+- Remaining work includes damage resolution, respawn, feedback, integration and deployment.
+- Known issues and limits — Impact events have no health effects until checkpoint 5.
