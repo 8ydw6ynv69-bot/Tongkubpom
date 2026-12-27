@@ -156,3 +156,5 @@ Owner approved Phase 03A. Rollback 493828114ee5f133b47ac3074be0ae17e307e19d matc
 A · Derived stats, level-based budgets, validation, resource clamping, combat lock and shared manual/auto combat integration. All 52 focused status, skills, combat and auto tests passed.
 
 B · v0.0.8 mobile preview, apply, cancel, confirmed reset, v4 saves and revised class roadmap integrated. All 97 regression tests, strict typecheck and production build passed. No lint script configured. Vite retains its large chunk warning. Chromium touch emulation at 844×390 and 1024×768 covered v3 migration, preview/cancel, resource preservation, reload, AUTO lock and confirmed reset. Adjusted the short landscape layout, rebuilt and verified LUK and footer access. Physical iPhone/iPad approval pending. No advancement implemented.
+
+Deployment verified · GitHub main c47608b3792b3654bac9ea4dafedc92dc7b84103. Vercel GquRB9LZJZqiY3Cw844i8p2mJTuF succeeded. Production HTML, CSS and JS returned HTTP 200 and matched the local build byte for byte at https://project-fantasy-camp.vercel.app. This entry remains on phase-03b. Await Game Owner approval.
