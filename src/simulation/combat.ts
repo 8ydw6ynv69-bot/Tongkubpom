@@ -3,10 +3,8 @@ import type { Point } from './movement.ts'
 import { createWalker } from './navigation.ts'
 import { createSpawns, pursue, reachable, step, stop, type Fighter } from './spawns.ts'
 
-export type Command =
-  | { kind:'select'; id:string }
-  | { kind:'attack' | 'cancel' }
-  | { kind:'walk'; point:Point }
+import type { Command, Rejection } from './skills.ts'
+export type { Command } from './skills.ts'
 
 export type CombatEvent = {
   kind:'swing' | 'impact' | 'death'
@@ -36,25 +34,37 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
     stop(hero,player.alive?'idle':'dead')
   }
 
+  let rejection: Rejection | null = null
+  function reject(reason: Rejection) {
+    rejection = reason
+    return false
+  }
+
   function command(c: Command): boolean {
-    if (!player.alive || !c) return false
+    rejection = null
+    if (!player.alive) return reject('dead')
+    if (!c) return reject('invalid')
     switch (c.kind) {
       case 'cancel': cancel(); return true
       case 'walk':
         cancel()
-        return !!c.point && Number.isFinite(c.point.x) && Number.isFinite(c.point.y) && walker.select(c.point)
+        if (!c.point || !Number.isFinite(c.point.x) || !Number.isFinite(c.point.y)) return reject('invalid')
+        return walker.select(c.point) || reject('unreachable')
       case 'select': {
         if (player.target === c.id && selected()) return true
         cancel()
-        if (!spawns.slots.some(s=>s.unit.alive && s.unit.id===c.id)) return false
+        const target = spawns.slots.find(s=>s.unit.alive && s.unit.id===c.id)
+        if (!target) return reject('target')
+        if (target.unit.faction===player.faction) return reject('hostility')
         player.target = c.id
         return true
       }
       case 'attack':
-        if (!selected()) return false
+        if (!selected()) return reject('target')
         continuing = true
         return true
-      default: return false
+      case 'cast': return reject('unknownSkill')
+      default: return reject('invalid')
     }
   }
 
@@ -128,7 +138,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
   }
 
   return { player, slots:spawns.slots, command, update, selected, pick, events,
-    get time() { return now }, get attacking() { return continuing } }
+    get rejection() { return rejection }, get time() { return now }, get attacking() { return continuing } }
 }
 
 export type Combat = ReturnType<typeof createCombat>
