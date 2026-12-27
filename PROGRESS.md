@@ -50,3 +50,11 @@ Verified checkpoint df3d114c3b82e60922aa61192663baecf58e7221. Strict type check,
 
 - Remaining work includes production deployment and live HTTP verification, then Game Owner device review.
 - Known issues and limits — WebKit timed out at startup once and passed on rerun. Low headless WebKit FPS and occasional actor overlap warrant device checks. No lint script. Existing Vite bundle warning.
+
+## 8 · Production deployment
+
+Verified release checkpoint df213a22504bac3728138995b47b391df4a6df0b is on main. Its tree matches the tested branch checkpoint d01ae11b4635f6df902179a17907927b2d05784e. All 45 tests passed again after merging. [Vercel deployment](https://vercel.com/for-fun-e23c/project-fantasy-camp/DpT9VT6ps2q3hTmqp2LTUBUAUFaY) succeeded for [production](https://project-fantasy-camp.vercel.app/). The root, CSS, JS, icon and character PNG returned HTTP 200 and matched the build byte for byte. Chromium loaded production files fetched via HTTPS with curl, entered the meadow and defeated a slime. The smoke script was corrected to wait for the visible health bar rather than the zero-height outer section.
+
+- Remaining work includes Game Owner review on iPhone and iPad. Stop at Phase 02A.
+- Known limits include prototype art, overlapping monsters, no physical device measurements and the headless WebKit slowdown. The supplied brief stopped after the section 13 damage formula. Reconcile any additional requirements with the owner.
+- This final log entry lives on the development branch so the production SHA remains the exact verified release.
