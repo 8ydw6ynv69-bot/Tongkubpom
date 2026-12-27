@@ -101,3 +101,10 @@ Verified checkpoint f4bd1198f526cf4f1e916d53b291b8c7ee23c7a8. Sixteen skill test
 
 - Remaining work includes sword animation, effects, mobile regression, performance and deployment.
 - Known issues and limits — Only Chromium has exercised the new HUD so far. The source brief cuts off in section 15.
+
+## 6 · Directional sword motion and pooled impact effects
+
+Verified checkpoint d4ca0136a4f916e519dce4e8841f0a99a76e2a71. Strict type check, build and all 62 tests passed. Each stroke preserves right-hand attachment in eight directions. Chromium touch play verified Cross Blade dealt 51 in one event, and a lethal 71 displayed 3 HIT COMBO.
+
+- Remaining work includes final WebKit and viewport regression, release documentation and deployment.
+- Known issues and limits — Stylized procedural animations. No physical device results yet.
