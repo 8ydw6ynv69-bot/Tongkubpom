@@ -6,3 +6,9 @@ One small original town test map and one placeholder adventurer. 8-direction mov
 
 ## Phase 01 subdivisions
 01A bootstrap and playable test map, keyboard/touch movement, collision, camera. 01B tap pathfinding, zoom, save, responsive polish. 01C one layered sprite experiment and device performance verification. Do not start next subdivision without review.
+
+## Phase 03 — RPG and saves
+
+- 03A approved. Base EXP and levels through Lv.10.
+- 03B introduces Beginner attributes STR, AGI, INT, VIT, WIS and LUK. Three points per Base Level gained, free reset and v4 saves. No advancement in this phase.
+- 03C plans Warrior as the first playable advancement at Lv.10, following Beginner Lv.1–9. The [approved class paths](DESIGN.md#combat-and-classes) cover Knight, Warrior, Mage, Priest, Clown, Craftsman, Hunter and Cook, with advanced paths at Lv.50. Pets remain available to every class.

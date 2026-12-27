@@ -71,3 +71,45 @@ test('manual and auto use derived attack speed, damage, crit and resource limits
     }
   }
 })
+
+import { validateSave, characterSave } from '../src/persistence.ts'
+import { Progression } from '../src/simulation/progression.ts'
+const legacy={version:3,map:'greenleaf_meadow',position:{x:-219,y:13},zoom:1.25,
+  progression:{level:4,exp:20,total:410},auto:{...defaults,radius:12}}
+test('v3 migration grants retroactive budget exactly once and saves committed stats',()=>{
+  const old=validateSave(legacy)
+  const p=Progression.restore(old.progression)
+  const s=new Session(p.level,old.attributes)
+  assert.equal(remaining(p.level,s.attributes),9)
+  const draft={...initial,STR:6,VIT:4}
+  assert.ok(s.allocate(p.level,draft,false))
+  draft.WIS=10
+  let saved=characterSave(old,old.auto,p,s.attributes)
+  for(let i=0;i<3;i++){
+    saved=validateSave(saved)
+    assert.deepEqual(saved,{...legacy,version:4,attributes:{...initial,STR:6,VIT:4}})
+    const restored=new Session(saved.progression.level,saved.attributes)
+    assert.equal(remaining(p.level,restored.attributes),1)
+    assert.equal(restored.player.stats.atk,45)
+    assert.equal(restored.player.stats.maxHp,375)
+  }
+  p.grant(180)
+  assert.equal(remaining(p.level,s.attributes),4)
+  assert.ok(s.allocate(p.level,null,false))
+  assert.equal(remaining(p.level,s.attributes),12)
+})
+test('invalid v4 allocations preserve level, EXP, settings and map data',()=>{
+  for(const attributes of [undefined,{...initial,DEX:1},{...initial,VIT:11},{...initial,LUK:.1},null]){
+    const record={...legacy,version:4,attributes}
+    assert.deepEqual(validateSave(record),{...record,attributes:initial})
+  }
+})
+test('defense mitigates incoming damage and monster pursuit locks allocation',()=>{
+  const session=new Session(10,{...initial,VIT:28})
+  const f=createCombat(createWalker(maps.greenleaf_meadow,{x:248,y:-22}),{session})
+  f.update(.1)
+  assert.ok(f.statusLocked)
+  for(let i=0;i<6;i++)f.update(.5)
+  const hit=f.events.find(e=>e.kind==='impact' && e.target==='player')
+  assert.equal(hit.amount,damage(25,37))
+})

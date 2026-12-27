@@ -1,6 +1,8 @@
 # Project Fantasy Camp
 
-[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.7 · Phase 03A**
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.8 · Phase 03B**
+
+Tap **สถานะ** to preview attribute changes. Use **ใช้แต้ม** to apply, **ยกเลิก** to cancel or **รีเซ็ต** then **ยืนยันรีเซ็ต** to return all points for free. Combat continues while the panel is open. Wait until AUTO is off, pursuit and attacks end and five seconds have elapsed since the last hostile action before applying or resetting. [Status formulas and class roadmap](DESIGN.md#status)
 
 Earn Base EXP from manual and automatic kills in Greenleaf Meadow. The HUD shows your progress to Lv.10. Open the gear panel for credited EXP and levels gained in the current auto session. [Level rules](docs/COMBAT.md#base-exp)
 
@@ -20,7 +22,7 @@ The approved [design](DESIGN.md) and [roadmap](ROADMAP.md) are at the repository
 
 ## Character prototype
 
-Rowan is an original layered Novice with eight facings, idle and walking animation, a sword, a shield and wings. The equipment is visual only. The previous sprite remains a fallback. See the [art workflow, renderer and measurements](docs/CHARACTERS.md). For local inspection run `npm run dev` and open `/?character=1` on the development server. This inspector is excluded from production.
+Rowan is an original layered Beginner with eight facings, idle and walking animation, a sword, a shield and wings. The equipment is visual only. The previous sprite remains a fallback. See the [art workflow, renderer and measurements](docs/CHARACTERS.md). For local inspection run `npm run dev` and open `/?character=1` on the development server. This inspector is excluded from production.
 
 The approved Phase 01B rollback commit is `cadeba640536a5acd37dbf147309e60372049e16`.
 
@@ -50,7 +52,7 @@ The production output is in `dist/`. For production on Vercel, set the productio
 
 - `src/simulation/` contains the map data, obstacle footprints and movement rules. The simulation uses world pixels and seconds and has no Phaser or DOM imports.
 - `src/simulation/navigation.ts` uses A* over the visible corners of static obstacles expanded by the player's footprint. The planner caches links and checks each step against the current collision bounds. Recreate the planner if the map changes.
-- `src/persistence.ts` reads legacy v1 and v2 saves and writes v3 records with map, position, zoom, auto preferences and progression in the `fantasy-camp` database, store `settings`, key `silverhaven`.
+- `src/persistence.ts` reads legacy v1–v3 saves and writes v4 records with map, position, zoom, auto preferences, progression and committed attributes in the `fantasy-camp` database, store `settings`, key `silverhaven`.
 - `src/view/` draws the town into reusable Phaser textures and follows the player. `src/character/` poses cached sprites from one transparent atlas. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.

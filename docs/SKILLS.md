@@ -19,7 +19,7 @@ Select a monster, then press one of the three buttons to the left of **โจม
 - The existing 60 Hz simulation resolves on the first tick at or after impact. It rechecks the same living hostile, range, and line of sight. A miss spends the committed cost. Recovery prevents overlapping attacks even when the player moves after impact. Visuals cannot cause damage.
 - A normal swing already in flight resolves before a queued skill. One pending skill may wait up to 400 ms for the swing or recovery to finish. Additional buffered requests are rejected. It is validated again before execution. An accepted approach can take longer than the buffer. A previous normal attack intent resumes after recovery on the same valid target only.
 - Joystick input, keyboard movement, ground orders, cancel, retargeting, map departure, interruption and death clear pending actions. Tap another enemy to select it manually. No action chooses the next monster.
-- Damage is `max(1, round(ATK × multiplier × 100 / (100 + DEF) × critical))`. Each player impact independently rolls 5% for 1.5× damage. A basic hit uses multiplier 1. Monsters do not roll. Tests inject a random source. Both blue slashes of Cross Blade share a single damage event.
+- Damage is `max(1, round(ATK × multiplier × 100 / (100 + DEF) × critical))`. Each player impact independently rolls the derived critical chance (5% at LUK 1) for 1.5× damage. A basic hit uses multiplier 1. Monsters do not roll. Tests inject a random source. Both blue slashes of Cross Blade share a single damage event.
 
 ## Combo rules
 
@@ -29,9 +29,9 @@ An expired window, incompatible execution, target change, death, interruption, m
 
 ## Session lifetime
 
-A shared `Session` owns the player, combat clock, recovery lock and cooldowns. HP, SP, normal attack readiness and skill deadlines survive ordinary travel. This supersedes 02A's per-visit player reset. Each meadow visit still creates its own monsters and action state. SP starts at 100 and regenerates at 1 per second for five seconds after a hostile action or damage, then 3 per second, capped at 100. Time in town also counts. The HUD displays whole available points. Defeat starts a fresh full-health, full-SP session in Silverhaven.
+A shared `Session` owns the player, combat clock, recovery lock and cooldowns. HP, SP, normal attack readiness and skill deadlines survive ordinary travel. This supersedes 02A's per-visit player reset. Each meadow visit still creates its own monsters and action state. SP starts at the derived maximum. Regeneration is 1 per second for five seconds after a hostile action or damage, then 3 per second. Both rates use the WIS multiplier. Time in town also counts. The HUD displays whole available points. Defeat starts a fresh full-health, full-SP session in Silverhaven.
 
-Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. The version 2 IndexedDB map, position and zoom record is unchanged. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
+Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 4 saves retain committed attributes and progression. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
 
 ## Extending and testing
 

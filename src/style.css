@@ -364,3 +364,48 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   #automation { width:246px; flex-wrap:nowrap; }
   #auto-state { width:98px; }
 }
+
+#status-open {
+  pointer-events:auto; cursor:pointer; justify-content:center; color:#fff1c7; font:bold 13px system-ui;
+  min-height:44px; width:84px; left:calc(var(--left) + 212px);
+  top:calc(env(safe-area-inset-top,0px) + var(--gap) + 66px);
+}
+@media(max-height:540px),(max-width:740px) {
+  #status-open { left:calc(var(--left) + 178px); top:calc(env(safe-area-inset-top,0px) + var(--gap) + 55px); }
+}
+#status {
+  pointer-events:auto; touch-action:pan-y; overscroll-behavior:contain; color:#fff1c7;
+  background:linear-gradient(#223249,#111c2a); border:2px solid #ebbf74; border-radius:12px;
+  padding:0 14px; width:min(548px,calc(100% - var(--left) - env(safe-area-inset-right,0px) - var(--gap)));
+  max-height:calc(100% - env(safe-area-inset-top,0px) - var(--bottom) - var(--gap));
+  font:14px system-ui; overflow:auto;
+}
+#status::backdrop { background:#06101c80; }
+#status header,#status footer,#attributes div,#derived div {
+  display:flex; justify-content:space-between; align-items:center; gap:5px;
+}
+#status header { min-height:40px; font-size:16px; border-bottom:1px solid #947850; }
+#status footer { position:sticky; bottom:0; padding:6px 0; border-top:1px solid #947850; background:#132132; }
+#status button {
+  font:bold 15px system-ui; height:44px; min-width:44px; background:#304963;
+  border:1px solid #809399; border-radius:8px; color:#fff1c7; cursor:pointer;
+}
+#status button:disabled { opacity:.42; cursor:default; }
+#status #apply { background:#207055; border-color:#80dfbb; }
+#status #reset { color:#ffbe99; }
+#status .preview,#budget { color:#91eddf; }
+.status-body { display:grid; grid-template-columns: 40% 1fr; gap:16px; padding:8px 0; }
+#attributes div { margin:2px 0; }
+#attributes b { width:32px; }
+#attributes output { min-width:22px; text-align:center; }
+#derived div { min-height:23px; border-bottom:1px solid #ffffff13; font-variant-numeric:tabular-nums; }
+#derived small { color:#acbfd1; }
+@media(max-width:515px) { .status-body { grid-template-columns:1fr; } }
+@media(max-height:430px) and (orientation:landscape) {
+  #status { max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px); }
+  #status header { min-height:31px; }
+  #status footer { padding:2px 0; position:static; }
+  .status-body { padding:2px 0; }
+  #attributes div { margin:1px 0; }
+  #derived div { min-height:22px; }
+}

@@ -1,3 +1,4 @@
+import { initial, validAllocation, type Attributes } from './simulation/status.ts'
 import { Progression } from './simulation/progression.ts'
 import { copyConfig, validConfig, type Config } from './simulation/auto.ts'
 import { canStand, type Point } from './simulation/movement.ts'
@@ -8,7 +9,7 @@ export const minZoom = 0.8
 export const maxZoom = 2
 export const clampZoom = (value: number) => Math.max(minZoom, Math.min(maxZoom, value))
 const defaults = { version: 1, position: spawn, zoom: 1 }
-type Save = typeof defaults & { map?: MapId, auto?:Config, progression?:ReturnType<Progression['snapshot']> }
+type Save = typeof defaults & { map?: MapId, auto?:Config, attributes?:Attributes, progression?:ReturnType<Progression['snapshot']> }
 export interface Settings {
   saved: Save
   write(value: Save): void
@@ -19,20 +20,26 @@ const key = 'silverhaven'
 export function validateSave(value: unknown): Save {
   if (!value || typeof value !== 'object') return defaults
   const { version, position, zoom, map, auto, progression } = value as Partial<Save>
-  if (version !== 1 && version !== 2 && version !== 3) return defaults
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4) return defaults
   if (version >= 2 ? !isMap(map) : map !== undefined) return defaults
   if (typeof zoom !== 'number' || !Number.isFinite(zoom) || zoom !== clampZoom(zoom) ||
       !position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
       !canStand(position, maps[map ?? 'silverhaven'])) return defaults
   const saved:Save = { version, position: { x: position.x, y: position.y }, zoom }
-  if(version===3)saved.progression=Progression.restore(progression).snapshot()
+  if(version>=3) {
+    saved.progression=Progression.restore(progression).snapshot()
+    if(version===4) {
+      const a=(value as Save).attributes
+      saved.attributes=validAllocation(saved.progression.level,a) ? {...a} : {...initial}
+    }
+  }
   if(version>=2 && auto && validConfig(auto))saved.auto=copyConfig(auto)
   return map ? { ...saved, map } : saved
 }
 
 // Migrate legacy records on the next write without replaying any combat.
-export function characterSave(value:Save,auto:Config,progression:Progression):Save {
-  return {...value,version:3,map:value.map ?? 'silverhaven',auto:copyConfig(auto),progression:progression.snapshot()}
+export function characterSave(value:Save,auto:Config,progression:Progression,attributes:Attributes=initial):Save {
+  return {...value,version:4,attributes:{...attributes},map:value.map ?? 'silverhaven',auto:copyConfig(auto),progression:progression.snapshot()}
 }
 
 // A failed, denied or blocked database must never prevent the game from starting.

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.8 — Phase 03B · Beginner status
+
+- Added six attributes with three points per Base Level gained, previews, combat locks and free confirmed resets. Manual and auto combat use the same derived stats.
+- Added v4 saves and retroactive point budgets. Updated the approved class roadmap. Advancement remains planned.
+
 ## v0.0.7 — Phase 03A · Base level and EXP
 
 - Added level-adjusted EXP for confirmed player kills, overflow through Lv.10, HUD feedback and auto session EXP statistics.

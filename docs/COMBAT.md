@@ -66,4 +66,4 @@ Start at Lv.1 with zero EXP. Each successive level costs 100, 130, 160, 200, 240
 
 Slimes give 25, rabbits 45 and wolves 80 base EXP. Subtract the player's pre-kill level from the monster level. The six modifier bands in DESIGN.md apply before rounding to the nearest integer with a minimum of one. Manual and auto attacks share the lethal-hit reward path. There is no level-based stat change, refill or death penalty.
 
-Version 3 stores level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.
+Version 4 retains the version 3 progression fields for level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.
