@@ -15,3 +15,10 @@ Verified checkpoint d8b85ced62d54d4ce2b0c29b7a51380e8a604616. Strict type check 
 
 - Remaining work includes spawning, AI, attacks, recovery, feedback, integration and deployment.
 - Known issues and limits — Original placeholder terrain. No monsters rendered yet.
+
+## 3 · Spawn zones and monster navigation
+
+Verified checkpoint 8f181a8f9e2f89053d7d86edfa59d82ac3f5a57d. 33 tests and type check passed. Spawn tests also passed after adding blocked respawn retries. Six zones supply five slimes, four rabbits and four wolves with a shared planner and 200 ms decisions.
+
+- Remaining work includes combat commands, attack impacts, death, HUD, integration and release.
+- Known issues and limits — Simulation only. Retaliation needs hit events in the combat checkpoint.
