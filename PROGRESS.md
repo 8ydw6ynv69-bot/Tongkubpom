@@ -43,3 +43,10 @@ Verified checkpoint 276f8e3f4debabe8cdb4d170c6471decb54c1758. Strict type check,
 
 - Remaining work includes browser regression on both engines, tuning, documentation, release verification and deployment.
 - Known issues and limits — Headless testing only. Owner device checks pending. Existing Vite chunk warning.
+
+## 7 · Verify v0.0.4 combat integration and recovery
+
+Verified checkpoint df3d114c3b82e60922aa61192663baecf58e7221. Strict type check, 45 tests and Vite build passed. Chromium and WebKit completed selection, interruption, kill, wolf damage, defeat, return and re-entry. Verified saved map restoration and old movement controls. Held input now resets across portals.
+
+- Remaining work includes production deployment and live HTTP verification, then Game Owner device review.
+- Known issues and limits — WebKit timed out at startup once and passed on rerun. Low headless WebKit FPS and occasional actor overlap warrant device checks. No lint script. Existing Vite bundle warning.
