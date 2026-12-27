@@ -1,3 +1,5 @@
+import { autoHud } from './AutoHud.ts'
+import { defaults, copyConfig, newReport } from '../simulation/auto.ts'
 import Phaser from 'phaser'
 import { controls } from '../controls.ts'
 import { clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
@@ -34,6 +36,9 @@ export class TownScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   private character: ReturnType<typeof createCharacter> = null
   private facing: Facing = 'S'
+  private preferences = copyConfig(defaults)
+  private report = newReport()
+  private refreshAuto!: ()=>void
   private session = new Session()
   private suspended = false
   private fight?: Combat
@@ -48,6 +53,7 @@ export class TownScene extends Phaser.Scene {
   private controller!: ReturnType<typeof controls>
   private marker!: Phaser.GameObjects.Image
   private debug = new URLSearchParams(location.search).get('debug') === '1' ? document.querySelector('#debug') : null
+  private lastHud = 0
   private lastDebug = 0
   private facingBack = false
   private walkingTime = 0
@@ -60,7 +66,8 @@ export class TownScene extends Phaser.Scene {
     this.zoom = settings.saved.zoom
     this.area = settings.saved.map ?? 'silverhaven'
     this.walker = createWalker(maps[this.area], settings.saved.position)
-    this.save = createAutosave(settings.write)
+    if(settings.saved.auto)this.preferences=settings.saved.auto
+    this.save = createAutosave(value=>settings.write({...value,auto:this.preferences}))
   }
 
   private texture(key: string, width: number, height: number, paint: (p: Pixels) => void, anchor = height / 2) {
@@ -119,7 +126,7 @@ export class TownScene extends Phaser.Scene {
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(portal,label)
     if (!town) {
-      this.fight = createCombat(this.walker,{session:this.session})
+      this.fight = createCombat(this.walker,{session:this.session,report:this.report})
       this.battle = battleView(this,this.fight)
       return
     }
@@ -142,6 +149,7 @@ export class TownScene extends Phaser.Scene {
     this.battle?.destroy()
     this.battle = undefined
     this.fight = undefined
+    this.refreshAuto()
     this.player.alpha = 1
     this.walker.cancel()
     this.marker.visible = false
@@ -178,6 +186,10 @@ export class TownScene extends Phaser.Scene {
       p.diamond(0,0,1,5,'#ffffff')
     })
     this.drawMap()
+    this.refreshAuto = autoHud(()=>this.fight,this.preferences,()=>{
+      this.save.changed(this.walker.position,this.zoom,this.area)
+      this.save.flush()
+    })
     this.character = createCharacter(this,novice)
     if (this.character) {
       this.player = this.character.root
@@ -304,6 +316,10 @@ export class TownScene extends Phaser.Scene {
     const input = this.controller.read()
     if (this.fight) {
       this.fight.update(delta/1000,input)
+      if(time-this.lastHud>=125) {
+        this.lastHud=time
+        this.refreshAuto()
+      }
       this.player.alpha = this.battle!.update() ? .5 : 1
       if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
     } else {

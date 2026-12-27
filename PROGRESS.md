@@ -136,3 +136,5 @@ Release checkpoint 7c7064e6c954eace46ae86d784a7592b8661a88b matches GitHub main 
 Approved rollback 7c7064e6c954eace46ae86d784a7592b8661a88b matched origin/main and the live bundle. Owner approved Phase 02B.
 
 A · Added bounded targeting, timed exclusions, return, manual takeover and lifecycle stops through existing commands. Four focused tests passed.
+
+B · Smart skill selection reuses cast validation. Thai controls, v2 preferences and session reports added. Seven focused tests passed with deterministic monster positions.

@@ -7,6 +7,7 @@ import {maps} from '../src/simulation/maps.ts'
 const point={x:-219,y:13}
 function setup(config={},start=point,plan){
  const f=createCombat(createWalker(maps.greenleaf_meadow,start,88,plan),{random:()=>.9})
+ for(const s of f.slots)s.wanderAt=Infinity
  f.auto.start({...defaults,...config},0)
  return f
 }
@@ -45,4 +46,50 @@ test('reject detours outside radius and back off blocked targets',()=>{
  run(f,20)
  assert.equal(f.auto.reason,'failed')
  assert.equal(calls,rules.failures)
+})
+import {validateSave} from '../src/persistence.ts'
+const smart={mode:'smart',skills:['quick_slash','rising_strike','cross_blade']}
+const casts=f=>f.events.filter(e=>e.kind==='swing' && e.skill).map(e=>e.skill)
+test('smart priority, combo override, cooldown and basic fallback',()=>{
+ const f=setup(smart)
+ f.slots[1].unit.hp=500
+ run(f,2)
+ assert.deepEqual(casts(f),['quick_slash','cross_blade','rising_strike'])
+ const g=setup({...smart,combo:false})
+ run(g,1.4)
+ assert.deepEqual(casts(g).slice(0,2),smart.skills.slice(0,2))
+ for(const config of [{...smart,skills:[]},{...smart,reserve:98},{...smart,mode:'basic'}]){
+  const h=setup(config)
+  run(h,1)
+  assert.deepEqual(casts(h),[])
+  assert.ok(h.events.some(e=>e.kind==='impact' && e.source===h.player.id))
+ }
+ const h=setup({...smart,skills:['quick_slash']})
+ run(h,1.9)
+ assert.deepEqual(casts(h),['quick_slash'])
+})
+test('count only confirmed kills, retarget and freeze on suspension',()=>{
+ const f=setup(smart)
+ run(f,.1)
+ const first=f.selected().unit
+ run(f,1.8)
+ assert.equal(first.alive,false)
+ f.auto.killed(first)
+ assert.equal(f.auto.report.kills,1)
+ assert.ok(f.player.target && f.player.target!==first.id)
+ f.auto.stop('pause')
+ const seconds=f.auto.report.seconds
+ run(f,3)
+ assert.equal(f.auto.report.seconds,seconds)
+ assert.equal(f.auto.report.kills,1)
+ assert.equal(f.execution,undefined)
+ assert.equal(f.pending,undefined)
+ assert.equal(f.player.target,null)
+})
+test('versioned settings strip runtime flags and ignore malformed fields',()=>{
+ const save={version:2,map:'greenleaf_meadow',position:point,zoom:1}
+ const auto={...defaults,...smart}
+ assert.deepEqual(validateSave({...save,auto:{...auto,running:true}}),{...save,auto})
+ for(const invalid of [{radius:51},{reserve:-1},{skills:['unknown']},{types:['player']}])
+  assert.deepEqual(validateSave({...save,auto:{...auto,...invalid}}),save)
 })
