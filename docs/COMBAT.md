@@ -59,3 +59,11 @@ In Greenleaf Meadow, leave the protected western entrance and tap AUTO. Each suc
 - Basic mode repeats normal attacks. Smart mode tries enabled skills in displayed order. Move a skill up with ↑. Optional combo priority promotes the available next stage. The same combat checks apply, with an additional SP floor (default 20%). If no skill qualifies the basic attack continues.
 - The default HP stop is at or below 30%. Stopping cancels pending actions and movement. It does not protect against further monster hits. A target times out after 18 seconds. Failed targets are excluded for six seconds and three failures without a kill stop automation.
 - Tap AUTO again, move, issue a combat command or change settings to stop. Leaving the map, dying, losing focus, resizing and hiding the page also stop it. Start again explicitly. Only preferences are added to the existing v2 save. No background time, active state, targets or reports are saved.
+
+## Base EXP
+
+Start at Lv.1 with zero EXP. Each successive level costs 100, 130, 160, 200, 240, 290, 340, 400 and 450 EXP. Overflow carries forward until Lv.10 (2,310 total). Kills at MAX LEVEL still count toward kills/hour. Only accepted EXP contributes to totals and EXP/hour.
+
+Slimes give 25, rabbits 45 and wolves 80 base EXP. Subtract the player's pre-kill level from the monster level. The six modifier bands in DESIGN.md apply before rounding to the nearest integer with a minimum of one. Manual and auto attacks share the lethal-hit reward path. There is no level-based stat change, refill or death penalty.
+
+Version 3 stores level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.

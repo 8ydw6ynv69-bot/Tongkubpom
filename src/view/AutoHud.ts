@@ -108,10 +108,10 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       toggle.setAttribute('aria-pressed',String(auto.running))
     }
     if(root.hidden)return
-    const {seconds,kills}=auto.report
+    const {seconds,kills,exp,expPerHour,startLevel,level,levels}=auto.report
     const duration=Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
     const rate=seconds ? Math.round(3600*kills/seconds) : 0
-    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.`
+    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.`
     if(summary!==previousReport)report.textContent=previousReport=summary
   }
 }

@@ -1,6 +1,8 @@
 # Project Fantasy Camp
 
-[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.6 · Phase 02C**
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.7 · Phase 03A**
+
+Earn Base EXP from manual and automatic kills in Greenleaf Meadow. The HUD shows your progress to Lv.10. Open the gear panel for credited EXP and levels gained in the current auto session. [Level rules](docs/COMBAT.md#base-exp)
 
 In Greenleaf Meadow, walk beyond the protected entrance and tap **AUTO OFF** to start from your current position. Tap the gear to configure targeting, skills and safety limits or check the session report. [Auto combat guide](docs/COMBAT.md#auto-combat)
 In landscape, tap the blue crystal east of the fountain to visit **Greenleaf Meadow**. Tap a monster to select it, then press **โจมตี** or **Space**, or tap the same target again. Move, press **Esc** or tap **×** to cancel. The west portal returns to Silverhaven. See [combat controls, stats and device checks](docs/COMBAT.md) and [checkpoint history](PROGRESS.md).
@@ -48,7 +50,7 @@ The production output is in `dist/`. For production on Vercel, set the productio
 
 - `src/simulation/` contains the map data, obstacle footprints and movement rules. The simulation uses world pixels and seconds and has no Phaser or DOM imports.
 - `src/simulation/navigation.ts` uses A* over the visible corners of static obstacles expanded by the player's footprint. The planner caches links and checks each step against the current collision bounds. Recreate the planner if the map changes.
-- `src/persistence.ts` reads version 1 town saves and validates the version 2 map, position and zoom record in the `fantasy-camp` database, store `settings`, key `silverhaven`.
+- `src/persistence.ts` reads legacy v1 and v2 saves and writes v3 records with map, position, zoom, auto preferences and progression in the `fantasy-camp` database, store `settings`, key `silverhaven`.
 - `src/view/` draws the town into reusable Phaser textures and follows the player. `src/character/` poses cached sprites from one transparent atlas. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.

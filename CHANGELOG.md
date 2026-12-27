@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.7 — Phase 03A · Base level and EXP
+
+- Added level-adjusted EXP for confirmed player kills, overflow through Lv.10, HUD feedback and auto session EXP statistics.
+- Added version 3 saves with legacy migration. Level-ups leave combat stats, HP and SP unchanged. Death preserves progression.
+
 ## v0.0.6 — Phase 02C · Auto combat foundation
 
 - Added optional basic and smart combat in Greenleaf Meadow, bounded by a session anchor, monster selection, HP cutoff and SP reserve.

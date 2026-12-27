@@ -142,7 +142,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       ? preferred : config.skills.find(available)
     if(id)dispatch({kind:'cast',skill:id})
   }
-  const auto = controller(hero,spawns.slots,dispatch,smart,options.report)
+  const auto = controller(hero,spawns.slots,dispatch,smart,progression,options.report)
   function command(c: Command) {
     if (active) {
       // Keep the current selection available for a manual skill or attack.
@@ -217,8 +217,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         for (const s of spawns.slots) if (s.unit.alive) stop(s)
       } else {
         if(a===player) {
-          progression.reward(a,b)
-          auto.killed(b)
+          auto.killed(b,progression.reward(a,b))
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')

@@ -72,3 +72,66 @@ test('monster rewards use pre-kill level and reject unrelated deaths',()=>{
   assert.equal(p.reward(hero,rabbit),45)
   assert.equal(p.exp,33)
 })
+
+import { characterSave, validateSave } from '../src/persistence.ts'
+test('legacy saves migrate without changing location, zoom or auto settings',()=>{
+  for(const record of [
+    {version:1,position:maps.silverhaven.spawn,zoom:1.5},
+    {version:2,map:'greenleaf_meadow',position:start,zoom:1.2,auto:{...defaults,radius:7}},
+  ]){
+    const old=validateSave(record)
+    const p=Progression.restore(old.progression)
+    assert.deepEqual(p.snapshot(),{level:1,exp:0,total:0})
+    p.grant(101)
+    const saved=characterSave(old,old.auto??defaults,p)
+    assert.equal(saved.version,3)
+    assert.deepEqual(validateSave(saved),{...record,version:3,map:record.map??'silverhaven',
+      auto:record.auto??defaults,progression:{level:2,exp:1,total:101}})
+    const corrupt=validateSave({...saved,progression:{level:10,exp:0,total:12}})
+    assert.deepEqual(corrupt.progression,{level:1,exp:0,total:0})
+    assert.deepEqual(corrupt.auto,saved.auto)
+  }
+})
+test('death, travel and reload retain credited EXP without replay',()=>{
+  const f=fightAt()
+  kill(f)
+  f.player.hp=0
+  f.leave()
+  const saved=characterSave({version:2,map:'silverhaven',position:maps.silverhaven.spawn,zoom:1},defaults,f.progression)
+  const g=fightAt(Progression.restore(validateSave(saved).progression))
+  g.update(.5)
+  assert.equal(g.progression.total,25)
+  assert.equal(g.auto.report.exp,0)
+  assert.equal(g.auto.running,false)
+})
+test('auto report credits only accepted EXP, freezes and resets on restart',()=>{
+  const f=fightAt()
+  f.progression.grant(maxTotal-5)
+  kill(f,true)
+  f.auto.stop('off')
+  const r=f.auto.report
+  assert.deepEqual([r.startLevel,r.level,r.levels,r.exp,r.kills],[9,10,1,5,1])
+  assert.equal(r.expPerHour,45000)
+  f.update(.5)
+  assert.equal(r.expPerHour,45000)
+  assert.ok(f.auto.start(defaults,f.time))
+  assert.deepEqual([r.startLevel,r.level,r.levels,r.exp,r.kills],[10,10,0,0,0])
+  const g=fightAt(f.progression)
+  kill(g,true)
+  assert.equal(g.auto.report.kills,1)
+  assert.equal(g.auto.report.expPerHour,0)
+  assert.equal(g.progression.total,maxTotal)
+})
+test('level up leaves stats and resources unchanged compared with a normal kill',()=>{
+  const f=fightAt(), g=fightAt()
+  f.progression.grant(75)
+  for(const h of [f,g]){
+    h.player.hp=130
+    h.player.sp=17
+    kill(h)
+  }
+  assert.equal(f.progression.level,2)
+  assert.equal(f.player.hp,g.player.hp)
+  assert.equal(f.player.sp,g.player.sp)
+  assert.deepEqual(f.player.stats,g.player.stats)
+})

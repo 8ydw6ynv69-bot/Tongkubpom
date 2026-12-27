@@ -1,8 +1,9 @@
+import { Progression } from '../simulation/progression.ts'
 import { autoHud } from './AutoHud.ts'
 import { defaults, copyConfig, newReport } from '../simulation/auto.ts'
 import Phaser from 'phaser'
 import { controls } from '../controls.ts'
-import { clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
+import { characterSave, clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
 import { createWalker } from '../simulation/navigation.ts'
 import type { Point } from '../simulation/movement.ts'
 import { inPortal, maps, type MapId } from '../simulation/maps.ts'
@@ -39,6 +40,7 @@ export class TownScene extends Phaser.Scene {
   private preferences = copyConfig(defaults)
   private report = newReport()
   private refreshAuto!: ()=>void
+  private progression:Progression
   private session = new Session()
   private suspended = false
   private fight?: Combat
@@ -67,7 +69,8 @@ export class TownScene extends Phaser.Scene {
     this.area = settings.saved.map ?? 'silverhaven'
     this.walker = createWalker(maps[this.area], settings.saved.position)
     if(settings.saved.auto)this.preferences=settings.saved.auto
-    this.save = createAutosave(value=>settings.write({...value,auto:this.preferences}))
+    this.progression=Progression.restore(settings.saved.progression)
+    this.save = createAutosave(value=>settings.write(characterSave(value,this.preferences,this.progression)))
   }
 
   private texture(key: string, width: number, height: number, paint: (p: Pixels) => void, anchor = height / 2) {
@@ -126,7 +129,7 @@ export class TownScene extends Phaser.Scene {
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(portal,label)
     if (!town) {
-      this.fight = createCombat(this.walker,{session:this.session,report:this.report})
+      this.fight = createCombat(this.walker,{session:this.session,report:this.report,progression:this.progression})
       this.battle = battleView(this,this.fight)
       return
     }
@@ -178,7 +181,22 @@ export class TownScene extends Phaser.Scene {
       .centerOn(this.player.x,this.player.y-14)
   }
 
+  private showProgress(gain=0, levelUp=false) {
+    const {level,exp,required}=this.progression
+    const bar=document.querySelector<HTMLElement>('#experience')!
+    bar.style.setProperty('--ratio',String(required ? exp/required : 1))
+    bar.querySelector('span')!.textContent='Lv.'+level+' · '+(required
+      ? 'EXP '+exp+'/'+required+' · '+Math.floor(100*exp/required)+'%' : 'MAX LEVEL')
+    if(!gain)return
+    const message=document.querySelector<HTMLElement>('#reward')!
+    message.textContent=(levelUp ? 'LEVEL UP!  Lv.'+level+'\n' : '')+'+'+gain+' EXP'
+    message.classList.toggle('level-up',levelUp)
+    message.animate([{opacity:1,transform:'translateY(0)'},{opacity:1,offset:.65},
+      {opacity:0,transform:'translateY(-28px)'}],levelUp ? 1450 : 900)
+  }
+
   create() {
+    this.showProgress()
     this.propTexture('tree')
     this.texture('portal',64,84,paintPortal,61)
     this.texture('glint', 12, 12, p => {
@@ -315,7 +333,13 @@ export class TownScene extends Phaser.Scene {
     const before = this.walker.position
     const input = this.controller.read()
     if (this.fight) {
+      const {total,level}=this.progression
       this.fight.update(delta/1000,input)
+      if(total!==this.progression.total) {
+        this.showProgress(this.progression.total-total,this.progression.level>level)
+        this.save.changed(this.walker.position,this.zoom,this.area)
+        this.save.flush()
+      }
       if(time-this.lastHud>=125) {
         this.lastHud=time
         this.refreshAuto()

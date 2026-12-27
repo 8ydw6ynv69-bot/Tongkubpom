@@ -25,6 +25,17 @@ export class Progression {
   get total() { return this.credited }
   get required() { return requirements[this.base-1] ?? 0 }
 
+  snapshot() {
+    return {level:this.level,exp:this.exp,total:this.total}
+  }
+
+  static restore(data?:{level:number,exp:number,total:number}) {
+    const p=new Progression()
+    if(!data || !Number.isSafeInteger(data.total) || data.total<0 || data.total>maxTotal)return p
+    p.grant(data.total)
+    return p.level===data.level && p.exp===data.exp ? p : new Progression()
+  }
+
   grant(amount:number) {
     if(!Number.isSafeInteger(amount) || amount<=0)return 0
     const accepted = Math.min(amount,maxTotal-this.credited)

@@ -1,3 +1,4 @@
+import type { Progression } from './progression.ts'
 import { distance, monsters, type Actor, type Species } from './entities.ts'
 import { safeEdge } from './maps.ts'
 import type { Point } from './movement.ts'
@@ -17,7 +18,9 @@ export const reasons = {
 }
 export type Reason = keyof typeof reasons
 export function newReport() {
-  return {kills:0, seconds:0, reason:'off' as Reason}
+  return {kills:0, seconds:0, exp:0, startLevel:1, level:1,
+    get expPerHour(){return this.seconds ? Math.round(this.exp*3600/this.seconds) : 0},
+    get levels(){return this.level-this.startLevel}, reason:'off' as Reason}
 }
 export function copyConfig({mode,reserve,combo,skills,radius,hp,types}:Config):Config {
   return {mode,reserve,combo,skills:[...skills],radius,hp,types:[...types]}
@@ -34,7 +37,7 @@ export function validConfig(c:Config) {
 }
 
 export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boolean,
-  smart:(config:Config,target:Actor)=>void, report=newReport()) {
+  smart:(config:Config,target:Actor)=>void, progression:Progression, report=newReport()) {
   const p=hero.unit
   let running=false, anchor:Point=p.position, config=defaults
   let started=0, next=0, deadline=0, failures=0
@@ -62,7 +65,8 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!send({kind:'cancel'})){stop('map');return false}
     config=copyConfig(settings)
     started=now
-    report.kills=report.seconds=0
+    report.kills=report.seconds=report.exp=0
+    report.startLevel=report.level=progression.level
     anchor={...p.position}
     hero.walker.limit(inside)
     skipped.clear()
@@ -111,9 +115,11 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
       if(!send({kind:'walk',point:anchor}))fail(now)
     }
   }
-  function killed(victim:Actor) {
+  function killed(victim:Actor, credited:number) {
     if(!running || target!==victim || victim.alive)return
     report.kills++
+    report.exp+=credited
+    report.level=progression.level
     failures=0
     target=undefined
   }
