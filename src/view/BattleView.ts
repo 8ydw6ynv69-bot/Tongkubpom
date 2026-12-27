@@ -27,6 +27,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     return scene.add.image(0,0,zone.type).setOrigin(.5,50/56).setScale(1/3)
   })
   const marks = scene.add.graphics().setDepth(510)
+  const drops=scene.add.graphics().setDepth(505)
   const ring = scene.add.graphics().setDepth(-600)
   const numbers = Array.from({length:10},()=>({
     text: scene.add.text(0,0,'',{font:'bold 18px system-ui',stroke:'#301931',strokeThickness:4,
@@ -65,6 +66,18 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       meter(mana,sp,player.stats.maxSp,'SP  ')
     }
     skills.update()
+    drops.clear()
+    for(const pile of fight.ground.piles.values()){
+      const {x,y}=pile.position
+      const trim=pile.gold?0xffd35d:0x79dcca
+      drops.fillStyle(0x231627,.6).fillEllipse(x,y+6,23,7)
+      drops.fillStyle(0x321b23).fillRoundedRect(x-10,y-8,20,16,3)
+      drops.fillStyle(trim).fillRoundedRect(x-8,y-6,16,12,2)
+      drops.fillStyle(0xa14d29).fillRect(x-6,y-4,12,3).fillRect(x-6,y+1,12,4)
+      drops.fillStyle(0x341d29).fillRect(x-2,y-1,4,4)
+      drops.fillStyle(0xfff4bc).fillRect(x-1,y,2,2).fillRect(x-5,y-6,7,1)
+      if(pile.drops.includes('silver_ring'))drops.lineStyle(2,0xd7a2ff).strokeCircle(x,y,12)
+    }
     marks.clear()
     ring.clear()
     if (locked && locked.type !== 'player') {
@@ -139,6 +152,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   function destroy() {
     for (const image of enemies) image.destroy()
     for (const n of numbers) n.text.destroy()
+    drops.destroy()
     marks.destroy()
     ring.destroy()
     effects.destroy()

@@ -1,4 +1,4 @@
-import type { Species } from './entities.ts'
+import type { Actor,Species } from './entities.ts'
 
 interface Definition {
   name:string
@@ -46,6 +46,48 @@ export class Inventory {
   private content:Slot[]=[]
   private wallet=0
   revision=0
+  private readyAt=0
+  cooldown(now:number){return Math.max(0,this.readyAt-now)}
+
+  use(slot:Slot,player:Actor,now:number) {
+    if(!this.content.includes(slot) || slot.locked || !player.alive || player.type!=='player' ||
+       !Number.isFinite(now) || now<this.readyAt)return false
+    const recovery=items[slot.id].recovery
+    if(!recovery)return false
+    const {resource,amount}=recovery
+    const max=resource==='hp' ? player.stats.maxHp : player.stats.maxSp
+    if(player[resource]>=max)return false
+    player[resource]=Math.min(max,player[resource]+amount)
+    if(--slot.quantity===0)this.content.splice(this.content.indexOf(slot),1)
+    this.readyAt=now+3000
+    this.revision++
+    return true
+  }
+
+  snapshot(){
+    return {gold:this.wallet,slots:this.content.map(s=>({...s})),readyAt:this.readyAt}
+  }
+
+  static restore(data?:ReturnType<Inventory['snapshot']>,now=Date.now()){
+    const bag=new Inventory()
+    if(!data)return bag
+    if(Number.isSafeInteger(data.gold) && data.gold>=0)bag.wallet=data.gold
+    if(Number.isFinite(data.readyAt) && data.readyAt>now)bag.readyAt=Math.min(now+3000,data.readyAt)
+    if(!Array.isArray(data.slots))return bag
+    const seen=new Set<string>()
+    for(const s of data.slots.slice(0,capacity)){
+      if(!s || typeof s.id!=='string' || !Object.hasOwn(items,s.id) || !Number.isInteger(s.quantity) ||
+         s.quantity<1 || s.quantity>stackLimit || typeof s.locked!=='boolean')continue
+      const entry:Slot={id:s.id,quantity:s.quantity,locked:s.locked}
+      if(items[s.id].category==='equipment'){
+        if(s.quantity!==1 || typeof s.instance!=='string' || !/^\d{1,10}(-\d{1,10}){3}$/.test(s.instance) || seen.has(s.instance))continue
+        seen.add(s.instance)
+        entry.instance=s.instance
+      } else if(s.instance!==undefined)continue
+      bag.content.push(entry)
+    }
+    return bag
+  }
   get gold(){return this.wallet}
   get slots():readonly Readonly<Slot>[] {return this.content}
 
@@ -54,6 +96,11 @@ export class Inventory {
     this.wallet+=amount
     this.revision++
     return true
+  }
+
+  fits(id:ItemId) {
+    return this.content.length<capacity || (items[id].category!=='equipment' &&
+      this.content.some(s=>s.id===id && s.quantity<stackLimit))
   }
 
   // Return the quantity actually accepted, leaving any remainder with the caller.

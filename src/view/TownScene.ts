@@ -1,3 +1,6 @@
+import { Ground } from '../simulation/loot.ts'
+import { Inventory } from '../simulation/items.ts'
+import { inventoryHud } from './InventoryHud.ts'
 import { jobHall } from '../simulation/jobs.ts'
 import { jobHud } from './JobHud.ts'
 import { statusHud } from './StatusHud.ts'
@@ -44,6 +47,8 @@ export class TownScene extends Phaser.Scene {
   private report = newReport()
   private refreshAuto!: ()=>void
   private progression:Progression
+  private ground:Ground
+  private bagHud!:ReturnType<typeof inventoryHud>
   private session:Session
   private career!:ReturnType<typeof jobHud>
   private characterId?:string
@@ -75,12 +80,13 @@ export class TownScene extends Phaser.Scene {
     this.area = settings.saved.map ?? 'silverhaven'
     this.walker = createWalker(maps[this.area], settings.saved.position)
     if(settings.saved.auto)this.preferences=settings.saved.auto
+    this.ground=new Ground(Inventory.restore(settings.saved.inventory))
     this.characterId=settings.saved.characterId
     this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
     this.session=new Session(this.progression.level,settings.saved.attributes)
     this.session.bindJob(this.progression.job)
     this.save = createAutosave(value=>{
-      const record=characterSave(value,this.preferences,this.progression,this.session.attributes)
+      const record=characterSave(value,this.preferences,this.progression,this.session.attributes,this.ground.bag)
       if(this.characterId)record.characterId=this.characterId
       settings.write(record)
     })
@@ -142,7 +148,7 @@ export class TownScene extends Phaser.Scene {
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(portal,label)
     if (!town) {
-      this.fight = createCombat(this.walker,{session:this.session,report:this.report,progression:this.progression})
+      this.fight = createCombat(this.walker,{ground:this.ground,session:this.session,report:this.report,progression:this.progression})
       this.battle = battleView(this,this.fight)
       return
     }
@@ -168,6 +174,7 @@ export class TownScene extends Phaser.Scene {
     this.loading = true
     this.fight?.leave()
     this.status.close()
+    this.bagHud.close()
     this.career.close()
     if (defeated) {
       this.session = new Session(this.progression.level,this.session.attributes)
@@ -232,6 +239,7 @@ export class TownScene extends Phaser.Scene {
       this.save.changed(this.walker.position,this.zoom,this.area)
       this.save.flush()
     }
+    this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,saveSettings)
     this.refreshAuto = autoHud(()=>this.fight,this.preferences,saveSettings)
     this.status=statusHud(this.progression,()=>this.session,
       ()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat),saveSettings)
@@ -319,6 +327,12 @@ export class TownScene extends Phaser.Scene {
         }
         if (this.fight) {
           const radius = Math.max(22,24*this.scale.width/this.game.canvas.clientWidth/camera.zoom)
+          const pile=this.ground.near(point,radius)
+          if(pile){
+            this.marker.visible=false
+            if(!this.fight.command({kind:'pickup',id:pile.id}))this.bagHud.notify('เข้าถึงของไม่ได้')
+            return
+          }
           const enemy = this.fight.pick(point,radius)
           if (enemy) {
             this.marker.visible = false
@@ -381,9 +395,14 @@ export class TownScene extends Phaser.Scene {
     if (this.fight) {
       const {total,level}=this.progression
       const beforeJob=this.progression.job.total
+      const bagRevision=this.ground.bag.revision
       this.fight.update(delta/1000,input)
+      for(const receipt of this.fight.receipts)this.bagHud.received(receipt)
+      this.fight.receipts.length=0
       if(total!==this.progression.total || beforeJob!==this.progression.job.total) {
         this.showProgress(this.progression.total-total,this.progression.level>level)
+      }
+      if(total!==this.progression.total || beforeJob!==this.progression.job.total || bagRevision!==this.ground.bag.revision){
         this.save.changed(this.walker.position,this.zoom,this.area)
         this.save.flush()
       }
@@ -391,12 +410,14 @@ export class TownScene extends Phaser.Scene {
       this.player.alpha = this.battle!.update() ? .5 : 1
       if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
     } else {
+      this.ground.advance(Math.min(.5,delta/1000))
       this.session.advance(Math.min(.5,delta/1000))
       this.walker.update(input, delta / 1000)
     }
     if(time-this.lastHud>=125) {
       this.lastHud=time
       if(this.fight)this.refreshAuto()
+      this.bagHud.refresh()
       this.status.refresh()
       this.career.refresh()
     }

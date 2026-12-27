@@ -31,7 +31,7 @@ An expired window, incompatible execution, target change, death, interruption, m
 
 A shared `Session` owns the player, combat clock, recovery lock and cooldowns. HP, SP, normal attack readiness and skill deadlines survive ordinary travel. This supersedes 02A's per-visit player reset. Each meadow visit still creates its own monsters and action state. SP starts at the derived maximum. Regeneration is 1 per second for five seconds after a hostile action or damage, then 3 per second. Both rates use the WIS multiplier. Time in town also counts. The HUD displays whole available points. Defeat starts a fresh full-health, full-SP session in Silverhaven.
 
-Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 5 saves retain committed attributes, progression, class and skill ranks. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
+Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 6 saves retain committed attributes, progression, class and skill ranks. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
 
 ## Extending and testing
 

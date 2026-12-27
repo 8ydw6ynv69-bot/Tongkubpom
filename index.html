@@ -23,6 +23,13 @@
       </div>
       <div id="experience" class="meter"><span></span></div>
       <output id="reward"></output>
+      <button id="bag-open" class="panel" aria-haspopup="dialog">กระเป๋า</button>
+      <output id="pickup-note" hidden></output>
+      <dialog id="bag" aria-label="กระเป๋า">
+        <header><strong>กระเป๋า</strong><b id="wallet"></b><button id="sort">จัดเรียง</button><button id="bag-close" aria-label="ปิด">×</button></header>
+        <nav id="filters"></nav>
+        <div class="bag-body"><div id="slots"></div><section id="detail"></section></div>
+      </dialog>
       <button id="status-open" class="panel" aria-label="สถานะตัวละคร" aria-haspopup="dialog">สถานะ</button>
       <button id="job-open" class="panel" hidden aria-haspopup="dialog"></button>
       <dialog id="career" aria-label="Job Hall"></dialog>

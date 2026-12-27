@@ -1,3 +1,4 @@
+import { items,type ItemId } from '../simulation/items.ts'
 import { reasons, defaults, type Config } from '../simulation/auto.ts'
 import { monsters } from '../simulation/entities.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
@@ -12,6 +13,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     <header><strong>ต่อสู้อัตโนมัติ</strong><button aria-label="ปิด">×</button></header>
     <div id="report"></div>
     <label>โหมด <select><option value="basic">โจมตีปกติ</option><option value="smart">ใช้ทักษะ</option></select></label>
+    <div id="pickup-settings"></div>
     <div id="limits"></div>
     <h4>มอนสเตอร์เป้าหมาย</h4><div id="species"></div>
     <h4>ทักษะ · ใช้จากบนลงล่าง</h4>
@@ -45,6 +47,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     label.append(box,name)
     parent.append(label)
   }
+  option(root.querySelector('#pickup-settings')!,'เก็บของอัตโนมัติ · Auto Loot',config.loot,on=>config.loot=on)
   for(const type of defaults.types)option(root.querySelector('#species')!,monsters[type].name,
     config.types.includes(type),on=>{
       if(on)config.types.push(type)
@@ -115,7 +118,10 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     const duration=Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
     const rate=seconds ? Math.round(3600*kills/seconds) : 0
     const {jobExp,jobLevels}=auto.report
-    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.\nJob EXP +${jobExp} · Job Lv. +${jobLevels}`
+    const {gold,quantities,rare}=auto.report
+    const list=Object.entries(quantities).map(([id,n])=>items[id as ItemId].name+' ×'+n).join(' · ')
+    const history=rare.map(id=>items[id].name).join(', ')
+    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.\nJob EXP +${jobExp} · Job Lv. +${jobLevels}\nGold +${gold} · ${list || "ยังไม่มีของ"}\nRare · ${history || "—"}`
     if(summary!==previousReport)report.textContent=previousReport=summary
   }
 }

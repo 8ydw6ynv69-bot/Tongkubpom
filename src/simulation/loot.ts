@@ -45,7 +45,7 @@ export class Ground {
     let closest:Pile|undefined
     for(const pile of this.piles.values()) {
       const d=distance(pile.position,point)
-      if(d<radius){closest=pile;radius=d}
+      if(d<radius || (d===radius && pile.gold && !closest?.gold)){closest=pile;radius=d}
     }
     return closest
   }

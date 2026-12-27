@@ -457,3 +457,52 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   #tree>div { flex-wrap:wrap; }
   #tree span { width:100%; order:1; }
 }
+
+#bag-open {
+  right:calc(env(safe-area-inset-right,0px) + var(--gap));
+  top:calc(env(safe-area-inset-top,0px) + var(--gap) + 60px);
+  min-height:44px; padding:0 13px; font:bold 14px system-ui; color:#ffe6a6; cursor:pointer;
+}
+#debug { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 111px); }
+#pickup-note {
+  position:absolute; top:24%; left:50%; transform:translateX(-50%); width:max-content; max-width:44%;
+  color:#ffe9a7; background:#142636ed; padding:5px 10px; text-align:center; border-radius:6px;
+  font:bold 13px system-ui; pointer-events:none;
+}
+#bag {
+  pointer-events:auto; color:#fff1c7; border:2px solid #ebbf74; border-radius:12px;
+  background:linear-gradient(#223249,#111c2a); padding:8px 12px 12px;
+  width:min(676px,calc(100% - var(--left) - env(safe-area-inset-right,0px) - var(--gap)));
+  height:min(426px,calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 12px));
+  font:14px system-ui; touch-action:pan-y;
+}
+#bag[open] { display:flex; flex-direction:column; gap:6px; }
+#bag::backdrop { background:#06101c80; }
+#bag header,#filters { display:flex; align-items:center; gap:5px; }
+#bag header strong { font-size:17px; margin-right:auto; }
+#wallet { color:#ffda86; margin-right:6px; }
+#bag button {
+  min-height:44px; min-width:44px; border:1px solid #637891; border-radius:7px;
+  color:#ffedc1; background:#263c54; font:bold 14px system-ui; cursor:pointer;
+}
+#filters button { flex:1; }
+#bag button[aria-pressed=true] { background:#235b60; border-color:#9debd6; }
+.bag-body { display:grid; grid-template-columns:1fr 32%; gap:10px; min-height:0; flex:1; }
+#slots,#detail { overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; }
+#slots { display:grid; gap:4px; grid-template-columns:repeat(auto-fit,minmax(46px,1fr)); grid-auto-rows:52px; }
+#slots i { background:#0b182678; border:1px solid #445468; border-radius:7px; }
+#slots button { padding:0; }
+#slots small,#detail small { display:block; color:#cde3f6; }
+#slots .Rare { color:#e1baff; border-color:#be8aff; }
+#slots .Uncommon { color:#7de7ca; }
+#slots .small_hp { color:#ff9393; }
+#slots .small_sp { color:#88caff; }
+#detail { background:#0f1f30; border-radius:7px; padding:10px; line-height:1.6; }
+#detail button { width:100%; margin-top:6px; }
+#detail #potion { background:#1e6650; }
+#detail button:disabled { opacity:.55; }
+@media(max-width:480px) {
+  #bag header strong { display:none; }
+  #bag-open { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 114px); }
+  .bag-body { grid-template-columns:1fr 40%; }
+}

@@ -170,3 +170,5 @@ B · v0.0.9 Job Hall, mobile tree, v5 migration, auto skill filtering and Job fa
 Owner approved Phase 03C. Rollback 59041195e7c2d8afc61a849bd6809dacb1695104 matched origin/main.
 
 A · Independent drop tables, confirmed-kill hook, transient ground piles, manual approach and collection, wallet, stacks and equipment instances. All 33 focused tests passed, including capped kills and repeated partial pickups.
+
+B · v0.0.10 inventory HUD, potions, v6 atomic character snapshots, optional Auto Loot and farm receipts. All 117 tests passed including 12 new loot tests. Strict typecheck and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 checked manual collection, wallet reload, a seeded potion inventory, sorting, filtering, locking and Auto Loot reports. After a wandering slime moved beyond a fixed test tap, the final check tapped the displayed chest and passed. Physical iPhone/iPad checks pending.

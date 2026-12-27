@@ -152,7 +152,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       ? preferred : config.skills.find(available)
     if(id)dispatch({kind:'cast',skill:id})
   }
-  const auto = controller(hero,spawns.slots,dispatch,smart,progression,options.report)
+  const auto = controller(hero,spawns.slots,dispatch,smart,progression,ground,options.report)
   function command(c: Command) {
     if (active) {
       // Keep the current selection available for a manual skill or attack.
@@ -298,7 +298,10 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if(pickup) {
       const result=ground.collect(pickup,player)
       if(result)receipts.push(result)
-      if(result || !ground.piles.has(pickup.id) || !walker.destination)cancel()
+      if(result || !ground.piles.has(pickup.id) || !walker.destination){
+        auto.collected(pickup,result,now)
+        cancel()
+      }
     }
   }
 
