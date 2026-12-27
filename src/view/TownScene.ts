@@ -234,6 +234,7 @@ export class TownScene extends Phaser.Scene {
     this.controller = controls(this.game.canvas, {
       cancel,
       interrupt: () => {
+        this.fight?.auto.stop('pause')
         cancel()
         this.save.flush()
       },

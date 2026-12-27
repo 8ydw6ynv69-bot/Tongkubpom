@@ -122,3 +122,17 @@ Verified checkpoint 9455f77ea92dfae06be30c60884f71170474204c. The first producti
 
 - Remaining work includes verification of the corrected production bundle and owner review.
 - Known issues and limits — A target outside the true reach at impact can still dodge a strike. No device tests.
+
+## 8 · Verified v0.0.5 production deployment
+
+Release checkpoint 7c7064e6c954eace46ae86d784a7592b8661a88b matches GitHub main and the tested development tree. All 71 tests passed again on main. [Vercel deployment](https://vercel.com/for-fun-e23c/project-fantasy-camp/B8RSe9C23Gmc8PHRRCMreRJ77DBs) succeeded. The [production root](https://project-fantasy-camp.vercel.app/), bundle, stylesheet, icon and atlas returned 200 and matched the build byte for byte. Headless Chromium loaded production files over verified HTTPS through curl. Touch input completed all three stages, the timer read 3.0 seconds after each of the first two impacts, and the last hit cleared the target.
+
+- Remaining work includes owner review and physical Safari checks. Stop at Phase 02B.
+- Known limits include prototype animations and session-only resources. The uploaded brief ended mid-list in section 15. No further criteria were available to verify.
+- The final deployment log is on phase-02b. The production SHA remains the verified release. Roll back to df213a22504bac3728138995b47b391df4a6df0b for approved v0.0.4.
+
+# Phase 02C · v0.0.6
+
+Approved rollback 7c7064e6c954eace46ae86d784a7592b8661a88b matched origin/main and the live bundle. Owner approved Phase 02B.
+
+A · Added bounded targeting, timed exclusions, return, manual takeover and lifecycle stops through existing commands. Four focused tests passed.

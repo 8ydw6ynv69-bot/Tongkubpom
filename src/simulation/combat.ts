@@ -1,3 +1,4 @@
+import { controller } from './auto.ts'
 import { damage, monsters, type Actor } from './entities.ts'
 import type { Point } from './movement.ts'
 import type { createWalker } from './navigation.ts'
@@ -126,7 +127,19 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     return true
   }
 
-  function command(c: Command): boolean {
+  const auto = controller(hero,spawns.slots,dispatch)
+  function command(c: Command) {
+    if (active) {
+      // Keep the current selection available for a manual skill or attack.
+      const id = player.target
+      const takeover = auto.running && (c?.kind==='cast'||c?.kind==='attack')
+      auto.stop('manual')
+      if (takeover && id) dispatch({kind:'select',id})
+    }
+    return dispatch(c)
+  }
+
+  function dispatch(c: Command): boolean {
     rejection = null
     if (!active) return reject('map')
     if (!player.alive) return reject('dead')
@@ -217,6 +230,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     session.advance(tick)
     now = session.time
     combo.expire(now)
+    auto.update(now)
     const target = selected()?.unit
     if (player.target && (!target || validate(target))) cancel()
     if (execution && execution.struck && now+epsilon>=execution.end) execution = undefined
@@ -230,6 +244,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if (normal && !pursue(hero,target,now)) cancel()
     if (!execution && player.impactAt===null) step(hero,tick,input)
     spawns.update(player,now,tick)
+    auto.guard(now)
     if (execution && !execution.struck && now+epsilon>=execution.impact) {
       execution.struck = true
       session.unlockAt = execution.end
@@ -239,12 +254,14 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         combo.reset()
         reject('unreachable')
       }
-    } else if (normal && target) basic(player,target)
+    } else if (normal && continuing && target) basic(player,target)
     for (const s of spawns.slots) if (s.unit.target) basic(s.unit,player)
+    auto.guard(now)
   }
 
   function update(seconds:number,input = idle) {
     if (!active || !player.alive || !Number.isFinite(seconds) || seconds<=0) return
+    if(input.x || input.y)auto.stop('manual')
     if ((input.x || input.y) && (player.target || walker.destination)) cancel()
     remainder += Math.min(seconds,.5)
     while (player.alive && remainder+epsilon>=tick) {
@@ -253,8 +270,8 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     }
   }
 
-  return { player, combo, slots:spawns.slots, command, update, selected, pick, events,
-    leave() { if (active) cancel(); active=false },
+  return { player, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
+    leave() { auto.stop('map'); if (active) cancel(); active=false },
     cooldown(id:string) { return session.cooldowns.remaining(id,now) },
     get execution() { return execution }, get pending() { return approach ?? buffered },
     get rejection() { return rejection }, get time() { return now }, get attacking() { return continuing } }
