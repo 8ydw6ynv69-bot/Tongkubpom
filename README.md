@@ -1,12 +1,14 @@
 # Project Fantasy Camp
 
-[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.3 · Phase 01C**
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.4 · Phase 02A**
+
+In landscape, tap the blue crystal east of the fountain to visit **Greenleaf Meadow**. Tap a monster to select it, then press **โจมตี** or **Space**, or tap the same target again. Move, press **Esc** or tap **×** to cancel. The west portal returns to Silverhaven. See [combat controls, stats and device checks](docs/COMBAT.md) and [checkpoint history](PROGRESS.md).
 
 Explore Silverhaven in landscape. Tap or click the ground to walk there. A ring marks the destination. A new tap replaces the route, and a brief × means the destination is blocked or unreachable. Buildings and stalls are scenery.
 
 - Move manually with **WASD**, the **arrow keys** or the bottom-left joystick. Manual input cancels the route. Releasing the controls stops the adventurer.
 - Pinch, scroll the mouse wheel or use **−** and **+** to zoom between 80% and 200%. Tap the percentage to reset to 100%. The fullscreen button appears when the browser supports it.
-- The game restores position and zoom on this device and origin using IndexedDB. It checkpoints movement every 1.5 seconds and flushes on stop or interruption. A missing or invalid save starts at the town square at 100%. If storage is unavailable, play continues without saving.
+- The game restores the current map, position and zoom on this device and origin using IndexedDB. It checkpoints movement every 1.5 seconds and flushes on stop or interruption. A missing or invalid save starts at the town square at 100%. If storage is unavailable, play continues without saving.
 - Add `?debug=1` to the URL to display FPS and world coordinates. The overlay is off by default.
 
 The approved [design](DESIGN.md) and [roadmap](ROADMAP.md) are at the repository root. The approved Phase 01A rollback commit is `76455f802ae4364a92935727f8c20bcd1d959322`.
@@ -43,7 +45,7 @@ The production output is in `dist/`. For production on Vercel, set the productio
 
 - `src/simulation/` contains the map data, obstacle footprints and movement rules. The simulation uses world pixels and seconds and has no Phaser or DOM imports.
 - `src/simulation/navigation.ts` uses A* over the visible corners of static obstacles expanded by the player's footprint. The planner caches links and checks each step against the current collision bounds. Recreate the planner if the map changes.
-- `src/persistence.ts` validates the version 1 position and zoom record in the `fantasy-camp` database, store `settings`, key `silverhaven`.
+- `src/persistence.ts` reads version 1 town saves and validates the version 2 map, position and zoom record in the `fantasy-camp` database, store `settings`, key `silverhaven`.
 - `src/view/` draws the town into reusable Phaser textures and follows the player. `src/character/` poses cached sprites from one transparent atlas. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.

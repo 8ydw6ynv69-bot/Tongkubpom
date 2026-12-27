@@ -1,0 +1,50 @@
+# Phase 02A · Greenleaf Meadow
+
+The approved Phase 01C rollback point is `1923796d5e4f4eea5316866bd9b1d34f082002d1`. See [the checkpoint log](../PROGRESS.md) for recovery. The design baseline remains [DESIGN.md](../DESIGN.md). All balancing below is provisional.
+
+## Play a round
+
+1. From the Silverhaven fountain, walk east or tap the blue crystal labelled **ทุ่งกรีนลีฟ**. A brief overlay covers travel. Arrival is west of the pair of sanctuary stones.
+2. Tap a creature. The gold ring and arrow identify the selected monster. The panel shows its Thai name, level and remaining HP. Tapping a different creature replaces the selection.
+3. Press **โจมตี**, press Space, or tap the same monster again. Rowan approaches and swings repeatedly at that enemy only. A kill ends the sequence.
+4. Use **×**, Escape, the joystick, movement keys or a ground tap to stop attacking. An enemy already in pursuit may still hit you. Retreat toward the entrance to break aggro.
+5. The west portal returns to town. If defeated, Rowan returns to the fountain automatically after two seconds. Enter again at full health. No leveling, rewards, skills, farming, equipment changes or networking are included.
+
+## Map and save contract
+
+`src/simulation/maps.ts` holds map IDs, names, props, collision, bounds, portal centers, destinations and landing points. Both areas use the existing 12 × 8 player footprint. Positions are in world pixels relative to map center, positive Y south. Silverhaven retains its approved obstacles. The town portal is at (144, 12), the meadow portal at (−407, 14). Landing points (−320, 14) and (78, 12) are outside the opposite trigger. Enter a 17 pixel radius to travel. An initially overlapping save must leave the circle or explicitly tap the portal before activation.
+
+The scene owns a single input binding and camera. Each visit creates a fresh walker. Transitions lock input, flush destination state, discard combat and its views, remove old scenery and tweens, then set new camera bounds. Static textures stay cached. Meadow creatures cannot enter the sanctuary at X ≤ −252. The path planner accounts for the footprint at this boundary.
+
+IndexedDB still uses database `fantasy-camp`, store `settings`, key `silverhaven`. Existing version 1 records load as town coordinates. New version 2 records require `map`, a walkable `position` on that map, and `zoom` in [0.8, 2]. Invalid data starts in town. The database version is unchanged. Version 1 clients will safely reset an unfamiliar record on rollback. Health and encounters are per visit. Reloading a field save starts a fresh population at full health and can put the player near aggressive wolves.
+
+## Simulation
+
+`entities.ts` separates instance identity and current state from reusable species profiles. `combat.ts` accepts select, attack, walk and cancel commands. UI and AI share the same pursuit, strike, and hit checks. Rendering consumes swing, impact and death events. The scene owns map lifecycle and the Thai HUD. For future authoritative play, validate and advance commands on the server and send snapshots and events to the renderer. Current data is local and untrusted.
+
+| Actor | Level | HP / SP | ATK / DEF | ASPD | Reach | Speed | Impact | Respawn |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rowan | 1 | 300 / 100 | 30 / 10 | 1.2 | 36 | 88 | 250 ms | Town |
+| Greenleaf Slime | 3 | 120 / 0 | 8 / 5 | 0.8 | 24 | 24 | 350 ms | 5 s |
+| Horn Rabbit | 5 | 200 / 0 | 15 / 8 | 1.0 | 29 | 61 | 280 ms | 8 s |
+| Meadow Wolf | 8 | 350 / 0 | 25 / 15 | 1.1 | 32 | 72 | 310 ms | 12 s |
+
+ASPD is attacks per second. Speed is world pixels per second. Reach is measured foot center to foot center. Rowan's 36 pixels allow room for the sword and two silhouettes. Both actors must be alive and hostile with a clear segment in range at impact. The windup is consumed once even on a miss. A canceled or replaced attack retains its original cooldown. Damage is `max(1, round(ATK × 100 / (100 + DEF)))`. A slime takes 29 per hit and falls on the fifth. Basic attacks spend no SP.
+
+The meadow advances in fixed 1/60 second steps with up to 0.5 seconds of catch-up per update. Timing rounds up to the next simulation tick. Hidden pages suspend gameplay. Movement, gestures and input reset on interruption. Character poses are visual only.
+
+## Spawns and performance
+
+Six zones in `spawns.ts` provide five passive slimes, four retaliatory rabbits and four aggressive wolves. Each zone defines a count, center and radius. Spawn slots use a bounded search, skip blocked positions, and retry crowded respawns. A new life has a new ID. Wolves acquire within 124 pixels. Leash distances are 212 pixels for wolves and 168 for rabbits, measured from each home. Returning enemies reset at home. Slimes wander without attacking.
+
+AI decisions use 200 ms intervals. Enemies share a cached visibility graph. Pursuit reuses routes until targets move materially. Monster art consists of three original temporary Canvas illustrations generated once per game with no extra downloads. Offscreen enemies skip drawing. Combat uses a recycled pool of ten damage labels. The development character preview and fallback remain available. The hero's sword follows a procedural windup. Monster lunge and hit reactions are simple placeholders. Actors can overlap each other. Solid scenery still blocks navigation and attacks.
+
+## Device checks
+
+On iPhone and iPad Safari in landscape, test both portals repeatedly, pinch zoom and safe areas, restore a meadow position, switch targets, interrupt an attack, evade a wolf and confirm a defeat returns to the fountain. Try backgrounding during a swing and rotating with the joystick held. Check readability with multiple attackers, thermal behavior and frame stability over a longer session. Use `?debug=1` for FPS and coordinates. Browser automation alone cannot establish sustained device performance.
+
+## v0.0.4 release checks
+
+Strict TypeScript, Vite production build and all 45 Node tests passed. No lint script is configured. The JavaScript bundle is 338.75 KB gzipped, up from 332.14 KB. Vite reports the existing large-chunk warning.
+
+Headless Chromium and WebKit exercised the production build at 844 × 390 and 1024 × 768. Both entered the meadow, selected and cleared targets, canceled pursuit, killed a slime, loaded a saved location near wolves, took damage, returned to Silverhaven after defeat and re-entered with 300 HP. The debug counter at sampled checkpoints ranged from 43–50 FPS in the final Chromium run and 13–47 FPS in WebKit. These are spot readings under variable cloud load, not averages or physical Safari results. WebKit's first combat run timed out during startup. The rerun passed. Verify frame pacing, input latency and readability on actual devices before approving the prototype.

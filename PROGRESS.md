@@ -1,0 +1,52 @@
+# Phase 02A · v0.0.4
+
+Development branch `phase-02a`. Approved v0.0.3 rollback `1923796d5e4f4eea5316866bd9b1d34f082002d1` matched origin/main and the live HTML, JS, CSS, icon and character atlas before work. Each entry records a tested implementation commit. The following log commit preserves its exact SHA on the branch. Resume from the latest entry with its log and run npm test and npm run typecheck.
+
+## 1 · Combat actors and balance data
+
+Verified checkpoint d21eb68e6ab63731969e412cc3751f01a0e31c60. Strict type check and all 29 tests passed. Added player and three monster profiles, shared directions and physical damage.
+
+- Remaining work includes map transitions, spawning, AI, attacks, recovery, feedback, integration and deployment.
+- Known issues and limits — No playable combat yet.
+
+## 2 · Greenleaf Meadow and two-way travel
+
+Verified checkpoint d8b85ced62d54d4ce2b0c29b7a51380e8a604616. Strict type check and 31 tests passed. Chromium touch emulation entered the meadow, reloaded there and returned to town. Adjusted the portal anchor and trail after visual review.
+
+- Remaining work includes spawning, AI, attacks, recovery, feedback, integration and deployment.
+- Known issues and limits — Original placeholder terrain. No monsters rendered yet.
+
+## 3 · Spawn zones and monster navigation
+
+Verified checkpoint 8f181a8f9e2f89053d7d86edfa59d82ac3f5a57d. 33 tests and type check passed. Spawn tests also passed after adding blocked respawn retries. Six zones supply five slimes, four rabbits and four wolves with a shared planner and 200 ms decisions.
+
+- Remaining work includes combat commands, attack impacts, death, HUD, integration and release.
+- Known issues and limits — Simulation only. Retaliation needs hit events in the combat checkpoint.
+
+## 4 · Target commands and fixed-step attack scheduling
+
+Verified checkpoint b809ff1ab557f0c63248daf39a4dddbed0d9b59c. 36 tests and type check passed. Identical swing and impact times at 10, 30, 60 and 120 FPS. Manual and ground commands cancel without resetting cooldowns.
+
+- Remaining work includes damage resolution, respawn, feedback, integration and deployment.
+- Known issues and limits — Impact events have no health effects until checkpoint 5.
+
+## 5 · Impact damage, retaliation and defeat
+
+Verified checkpoint 743f5065654a33a68be6e9964ef732485f92ee88. 39 tests passed including one damage application per impact, missed hits, defeat, cooldowns, retaliation, respawn timing and target clearing.
+
+- Remaining work includes rendering, HUD, travel after defeat, end-to-end regression and release.
+- Known issues and limits — Player death currently stops the simulation. Scene integration follows.
+
+## 6 · Playable combat HUD and visual feedback
+
+Verified checkpoint 276f8e3f4debabe8cdb4d170c6471decb54c1758. Strict type check, 39 tests and Vite build passed. Chromium at 844 × 390 verified portal entry, manual selection, attack, first hit for 29 damage, defeat and respawn. Added Thai HUD, original temporary art, blade motion, health bars and pooled impact text.
+
+- Remaining work includes browser regression on both engines, tuning, documentation, release verification and deployment.
+- Known issues and limits — Headless testing only. Owner device checks pending. Existing Vite chunk warning.
+
+## 7 · Verify v0.0.4 combat integration and recovery
+
+Verified checkpoint df3d114c3b82e60922aa61192663baecf58e7221. Strict type check, 45 tests and Vite build passed. Chromium and WebKit completed selection, interruption, kill, wolf damage, defeat, return and re-entry. Verified saved map restoration and old movement controls. Held input now resets across portals.
+
+- Remaining work includes production deployment and live HTTP verification, then Game Owner device review.
+- Known issues and limits — WebKit timed out at startup once and passed on rerun. Low headless WebKit FPS and occasional actor overlap warrant device checks. No lint script. Existing Vite bundle warning.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.0.4 — Phase 02A · Basic combat
+
+- Connected Silverhaven and Greenleaf Meadow with two portals, safe landings and map-aware saves compatible with existing town records.
+- Added 13 monsters across six zones, three distinct behaviors, obstacle-aware pursuit, leashing, defeat and timed respawns.
+- Added manual target selection, single-target melee continuation, impact timing, Thai combat controls, player HP/SP, enemy health and damage feedback. Defeat returns the player to town.
+- Reused the layered adventurer and generated three original temporary monster textures. No new dependencies.
+- Added map, save, AI, targeting, timing, damage, defeat and respawn regressions.
+
 ## v0.0.3 — Phase 01C · HD 2D character prototype
 
 - Added one original Novice, Rowan, with a versioned PNG atlas, vector source, attachment rig, directional depth and synchronized idle and walk cycles.

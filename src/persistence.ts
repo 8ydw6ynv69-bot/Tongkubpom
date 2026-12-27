@@ -1,11 +1,12 @@
 import { canStand, type Point } from './simulation/movement.ts'
-import { spawn, town } from './simulation/town.ts'
+import { spawn } from './simulation/town.ts'
+import { isMap, maps, type MapId } from './simulation/maps.ts'
 
 export const minZoom = 0.8
 export const maxZoom = 2
 export const clampZoom = (value: number) => Math.max(minZoom, Math.min(maxZoom, value))
 const defaults = { version: 1, position: spawn, zoom: 1 }
-type Save = typeof defaults
+type Save = typeof defaults & { map?: MapId }
 export interface Settings {
   saved: Save
   write(value: Save): void
@@ -15,11 +16,14 @@ const key = 'silverhaven'
 
 export function validateSave(value: unknown): Save {
   if (!value || typeof value !== 'object') return defaults
-  const { version, position, zoom } = value as Partial<Save>
-  if (version !== defaults.version || typeof zoom !== 'number' || !Number.isFinite(zoom) ||
-      zoom !== clampZoom(zoom) || !position || !Number.isFinite(position.x) ||
-      !Number.isFinite(position.y) || !canStand(position, town)) return defaults
-  return { version, position: { x: position.x, y: position.y }, zoom }
+  const { version, position, zoom, map } = value as Partial<Save>
+  if (version !== 1 && version !== 2) return defaults
+  if (version === 2 ? !isMap(map) : map !== undefined) return defaults
+  if (typeof zoom !== 'number' || !Number.isFinite(zoom) || zoom !== clampZoom(zoom) ||
+      !position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
+      !canStand(position, maps[map ?? 'silverhaven'])) return defaults
+  const saved = { version, position: { x: position.x, y: position.y }, zoom }
+  return map ? { ...saved, map } : saved
 }
 
 // A failed, denied or blocked database must never prevent the game from starting.
@@ -77,8 +81,11 @@ export function createAutosave(write: (value: Save) => void) {
     pending = undefined
   }
   return {
-    changed(position: Point, zoom: number) {
+    changed(position: Point, zoom: number, map?: MapId) {
       if (!pending) pending = { version: defaults.version, position, zoom }
+      pending.version = map ? 2 : 1
+      if (map) pending.map = map
+      else delete pending.map
       pending.position = position
       pending.zoom = zoom
       // Checkpoint sustained motion. Stopping or hiding the page flushes sooner.

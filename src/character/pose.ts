@@ -1,9 +1,6 @@
 import { directions, joints, type Facing, type Joint, type Manifest, type State } from './manifest.ts'
 
-export function facingFor(dx: number, dy: number, previous: Facing): Facing {
-  if (!dx && !dy) return previous
-  return directions[(Math.round(Math.atan2(dx,dy) * 4 / Math.PI) + 8) % 8]!
-}
+export { facingFor } from '../simulation/facing.ts'
 
 export interface Transform { x: number; y: number; angle: number; sx: number; sy: number }
 export interface Quality {
@@ -21,6 +18,7 @@ export class Pose {
   readonly points = {} as Record<Joint,Transform>
   facing: Facing = 'S'
   state: State = 'idle'
+  swing = 0
   frame = 0
   view = 0
   private phase = 0
@@ -106,8 +104,9 @@ export class Pose {
     this.set(right?'kneeR':'kneeL',knee,bootY,Math.atan2(knee-bootX,36),dx<0?-1:1)
     const x = lean + across*25
     const y = chest + depth*7
-    const handX = lean + across*40 + dx*(10-stride*20)
-    const handY = chest + 48 + depth*9 - stride*dy*8 - Math.abs(stride)*3
+    const swing = right ? this.swing : 0
+    const handX = lean + across*40 + dx*(10-stride*20+swing*24)
+    const handY = chest + 48 + depth*9 - stride*dy*8 - Math.abs(stride)*3 - swing*32
     const elbowX = (handX+x)/2 - dx*6
     const elbowY = (handY+y)/2
     this.set(right?'shoulderR':'shoulderL',x,y,Math.atan2(x-elbowX,elbowY-y),1,
@@ -118,7 +117,7 @@ export class Pose {
     // The blade and buckler have different sockets. Never mirror the assembled character.
     if (right) {
       const angle = bladeAngles[directions.indexOf(this.facing)]!
-      this.set('blade',handX,handY,angle+stride*.11,1,Math.abs(dx)>.5 ? .87 : 1)
+      this.set('blade',handX,handY,angle+stride*.11+Math.sign(angle)*swing*1.45,1,Math.abs(dx)>.5 ? .87 : 1)
     } else this.set('guard',handX,handY,-dy*.14,1-Math.abs(dx)*.16)
     const reach = Math.abs(dy)*.52+.48
     const sign = Math.abs(dy)<.1 ? -Math.sign(dx) : Math.sign(across)

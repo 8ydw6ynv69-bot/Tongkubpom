@@ -1,7 +1,7 @@
 import atlas from './atlas.json' with { type: 'json' }
 
-export const directions = ['S','SE','E','NE','N','NW','W','SW'] as const
-export type Facing = typeof directions[number]
+import { directions, type Facing } from '../simulation/facing.ts'
+export { directions, type Facing }
 export type State = 'idle' | 'walk'
 export const layers = ['shadow','rear','rearWing','body','armor','hair','headgear',
   'weapon','offhand','front','frontWing','aura'] as const
