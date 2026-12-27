@@ -1,6 +1,8 @@
 # Project Fantasy Camp
 
-[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.9 · Phase 03C**
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.10 · Phase 04A**
+
+Tap a gold pile in Greenleaf Meadow to approach and collect it. Open **กระเป๋า** to inspect items, sort, lock or use potions. Enable **Auto Loot** in AUTO settings for optional pickup. [Loot and inventory rules](docs/COMBAT.md#loot-and-inventory)
 
 In Silverhaven, tap the **Job Hall** trainer to the left of the fountain. At Base Lv.10, choose Warrior and confirm the permanent change. Beginner keeps all three temporary attacks until then. Warrior starts with Quick Slash only. Tap **Job** to view Job EXP, spend points or reset for free. Enable newly learned attacks in AUTO settings. [Warrior rules](docs/SKILLS.md#warrior)
 
@@ -54,7 +56,7 @@ The production output is in `dist/`. For production on Vercel, set the productio
 
 - `src/simulation/` contains the map data, obstacle footprints and movement rules. The simulation uses world pixels and seconds and has no Phaser or DOM imports.
 - `src/simulation/navigation.ts` uses A* over the visible corners of static obstacles expanded by the player's footprint. The planner caches links and checks each step against the current collision bounds. Recreate the planner if the map changes.
-- `src/persistence.ts` reads legacy v1–v4 saves and writes v5 records with map, position, zoom, auto preferences, progression, committed attributes, class, Job EXP and learned ranks in the `fantasy-camp` database, store `settings`, key `silverhaven`.
+- `src/persistence.ts` reads legacy v1–v5 saves and writes v6 records with map, position, zoom, auto preferences, progression, committed attributes, class, Job EXP, learned ranks, inventory and wallet in the `fantasy-camp` database, store `settings`, key `silverhaven`.
 - `src/view/` draws the town into reusable Phaser textures and follows the player. `src/character/` poses cached sprites from one transparent atlas. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.

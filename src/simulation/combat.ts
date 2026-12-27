@@ -1,3 +1,4 @@
+import { Ground,type Pile,type Receipt } from './loot.ts'
 import { Progression } from './progression.ts'
 import { controller, type Config, type newReport } from './auto.ts'
 import { damage, monsters, type Actor } from './entities.ts'
@@ -31,6 +32,8 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  ground?:Ground
+  dropRandom?:()=>number
   progression?:Progression
   report?:ReturnType<typeof newReport>
   session?: Session
@@ -43,6 +46,10 @@ const idle = { x:0, y:0 }
 export const bufferSeconds = .4
 
 export function createCombat(walker: ReturnType<typeof createWalker>, options:Options = {}) {
+  const ground=options.ground ?? new Ground()
+  const spawnLoot=(victim:Actor)=>ground.drop(victim,options.dropRandom ?? Math.random)
+  const receipts:Receipt[]=[]
+  let pickup:Pile|undefined
   const session = options.session ?? new Session()
   const progression = options.progression ?? new Progression()
   const random = options.random ?? Math.random
@@ -66,6 +73,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   }
 
   function cancel() {
+    pickup=undefined
     combo.reset()
     continuing = false
     approach = buffered = execution = undefined
@@ -144,7 +152,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       ? preferred : config.skills.find(available)
     if(id)dispatch({kind:'cast',skill:id})
   }
-  const auto = controller(hero,spawns.slots,dispatch,smart,progression,options.report)
+  const auto = controller(hero,spawns.slots,dispatch,smart,progression,ground,options.report)
   function command(c: Command) {
     if (active) {
       // Keep the current selection available for a manual skill or attack.
@@ -163,6 +171,14 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if (!c) return reject('invalid')
     switch (c.kind) {
       case 'cancel': cancel(); return true
+      case 'pickup': {
+        const pile=ground.piles.get(c.id)
+        if(!pile)return reject('invalid')
+        cancel()
+        if(!ground.reachable(pile,player) && !walker.select(pile.position))return reject('unreachable')
+        pickup=pile
+        return true
+      }
       case 'walk':
         cancel()
         if (!c.point || !Number.isFinite(c.point.x) || !Number.isFinite(c.point.y)) return reject('invalid')
@@ -220,7 +236,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         for (const s of spawns.slots) if (s.unit.alive) stop(s)
       } else {
         if(a===player) {
-          auto.killed(b,progression.reward(a,b))
+          auto.killed(b,progression.reward(a,b,spawnLoot))
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')
@@ -250,6 +266,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function simulate(input: Point) {
     session.advance(tick)
     now = session.time
+    ground.advance(tick)
     combo.expire(now)
     auto.update(now)
     const target = selected()?.unit
@@ -278,12 +295,20 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     } else if (normal && continuing && target) basic(player,target)
     for (const s of spawns.slots) if (s.unit.target) basic(s.unit,player)
     auto.guard(now)
+    if(pickup) {
+      const result=ground.collect(pickup,player)
+      if(result)receipts.push(result)
+      if(result || !ground.piles.has(pickup.id) || !walker.destination){
+        auto.collected(pickup,result,now)
+        cancel()
+      }
+    }
   }
 
   function update(seconds:number,input = idle) {
     if (!active || !player.alive || !Number.isFinite(seconds) || seconds<=0) return
     if(input.x || input.y)auto.stop('manual')
-    if ((input.x || input.y) && (player.target || walker.destination)) cancel()
+    if ((input.x || input.y) && (player.target || walker.destination || pickup)) cancel()
     remainder += Math.min(seconds,.5)
     while (player.alive && remainder+epsilon>=tick) {
       simulate(input)
@@ -291,7 +316,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     }
   }
 
-  return { player, progression, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
+  return { ground,receipts,player, progression, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
     get statusLocked() {
       return !active || auto.running || session.inCombat || continuing || !!(approach || buffered || execution)
         || spawns.slots.some(s=>s.unit.alive && s.unit.target===player.id)

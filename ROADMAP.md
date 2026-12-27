@@ -12,3 +12,7 @@ One small original town test map and one placeholder adventurer. 8-direction mov
 - 03A approved. Base EXP and levels through Lv.10.
 - 03B introduces Beginner attributes STR, AGI, INT, VIT, WIS and LUK. Three points per Base Level gained, free reset and v4 saves. No advancement in this phase.
 - 03C introduces Warrior as the first playable advancement at Lv.10, following Beginner Lv.1–9. The [approved class paths](DESIGN.md#combat-and-classes) cover Knight, Warrior, Mage, Priest, Clown, Craftsman, Hunter and Cook, with advanced paths at Lv.50. Pets remain available to every class.
+
+## Phase 04 — Items
+
+04A covers independent drops, timed pickups, a 40-slot inventory, wallet, manual potions and Auto Loot reporting. Equipment effects and further item systems remain outside this phase.

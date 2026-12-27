@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.10 — Phase 04A · Item drops and inventory
+
+- Added independent monster drops, timed ground loot, manual pickup, optional Auto Loot and collection reports.
+- Added 40 slots, stack merging, equipment IDs, wallet, sorting, locks, manual HP/SP potions and v6 saves. Equipment has no combat effects.
+
 ## v0.0.9 — Phase 03C · Warrior
 
 - Added the Silverhaven Job Hall trainer, one-time Warrior advancement and independent Job levels through 10.

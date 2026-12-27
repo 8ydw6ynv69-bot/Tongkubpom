@@ -110,7 +110,7 @@ test('legacy Novice becomes Beginner without changing identity or character data
   const p=Progression.restore(saved.progression,saved.job)
   assert.equal(p.job.warrior,false)
   assert.ok(p.job.unlocked('rising_strike'))
-  assert.deepEqual(characterSave(saved,saved.auto,p,saved.attributes),{...record,version:5,job:p.job.snapshot()})
+  assert.deepEqual(characterSave(saved,saved.auto,p,saved.attributes),{...record,version:6,inventory:{gold:0,slots:[],readyAt:0},job:p.job.snapshot()})
 })
 test('v5 restores career and validates ranks, progression and auto selection',()=>{
   const p=warrior(12)
