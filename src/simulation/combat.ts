@@ -1,4 +1,4 @@
-import { actor, type Actor } from './entities.ts'
+import { actor, damage, monsters, type Actor } from './entities.ts'
 import type { Point } from './movement.ts'
 import { createWalker } from './navigation.ts'
 import { createSpawns, pursue, reachable, step, stop, type Fighter } from './spawns.ts'
@@ -9,7 +9,8 @@ export type Command =
   | { kind:'walk'; point:Point }
 
 export type CombatEvent = {
-  kind:'swing' | 'impact'
+  kind:'swing' | 'impact' | 'death'
+  amount?: number
   source: string
   target: string
   time: number
@@ -70,12 +71,32 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
     return best
   }
 
+  function hit(a: Actor, b: Actor) {
+    const amount = damage(a.stats.atk,b.stats.def)
+    b.hp = Math.max(0,b.hp-amount)
+    events.push({kind:'impact',source:a.id,target:b.id,time:now,amount})
+    if (!b.alive) {
+      events.push({kind:'death',source:a.id,target:b.id,time:now})
+      if (b === player) {
+        cancel()
+        for (const s of spawns.slots) if (s.unit.alive) stop(s)
+      } else {
+        const slot = spawns.slots.find(s=>s.unit===b)!
+        stop(slot,'dead')
+        slot.respawnAt = now+monsters[slot.zone.type].respawn
+        cancel()
+      }
+    } else if (b.type !== 'player' && monsters[b.type].behavior !== 'passive' && b.state !== 'return') {
+      b.target = a.id
+    }
+  }
+
   function attack(a: Actor, b: Actor) {
     if (!a.alive || !b.alive || a.target !== b.id) return
     if (a.impactAt !== null) {
       if (now+1e-9 < a.impactAt) return
       a.impactAt = null
-      if (reachable(a,b)) events.push({kind:'impact',source:a.id,target:b.id,time:now})
+      if (reachable(a,b)) hit(a,b)
     }
     if (now+1e-9 < a.readyAt || !reachable(a,b)) return
     a.impactAt = now+a.stats.impact
@@ -95,11 +116,11 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
   }
 
   function update(seconds: number, input = idle) {
-    if (!Number.isFinite(seconds) || seconds <= 0) return
+    if (!player.alive || !Number.isFinite(seconds) || seconds <= 0) return
     if (input.x || input.y) cancel()
     // Discard suspended time instead of simulating an unseen barrage after resuming.
     remainder += Math.min(seconds,0.5)
-    while (remainder+1e-9 >= tick) {
+    while (player.alive && remainder+1e-9 >= tick) {
       simulate(input)
       remainder -= tick
     }

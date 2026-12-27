@@ -61,3 +61,65 @@ test('rapid input cannot bypass windup or cooldown and movement cancels pending 
   assert.equal(f.attacking,false)
   assert.equal(f.events.length,2)
 })
+
+test('each impact applies once, a kill clears the target and a fresh ID respawns five seconds later',()=>{
+  const {fight:f,s,hero}=setup({x:-188,y:68})
+  engage(f,s)
+  const old=s.unit
+  run(f,.25)
+  assert.equal(old.hp,120)
+  f.update(1/60)
+  assert.equal(old.hp,91)
+  run(f,3.5)
+  assert.equal(old.hp,0)
+  assert.equal(hero.hp,300)
+  assert.equal(old.state,'dead')
+  assert.equal(f.events.filter(e=>e.kind==='impact').length,5)
+  assert.equal(f.events.filter(e=>e.kind==='death').length,1)
+  assert.equal(f.attacking,false)
+  assert.equal(f.command({kind:'select',id:old.id}),false)
+  while(f.time<s.respawnAt-.02) f.update(1/60)
+  assert.equal(s.unit,old)
+  f.update(1/60)
+  assert.notEqual(s.unit.id,old.id)
+  assert.equal(s.unit.hp,120)
+  assert.equal(hero.target,null)
+  assert.equal(f.slots.length,13)
+})
+
+test('rabbits retaliate after impact and their fatal strike prevents all further attacks',()=>{
+  const {fight:f,hero}=setup({x:0,y:157})
+  const s=f.slots[5]
+  s.wanderAt=Infinity
+  run(f,1)
+  assert.equal(s.unit.target,null)
+  engage(f,s)
+  run(f,.3)
+  assert.equal(s.unit.target,hero.id)
+  f.command({kind:'cancel'})
+  run(f,.5)
+  assert.equal(hero.hp,286)
+  run(f,25)
+  assert.equal(hero.state,'dead')
+  assert.equal(hero.hp,0)
+  assert.equal(f.command({kind:'attack'}),false)
+  const last=f.events.length
+  run(f,3)
+  assert.equal(f.events.length,last)
+  assert.equal(f.events.at(-1).target,hero.id)
+})
+
+test('a fleeing target outside reach dodges the windup, then the hero chases the same target',()=>{
+  const {fight:f,s,hero}=setup({x:-188,y:68})
+  engage(f,s)
+  f.update(.1)
+  s.walker.select({x:-112,y:68})
+  // Simulate a sudden displacement through the existing navigation controller.
+  for(let i=0;i<15;i++)s.walker.update({x:0,y:0},.1)
+  s.unit.position=s.walker.position
+  f.update(.25)
+  assert.equal(s.unit.hp,120)
+  run(f,1)
+  assert.equal(hero.target,s.unit.id)
+  assert.ok(s.unit.hp<120)
+})

@@ -135,7 +135,7 @@ export function createSpawns() {
     for (const s of slots) {
       const u = s.unit
       if (!u.alive) {
-        if (now >= s.respawnAt) {
+        if (now+1e-9 >= s.respawnAt) {
           const next = spawn(s.zone,0,now)
           if (next) Object.assign(s,next)
           else s.respawnAt = now+1
