@@ -1,0 +1,8 @@
+# Roadmap
+00 Design; 01 foundation; 02 combat; 03 RPG/save; 04 loot/equipment/refine; 05 auto farm; 06 world/NPC/quest/boss/classes; 07 pet/wings/mount/cards/crafting; 08 server/accounts/database; 09 multiplayer/social/market; 10 alpha/balance; 11 public release. No deadline. Each phase requires build/tests and user approval before next phase.
+
+## Phase 01 — First Steps v0.0.1
+One small original town test map and one placeholder adventurer. 8-direction movement, idle/walk, joystick, tap-to-move with obstacle handling, camera follow/zoom, collision, landscape responsive layout, position save. No combat, economy, login, multiplayer or advanced auto. Use lightweight placeholders first; prove art pipeline separately before producing many assets. Gate: URL preview (after hosting setup), iPhone/iPad manual testing, movement and collision, reload restores valid position, no serious errors, build/typecheck/tests pass. Do not mark manual tests passed without evidence.
+
+## Phase 01 subdivisions
+01A bootstrap and playable test map, keyboard/touch movement, collision, camera. 01B tap pathfinding, zoom, save, responsive polish. 01C one layered sprite experiment and device performance verification. Do not start next subdivision without review.

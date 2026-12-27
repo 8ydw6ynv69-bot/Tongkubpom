@@ -1,0 +1,2 @@
+# Project Fantasy Camp
+Design starter pack, not a runnable game. Aetheria is an original classic fantasy browser RPG intended to evolve into an MMORPG. Start with local single-player simulation. Read AGENTS.md, docs/DESIGN.md and docs/ROADMAP.md. Copy these files into a GitHub repository, then use FIRST_TASK.md with Codex. Connect a Vercel project for preview builds when ready. No accounts, repository or deployment have been created by this pack.
