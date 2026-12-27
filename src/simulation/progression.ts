@@ -53,10 +53,11 @@ export class Progression {
     return accepted
   }
 
-  reward(source:Actor, victim:Actor) {
+  reward(source:Actor, victim:Actor, onKill?:(victim:Actor)=>void) {
     if(source.type!=='player' || victim.type==='player' || victim.alive ||
        source.faction===victim.faction || this.rewarded.has(victim))return 0
     this.rewarded.add(victim)
+    onKill?.(victim)
     this.job.credit(victim.type)
     return this.grant(adjustedExp(rewards[victim.type],monsters[victim.type].level-this.level))
   }
