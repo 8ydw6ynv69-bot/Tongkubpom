@@ -1,9 +1,11 @@
+import { derive, initial } from './status.ts'
 import { speed, type Point } from './movement.ts'
 import type { Facing } from './facing.ts'
 
 // Distances in world pixels, time in seconds, ASPD in attacks per second.
+const base=derive(initial)
 export const noviceStats = {
-  level: 1, maxHp: 300, maxSp: 100, atk: 30, def: 10, aspd: 1.2,
+  level: 1, maxHp:base.maxHp, maxSp:base.maxSp, atk:base.atk, def:base.def, aspd:base.aspd,
   range: 36, speed, impact: 0.25,
 }
 export const monsters = {

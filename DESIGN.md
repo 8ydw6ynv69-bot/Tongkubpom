@@ -2,19 +2,40 @@
 All balance values are provisional. Thai-first UI, English localization keys. Original HD 2D anime chibi, angled overhead camera, 8 directions, layered body/hair/armor/weapon/wings, synchronized frames and directional depth. Start with 256px frame experiments; use atlases and original/licensed art. Silverhaven hub: fountain, guild, job hall, blacksmith, shops, pet sanctuary, warehouse, training, teleport. Maps: Greenleaf Meadow 1–10, Whisperwood Forest 10–20, Crystal Cavern 20–30, Sunscar Desert 30–40, Frostpeak Mountains 40–50, Dragon's Abyss 50–60. Connected zones, normal/elite/rare/boss monsters.
 
 ## Combat and classes
-Real-time tap target, approach, normal attack by ASPD, manual skills, dodge telegraphs, auto modes. Damage baseline = ATK or MATK × skill multiplier × 100/(100+DEF or MDEF) × element × crit (1.5 default). Quick Slash 120%, Cross Blade 180%, Rising Strike 250% chain. Fire > earth > wind > water > fire; light/dark mutually strong; 125/100/75%. Status effects and boss resistance later. STR melee, AGI speed/evasion, VIT HP/defense, INT magic/SP, DEX accuracy/ranged/cast, LUK crit. Novice 1–9; job change at 10; advanced at 50. Base and job levels separate; active/passive/buff skills, prerequisites, reset.
-- Swordsman: Knight/Berserker; STR/VIT/AGI.
-- Mage: Wizard/Elementalist; INT/DEX/VIT.
-- Archer: Sniper/Ranger; DEX/AGI/LUK.
-- Acolyte: Priest/Monk; INT/VIT/DEX.
-- Thief: Assassin/Rogue; AGI/STR/LUK.
-- Craftsman: Blacksmith/Artificer; STR/VIT/DEX.
-- Jester: Trickster/Phantom; throwing knives AGI/DEX physical; throwing cards AGI/INT magical normal attacks and skills. Advanced branch mapping not finalized.
-- Tamer: Beastmaster/Summoner; INT/DEX/VIT.
-All classes solo viable. Prototype Novice/Swordsman only.
+Real-time tap target, approach, normal attack by ASPD, manual skills, dodge telegraphs, auto modes. Damage baseline = ATK or MATK × skill multiplier × 100/(100+DEF or MDEF) × element × crit (1.5 default). Quick Slash 120%, Cross Blade 180%, Rising Strike 250% chain. Fire > earth > wind > water > fire; light/dark mutually strong; 125/100/75%. Status effects and boss resistance later.
+
+Beginner covers Lv.1–9. First advancement unlocks at Base Lv.10 and advanced classes at Base Lv.50. Base and job levels are separate. All classes can play solo and use pets. The first playable advancement is planned for Warrior in Phase 03C.
+
+| First advancement | Advanced paths |
+| --- | --- |
+| Knight | Defender / Renegade |
+| Warrior | Swordmaster / Berserker |
+| Mage | Fire Wizard / Ice Wizard |
+| Priest | Apostle / Templar |
+| Clown | Assassin / Jester |
+| Craftsman | Artisan / Demolitionist |
+| Hunter | Archer / Gunner |
+| Cook | Chef / Food Fighter |
+
+Clown throwing knives use STR + AGI for physical damage. Throwing cards use INT + AGI for magical damage, including magic-based normal attacks.
+
+## Status
+
+STR, AGI, INT, VIT, WIS and LUK each start at 1. Every Base Level gained grants three points. Each increase costs one point and a full reset is free. For each formula below, n is the attribute value minus one.
+
+| Attribute | Derived values |
+| --- | --- |
+| STR | ATK = 30 + 3n |
+| AGI | ASPD = 1.2 + 0.025n attacks/sec, HIT = 100 + 2n |
+| INT | MATK = 20 + 3n, future healing scales with INT |
+| VIT | MaxHP = 300 + 25n, DEF = 10 + n |
+| WIS | MaxSP = 100 + 8n, MDEF = 10 + n, SP regeneration multiplier = 1 + 0.02n |
+| LUK | CRIT = 5% + 0.3n percentage points, FLEE = 2n |
+
+MATK, HIT, MDEF, FLEE and healing are informational in Phase 03B. Committing or resetting attributes preserves current HP and SP up to their new maximums.
 
 ## Progression
-Prototype cap 10, alpha 30, beta 60, release target 100; expansions 150/200. Basic job cap 40, advanced 50. Status cost 1 at current 1–19, 2 at 20–39, increasing every 20. CP informational, not combat authority. EXP multiplier by monster level difference: -20 or less 10%, -19..-11 40%, -10..-6 75%, -5..5 100%, 6..10 110%, 11+ 120%. No level-based reduction to base loot rate. Death: no EXP penalty through 10, then 1% of level requirement, no level loss or equipment drop. Exact EXP curve and point grants require balancing.
+Prototype cap 10, alpha 30, beta 60, release target 100; expansions 150/200. Basic job cap 40, advanced 50. CP informational, not combat authority. EXP multiplier by monster level difference: -20 or less 10%, -19..-11 40%, -10..-6 75%, -5..5 100%, 6..10 110%, 11+ 120%. No level-based reduction to base loot rate. Death: no EXP penalty through 10, then 1% of level requirement, no level loss or equipment drop. The prototype EXP curve is documented in docs/COMBAT.md.
 
 ## Items
 Common, Uncommon, Rare, Epic, Legendary, Mythic, Divine; random affix counts 0–1,1–2,2–3,3–4,4–5,5–6,6. Equipment slots head, armor, gloves, boots, weapon, offhand, necklace, two rings, wings; separate costume, pet, mount, title. Refine target +1..15 success rates: 100,100,100,90,80,70,60,50,40,30,25,20,15,10,5 percent. Failure through +7 retains level; +8 onward loses one unless protected; never destroys item. Pity and protection planned; exact economy pending. Normal/G/DG/XG preserve affixes/refine on upgrade. Cards 0–3 sockets, sets, element enchant, crafting, reroll, lock, storage, presets. Pet hatch/feed/evolve/breed; mounts travel; wings progression; costumes cosmetic-first. Independent drop rolls; sample slime card 0.05%, egg 0.01%. Lock overrides automatic disposal.

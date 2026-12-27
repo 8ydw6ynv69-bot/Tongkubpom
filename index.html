@@ -23,6 +23,12 @@
       </div>
       <div id="experience" class="meter"><span></span></div>
       <output id="reward"></output>
+      <button id="status-open" class="panel" aria-label="สถานะตัวละคร" aria-haspopup="dialog">สถานะ</button>
+      <dialog id="status" aria-label="สถานะตัวละคร">
+        <header><strong>สถานะ</strong><b id="budget"></b></header>
+        <div class="status-body"><section id="attributes"></section><section id="derived"></section></div>
+        <footer><button id="reset">รีเซ็ต</button><small id="lock"></small><button id="cancel">ยกเลิก</button><button id="apply">ใช้แต้ม</button></footer>
+      </dialog>
       <section id="battle" hidden aria-label="การต่อสู้">
         <div class="vitals panel">
           <div id="health" class="meter"><span></span></div>

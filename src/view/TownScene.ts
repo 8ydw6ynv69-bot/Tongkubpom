@@ -1,3 +1,4 @@
+import { statusHud } from './StatusHud.ts'
 import { Progression } from '../simulation/progression.ts'
 import { autoHud } from './AutoHud.ts'
 import { defaults, copyConfig, newReport } from '../simulation/auto.ts'
@@ -41,7 +42,8 @@ export class TownScene extends Phaser.Scene {
   private report = newReport()
   private refreshAuto!: ()=>void
   private progression:Progression
-  private session = new Session()
+  private session:Session
+  private status!:ReturnType<typeof statusHud>
   private suspended = false
   private fight?: Combat
   private battle?: ReturnType<typeof battleView>
@@ -70,7 +72,8 @@ export class TownScene extends Phaser.Scene {
     this.walker = createWalker(maps[this.area], settings.saved.position)
     if(settings.saved.auto)this.preferences=settings.saved.auto
     this.progression=Progression.restore(settings.saved.progression)
-    this.save = createAutosave(value=>settings.write(characterSave(value,this.preferences,this.progression)))
+    this.session=new Session(this.progression.level,settings.saved.attributes)
+    this.save = createAutosave(value=>settings.write(characterSave(value,this.preferences,this.progression,this.session.attributes)))
   }
 
   private texture(key: string, width: number, height: number, paint: (p: Pixels) => void, anchor = height / 2) {
@@ -148,7 +151,8 @@ export class TownScene extends Phaser.Scene {
     if (this.loading) return
     this.loading = true
     this.fight?.leave()
-    if (defeated) this.session = new Session()
+    this.status.close()
+    if (defeated) this.session = new Session(this.progression.level,this.session.attributes)
     this.battle?.destroy()
     this.battle = undefined
     this.fight = undefined
@@ -204,10 +208,13 @@ export class TownScene extends Phaser.Scene {
       p.diamond(0,0,1,5,'#ffffff')
     })
     this.drawMap()
-    this.refreshAuto = autoHud(()=>this.fight,this.preferences,()=>{
+    const saveSettings=()=>{
       this.save.changed(this.walker.position,this.zoom,this.area)
       this.save.flush()
-    })
+    }
+    this.refreshAuto = autoHud(()=>this.fight,this.preferences,saveSettings)
+    this.status=statusHud(this.progression,()=>this.session,
+      ()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat),saveSettings)
     this.character = createCharacter(this,novice)
     if (this.character) {
       this.player = this.character.root
@@ -340,15 +347,17 @@ export class TownScene extends Phaser.Scene {
         this.save.changed(this.walker.position,this.zoom,this.area)
         this.save.flush()
       }
-      if(time-this.lastHud>=125) {
-        this.lastHud=time
-        this.refreshAuto()
-      }
+
       this.player.alpha = this.battle!.update() ? .5 : 1
       if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
     } else {
       this.session.advance(Math.min(.5,delta/1000))
       this.walker.update(input, delta / 1000)
+    }
+    if(time-this.lastHud>=125) {
+      this.lastHud=time
+      if(this.fight)this.refreshAuto()
+      this.status.refresh()
     }
     const next = this.walker.position
     if (!inPortal(this.area,next)) this.armed = true

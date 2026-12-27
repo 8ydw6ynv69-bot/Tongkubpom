@@ -1,8 +1,9 @@
+import { derive, initial, keys, validAllocation, type Attributes } from './status.ts'
 import { actor } from './entities.ts'
 import { maps } from './maps.ts'
 
 export const resourceRules = { fighting:1, resting:3, delay:5 }
-export const criticalRules = { chance:.05, multiplier:1.5 }
+export const criticalRules = { multiplier:1.5 }
 export const epsilon = 1e-9
 
 export function criticalHit(chance:number, random:()=>number) {
@@ -29,6 +30,40 @@ export class Session {
   unlockAt = 0
   private lastHostile = -Infinity
 
+  private allocation:Attributes=initial
+  private derived=derive(initial)
+
+  constructor(level=1, attributes:Attributes=initial) {
+    if(validAllocation(level,attributes))this.install(attributes)
+    this.player.hp=this.player.stats.maxHp
+    this.player.sp=this.player.stats.maxSp
+  }
+
+  get attributes():Readonly<Attributes> { return this.allocation }
+  get stats() { return this.derived }
+  get inCombat() {
+    return !this.player.alive || this.time<this.lastHostile+resourceRules.delay ||
+      this.time<this.unlockAt || this.player.impactAt!==null
+  }
+
+  // Only a full reset may decrease a committed attribute.
+  allocate(level:number, draft:Attributes|null, busy:boolean) {
+    if(busy || this.inCombat)return false
+    const next=draft===null ? initial : draft
+    if(!validAllocation(level,next) || (draft!==null && keys.some(k=>next[k]<this.allocation[k])))return false
+    this.install(next)
+    return true
+  }
+
+  private install(values:Attributes) {
+    this.allocation=Object.freeze({...values})
+    this.derived=derive(values)
+    const p=this.player
+    p.stats={...p.stats,...this.derived}
+    p.hp=Math.min(p.hp,p.stats.maxHp)
+    p.sp=Math.min(p.sp,p.stats.maxSp)
+  }
+
   hostile() { this.lastHostile = this.time }
 
   advance(dt:number) {
@@ -37,6 +72,6 @@ export class Session {
     this.time += dt
     const p = this.player
     const gain = fighting*resourceRules.fighting + (dt-fighting)*resourceRules.resting
-    p.sp = Math.min(p.stats.maxSp, Math.max(0,p.sp+gain))
+    p.sp = Math.min(p.stats.maxSp, Math.max(0,p.sp+gain*this.derived.regen))
   }
 }

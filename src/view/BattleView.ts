@@ -41,7 +41,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   const skills = skillHud(fight)
   const effects = slashEffects(scene)
   let basicFlash = -Infinity
-  let shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
+  let maxHp = -1, maxSp = -1, shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
 
   function update() {
     const now = fight.time
@@ -54,11 +54,13 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       caption.textContent = fight.attacking ? 'กำลังโจมตี' : 'โจมตี'
     }
     const sp = Math.floor(player.sp+1e-9)
-    if (shownHp!==player.hp) {
+    if (shownHp!==player.hp || maxHp!==player.stats.maxHp) {
+      maxHp=player.stats.maxHp
       shownHp = player.hp
       meter(hp,shownHp,player.stats.maxHp,'HP  ')
     }
-    if (shownSp!==sp) {
+    if (shownSp!==sp || maxSp!==player.stats.maxSp) {
+      maxSp=player.stats.maxSp
       shownSp = sp
       meter(mana,sp,player.stats.maxSp,'SP  ')
     }

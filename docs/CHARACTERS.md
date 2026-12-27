@@ -2,7 +2,7 @@
 
 ## Scope and provenance
 
-Rowan is one original male Novice prototype for art review. His amber hair, red scarf, star crest, blue coat, sword, buckler and feather wings were drawn for this release in `art/novice.mjs`. The source uses original SVG paths, gradients and shapes. No third-party game art, upscaled sprites or external art service is involved. These are prototype proportions and colors. Final art direction and device acceptance belong to the Game Owner.
+Rowan is one original male Beginner prototype for art review. His amber hair, red scarf, star crest, blue coat, sword, buckler and feather wings were drawn for this release in `art/novice.mjs`. The source uses original SVG paths, gradients and shapes. No third-party game art, upscaled sprites or external art service is involved. These are prototype proportions and colors. Final art direction and device acceptance belong to the Game Owner.
 
 Phase 01C keeps the Phase 01B map, movement simulation, 12 × 8 world-unit footprint, navigation and IndexedDB version unchanged. No visual slot carries gameplay stats. The rollback commit is `cadeba640536a5acd37dbf147309e60372049e16`.
 
