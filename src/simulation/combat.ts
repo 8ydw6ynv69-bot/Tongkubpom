@@ -2,6 +2,7 @@ import { damage, monsters, type Actor } from './entities.ts'
 import type { Point } from './movement.ts'
 import type { createWalker } from './navigation.ts'
 import { createSpawns, pursue, reachable, step, stop, type Fighter } from './spawns.ts'
+import { Combo } from './combo.ts'
 import { Session, criticalHit, criticalRules, epsilon } from './session.ts'
 import { prototypeSkills, type Command, type Rejection, type SkillDefinition } from './skills.ts'
 export type { Command } from './skills.ts'
@@ -14,6 +15,7 @@ export interface CombatEvent {
   skill?:string
   critical?:boolean
   amount?:number
+  comboStage?:number
 }
 interface Request {
   skill:SkillDefinition
@@ -39,6 +41,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   const session = options.session ?? new Session()
   const random = options.random ?? Math.random
   const skills = options.skills ?? prototypeSkills
+  const combo = new Combo(skills)
   const spawns = createSpawns(session.time)
   const player = session.player
   player.position = walker.position
@@ -56,6 +59,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   }
 
   function cancel() {
+    combo.reset()
     continuing = false
     approach = buffered = execution = undefined
     stop(hero,player.alive?'idle':'dead')
@@ -99,11 +103,13 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     const {skill} = approach
     const error = validate(target,skill)
     if (error || approach.target!==target.id || !pursue(hero,target,now,skill.range)) {
+      combo.reset()
       approach = undefined
       walker.cancel()
       return reject(error ?? 'unreachable')
     }
     if (player.state!=='attack') return true
+    combo.begin(skill,target.id,now)
     player.sp = Math.max(0,player.sp-skill.cost)
     session.cooldowns.start(skill.id,now,skill.cooldown)
     session.hostile()
@@ -166,7 +172,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     const amount = damage(a.stats.atk,b.stats.def,skill?.multiplier,critical ? criticalRules.multiplier : 1)
     b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))
     session.hostile()
-    events.push({kind:'impact',source:a.id,target:b.id,time:now,amount,skill:skill?.id,critical})
+    // Capture the final skill stage before a killing blow clears the target.
+    const comboStage = skill ? combo.impact(skill,b.id,now) : undefined
+    events.push({kind:'impact',source:a.id,target:b.id,time:now,amount,skill:skill?.id,critical,comboStage})
     if (!b.alive) {
       events.push({kind:'death',source:a.id,target:b.id,time:now})
       if (b === player) {
@@ -201,6 +209,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function simulate(input: Point) {
     session.advance(tick)
     now = session.time
+    combo.expire(now)
     const target = selected()?.unit
     if (player.target && (!target || validate(target))) cancel()
     if (execution && now+epsilon>=execution.end) execution = undefined
@@ -219,7 +228,10 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       session.unlockAt = execution.end
       if (target && execution.target===target.id && reachable(player,target,execution.skill.range))
         hit(player,target,execution.skill)
-      else reject('unreachable')
+      else {
+        combo.reset()
+        reject('unreachable')
+      }
     } else if (normal && target) basic(player,target)
     for (const s of spawns.slots) if (s.unit.target) basic(s.unit,player)
   }
@@ -234,7 +246,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     }
   }
 
-  return { player, slots:spawns.slots, command, update, selected, pick, events,
+  return { player, combo, slots:spawns.slots, command, update, selected, pick, events,
     leave() { if (active) cancel(); active=false },
     cooldown(id:string) { return session.cooldowns.remaining(id,now) },
     get execution() { return execution }, get pending() { return approach ?? buffered },

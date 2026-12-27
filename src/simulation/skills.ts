@@ -59,6 +59,17 @@ export function skillBook(definitions: readonly SkillDefinition[]) {
     }
     book.set(s.id,s)
   }
+  const chains = new Map<string,Set<number>>()
+  for (const {combo:c} of book.values()) {
+    if (!c) continue
+    const stages = chains.get(c.chain) ?? new Set<number>()
+    if (stages.has(c.stage)) throw new Error('Duplicate combo stage')
+    stages.add(c.stage)
+    chains.set(c.chain,stages)
+  }
+  for (const stages of chains.values()) {
+    for (let n=1;n<=stages.size;n++) if (!stages.has(n)) throw new Error('Missing combo stage')
+  }
   return book as ReadonlyMap<string,SkillDefinition>
 }
 

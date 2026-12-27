@@ -167,3 +167,67 @@ test('a cast cannot strike a target that moved away or was replaced',()=>{
   assert.equal(hits(f).length,0)
   assert.ok(f.cooldown('quick_slash')>0)
 })
+
+const quick='quick_slash', cross='cross_blade', rise='rising_strike'
+test('chain stage is counted once per hit and survives a lethal finisher at every frame rate',()=>{
+  for(const hz of [10,30,60,120]){
+    const f=bladeFight()
+    for(const skill of [quick,cross,rise]){
+      assert.ok(cast(f,skill))
+      advance(f,.6,hz)
+    }
+    assert.deepEqual(hits(f).map(e=>e.comboStage),[1,2,3])
+    assert.deepEqual(hits(f).map(e=>e.amount),[34,51,71])
+    assert.equal(f.slots[0].unit.hp,0)
+    assert.equal(f.combo.current,undefined)
+    assert.equal(f.player.target,null)
+    assert.equal(f.events.filter(e=>e.kind==='death').length,1)
+  }
+})
+test('execution on the deadline reserves the next stage until impact, late execution does not',()=>{
+  for (const extra of [0,1]) {
+    const f=bladeFight()
+    cast(f,quick)
+    advance(f,(8+180+extra)/60)
+    assert.ok(cast(f,cross))
+    assert.equal(!!f.combo.current?.reserved,!extra)
+    advance(f,.3)
+    assert.equal(hits(f)[1].comboStage,extra?0:2)
+    if(!extra)assert.ok(f.combo.current.until>f.time+2.8)
+  }
+})
+test('a normal hit between stages never counts toward the combo',()=>{
+  const f=bladeFight()
+  cast(f,quick)
+  advance(f,.4)
+  f.command({kind:'attack'})
+  advance(f,.35)
+  assert.equal(f.combo.current.stage,1)
+  cast(f,cross)
+  advance(f,.25)
+  assert.deepEqual(hits(f).map(e=>e.comboStage),[1,undefined,2])
+  assert.equal(f.combo.current.next.id,rise)
+})
+test('retargeting, interruption, wrong skill, missed impact and leaving all clear the chain',()=>{
+  for (const why of ['replace','cancel','wrong','miss','map','ground','manual']){
+    const f=bladeFight()
+    cast(f,quick)
+    advance(f,.4)
+    assert.equal(f.combo.current.next.id,cross)
+    assert.ok(cast(f,why==='wrong'?rise:cross))
+    if(why==='replace') f.command({kind:'select',id:f.slots[1].unit.id})
+    if(why==='cancel') f.command({kind:'cancel'})
+    if(why==='miss')f.slots[0].unit.position={x:60,y:0}
+    if(why==='map')f.leave()
+    if(why==='ground')f.command({kind:'walk',point:field.spawn})
+    if(why==='manual')f.update(1/60,{x:-1,y:0})
+    advance(f,.4)
+    assert.equal(f.combo.current,undefined,why)
+    assert.equal(hits(f).length,why==='wrong'?2:1)
+  }
+})
+test('chain definitions require contiguous unique stages',()=>{
+  const [a,b,c]=prototypeSkills.values()
+  assert.throws(()=>skillBook([a,c]))
+  assert.throws(()=>skillBook([a,b,{...c,combo:b.combo}]))
+})
