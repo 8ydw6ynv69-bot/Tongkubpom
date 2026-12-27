@@ -26,6 +26,12 @@
           <div id="health" class="meter"><span></span></div>
           <div id="mana" class="meter"><span></span></div>
         </div>
+        <div id="automation" class="panel">
+          <button id="auto" aria-pressed="false">AUTO OFF</button>
+          <button id="configure" aria-label="ตั้งค่าต่อสู้อัตโนมัติ" aria-expanded="false">⚙</button>
+          <output id="auto-state"></output>
+        </div>
+        <section id="preferences" class="panel" hidden aria-label="ต่อสู้อัตโนมัติ"></section>
         <div id="target" class="panel" hidden>
           <div><strong id="enemy"></strong><div id="life" class="meter"><span></span></div></div>
           <button id="clear" aria-label="ยกเลิกเป้าหมาย" title="Esc">×</button>

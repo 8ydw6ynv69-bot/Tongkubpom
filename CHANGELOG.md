@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.6 — Phase 02C · Auto combat foundation
+
+- Added optional basic and smart combat in Greenleaf Meadow, bounded by a session anchor, monster selection, HP cutoff and SP reserve.
+- Added mobile settings, ordered skill toggles and a session kill report. Settings survive reloads. Manual input and interruptions stop automation.
+
 ## v0.0.5 — Phase 02B · Skills and combos
 
 - Added three manual melee skills with Thai controls, number keys, independent cooldowns, SP costs and regeneration.

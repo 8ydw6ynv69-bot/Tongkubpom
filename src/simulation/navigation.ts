@@ -97,6 +97,7 @@ export function createPlanner(world: World) {
 }
 
 export function createWalker(world: World, start: Point, pace = speed, plan = createPlanner(world)) {
+  let allowed: ((point:Point)=>boolean) | undefined
   let position = start
   let route: Point[] | null = null
   let index = 0
@@ -133,11 +134,13 @@ export function createWalker(world: World, start: Point, pace = speed, plan = cr
   }
 
   return {
+    limit(check?: (point:Point)=>boolean) { allowed=check },
     get position() { return position },
     get destination() { return route?.[route.length - 1] },
     select(goal: Point) {
       cancel()
       route = plan(position, goal)
+      if (allowed && route && !route.every(allowed)) cancel()
       return route !== null
     },
     cancel, update,
