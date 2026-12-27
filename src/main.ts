@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { controls } from './controls.ts'
+import { openSettings } from './persistence.ts'
 import { TownScene } from './view/TownScene.ts'
 import './style.css'
 
@@ -9,31 +9,61 @@ const th = {
   joystick: 'ลากเพื่อเคลื่อนที่',
   or: 'หรือ',
   landscape: 'หมุนอุปกรณ์เป็นแนวนอน',
+  closer: 'ขยาย',
+  farther: 'ย่อ',
+  scale: 'กลับสู่ขนาดปกติ',
+  fullscreen: 'เต็มหน้าจอ',
+  exit: 'ออกจากโหมดเต็มหน้าจอ',
 }
 for (const key of Object.keys(th) as (keyof typeof th)[]) {
   document.querySelectorAll(`[data-text="${key}"]`).forEach(el => el.textContent = th[key])
+  const el = document.getElementById(key)
+  if (el) el.setAttribute('aria-label', th[key])
 }
-const pad = document.querySelector<HTMLElement>('#joystick')!
-pad.setAttribute('aria-label', th.joystick)
+const full = document.querySelector<HTMLButtonElement>('#fullscreen')!
+if (document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function') {
+  full.hidden = false
+  full.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      // Some embedded browsers advertise fullscreen but reject the request.
+      full.hidden = !document.fullscreenElement
+    }
+  })
+  document.addEventListener('fullscreenchange', () => {
+    full.setAttribute('aria-pressed', String(!!document.fullscreenElement))
+    full.setAttribute('aria-label', document.fullscreenElement ? th.exit : th.fullscreen)
+  })
+}
+
 const parent = document.querySelector<HTMLElement>('#game')!
 function size() {
-  const aspect = parent.clientWidth / parent.clientHeight
-  const height = Math.round(640 / Math.max(1.12,Math.min(2,aspect)))
-  return { width: Math.round(height*aspect), height }
+  const aspect = parent.clientWidth / Math.max(1, parent.clientHeight)
+  // Keep even the widest view inside the painted map at 80% zoom.
+  const height = Math.round(Math.min(980 / aspect, 640 / Math.max(1.12, Math.min(2, aspect))))
+  return { width: Math.round(height * aspect), height }
 }
-const game = new Phaser.Game({
-  type: Phaser.CANVAS,
-  parent,
-  ...size(),
-  pixelArt: true,
-  // The simulation caps long frames itself. Keep elapsed time at lower frame rates.
-  fps: { smoothStep: false },
-  banner: false,
-  audio: { noAudio: true },
-  input: { keyboard: false, mouse: false, touch: false },
-  scene: new TownScene(controls(pad)),
-})
-new ResizeObserver(() => {
-  const { width, height } = size()
-  if (game.isBooted && width > 0 && height > 0) game.scale.resize(width, height)
-}).observe(parent)
+
+async function start() {
+  const settings = await openSettings()
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent,
+    ...size(),
+    pixelArt: true,
+    fps: { smoothStep: false },
+    banner: false,
+    audio: { noAudio: true },
+    input: { keyboard: false, mouse: false, touch: false },
+    scene: new TownScene(settings),
+  })
+  new ResizeObserver(() => {
+    const { width, height } = size()
+    if (game.isBooted && width > 0 && height > 0 &&
+        (width !== game.scale.width || height !== game.scale.height)) game.scale.resize(width, height)
+  }).observe(parent)
+}
+
+void start()

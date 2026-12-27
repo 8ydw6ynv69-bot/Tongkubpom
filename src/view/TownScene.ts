@@ -1,20 +1,32 @@
 import Phaser from 'phaser'
-import { direction, move, type Point } from '../simulation/movement.ts'
-import { spawn, town, type Kind } from '../simulation/town.ts'
+import { controls } from '../controls.ts'
+import { clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
+import { createWalker } from '../simulation/navigation.ts'
+import type { Point } from '../simulation/movement.ts'
+import { town, type Kind } from '../simulation/town.ts'
 import { Pixels } from './pixels.ts'
 import { paintGround } from './ground.ts'
 import { frames, paintProp } from './props.ts'
 import { paintHero } from './hero.ts'
 
+const walkCycle = [0, 1, 0, -1]
+
 export class TownScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Image
-  private position = spawn
+  private walker: ReturnType<typeof createWalker>
+  private save: ReturnType<typeof createAutosave>
+  private readInput!: () => Point
+  private marker!: Phaser.GameObjects.Image
+  private debug = new URLSearchParams(location.search).get('debug') === '1' ? document.querySelector('#debug') : null
+  private lastDebug = 0
   private facingBack = false
   private walkingTime = 0
   private scenery: Phaser.GameObjects.Image[] = []
 
-  constructor(private readInput: () => Point) {
+  constructor(private settings: Settings) {
     super('silverhaven')
+    this.walker = createWalker(town, settings.saved.position)
+    this.save = createAutosave(settings.write)
   }
 
   private texture(key: string, width: number, height: number, paint: (p: Pixels) => void, anchor = height / 2) {
@@ -70,28 +82,100 @@ export class TownScene extends Phaser.Scene {
         paintHero(p, back, step)
       })
     }
-    this.player = this.add.image(spawn.x,spawn.y,'hero-false-0').setDepth(spawn.y)
+    const { x, y } = this.walker.position
+    this.player = this.add.image(x, y, 'hero-false-0').setDepth(y)
+    this.placePlayer(this.walker.position)
     const b = town.bounds
-    this.cameras.main.setBounds(b.x-180,b.y-144,b.width+360,b.height+288)
-      .startFollow(this.player,true,1,1,0,14)
+    const camera = this.cameras.main
+    camera.setBounds(b.x-180, b.y-144, b.width+360, b.height+288)
+      .setZoom(this.settings.saved.zoom).startFollow(this.player, false, 1, 1, 0, 14)
+    this.scale.on('resize', () => camera.centerOn(this.player.x, this.player.y - 14))
+
+    this.texture('destination', 32, 24, p => {
+      p.oval(0, 0, 12, 6, '#193749bb')
+      p.oval(0, 0, 11, 5, '#fff2a6')
+      p.ctx.globalCompositeOperation = 'destination-out'
+      p.oval(0, 0, 9, 4, '#fff')
+      p.ctx.globalCompositeOperation = 'source-over'
+      p.diamond(0, 0, 4, 3, '#18314b')
+      p.diamond(0, 0, 3, 2, '#7fffff')
+    })
+    this.marker = this.add.image(0, 0, 'destination').setDepth(500).setVisible(false)
+    const scale = document.querySelector<HTMLButtonElement>('#scale')!
+    const closer = document.querySelector<HTMLButtonElement>('#closer')!
+    const farther = document.querySelector<HTMLButtonElement>('#farther')!
+    function showZoom() {
+      scale.textContent = Math.round(camera.zoom * 100) + '%'
+      closer.disabled = camera.zoom >= maxZoom
+      farther.disabled = camera.zoom <= minZoom
+    }
+    showZoom()
+    let zoomTimer: ReturnType<typeof setTimeout> | undefined
+    this.readInput = controls(this.game.canvas, {
+      cancel: this.walker.cancel,
+      interrupt: () => {
+        this.walker.cancel()
+        this.save.flush()
+      },
+      tap: (screenX, screenY) => {
+        const point = camera.getWorldPoint(screenX, screenY)
+        const goal = { x: point.x, y: point.y }
+        if (this.walker.select(goal)) {
+          this.marker.setPosition(goal.x, goal.y).setVisible(true)
+        } else {
+          this.marker.setVisible(false)
+          const cross = this.add.text(goal.x, goal.y, '×', {
+            font: 'bold 20px sans-serif', color: '#ff9b79', stroke: '#422132', strokeThickness: 3,
+          }).setOrigin(0.5).setDepth(500)
+          this.tweens.add({ targets: cross, alpha: 0, duration: 480, onComplete: () => cross.destroy() })
+        }
+      },
+      zoom: factor => {
+        const zoom = factor === 0 ? 1 : clampZoom(camera.zoom * factor)
+        if (zoom === camera.zoom) return
+        camera.setZoom(zoom)
+        showZoom()
+        this.save.changed(this.walker.position, zoom)
+        clearTimeout(zoomTimer)
+        zoomTimer = setTimeout(this.save.flush, 300)
+      },
+    })
+    if (this.debug) this.debug.removeAttribute('hidden')
   }
 
-  update(_time: number, delta: number) {
+  update(time: number, delta: number) {
+    if (document.hidden) return
+    const camera = this.cameras.main
+    camera.setLerp(1 - Math.exp(-delta / 95))
+    const before = this.walker.position
     const input = this.readInput()
-    const next = move(this.position, input, delta/1000, town)
-    const walking = next.x !== this.position.x || next.y !== this.position.y
-    this.position = next
-    if (input.x || input.y) {
-      const facing = direction(input)
-      this.facingBack = facing.y < 0
-      if (facing.x) this.player.flipX = facing.x < 0
+    this.walker.update(input, delta / 1000)
+    const next = this.walker.position
+    const dx = next.x - before.x, dy = next.y - before.y
+    const walking = dx !== 0 || dy !== 0
+    if (!this.walker.destination) this.marker.visible = false
+    if (walking) {
+      this.facingBack = dy < -Math.abs(dx) * 0.414
+      if (dx) this.player.flipX = dx < 0
+      this.placePlayer(next)
+      this.save.changed(next, camera.zoom)
+    } else if (this.walkingTime) {
+      this.save.flush()
     }
-    this.walkingTime = walking ? this.walkingTime + delta : 0
-    const step = [0,1,0,-1][Math.floor(this.walkingTime / 100) % 4]
-    const frame = `hero-${this.facingBack}-${step}`
-    if (this.player.texture.key !== frame) this.player.setTexture(frame)
-    if (!walking) return
-    this.player.setPosition(Math.round(next.x), Math.round(next.y))
+    if (walking || this.walkingTime) {
+      this.walkingTime = walking ? this.walkingTime + delta : 0
+      const step = walkCycle[Math.floor(this.walkingTime / 100) % walkCycle.length]
+      const frame = `hero-${this.facingBack}-${step}`
+      if (this.player.texture.key !== frame) this.player.setTexture(frame)
+    }
+    if (this.debug && time - this.lastDebug >= 300) {
+      this.lastDebug = time
+      this.debug.textContent = `${Math.round(this.game.loop.actualFps)} FPS · ${next.x.toFixed(1)}, ${next.y.toFixed(1)}`
+    }
+  }
+
+  private placePlayer(next: Point) {
+    this.player.setPosition(next.x, next.y)
     if (next.y !== this.player.depth) this.player.setDepth(next.y)
 
     // Reveal the character under tall scenery without changing collision geometry.

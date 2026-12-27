@@ -98,3 +98,43 @@ kbd {
   .rotate { display: block; bottom: var(--bottom); right: 5%; padding: 10px; font-size: 13px; }
   .hint { display: none; }
 }
+
+html, canvas { touch-action: none; overscroll-behavior: none; }
+.panel { pointer-events: auto; }
+.camera {
+  top: calc(env(safe-area-inset-top, 0px) + var(--gap));
+  right: calc(env(safe-area-inset-right, 0px) + var(--gap));
+  padding: 2px;
+}
+.camera button {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  color: #ffe1a2;
+  padding: 0;
+  font: bold 24px/1 system-ui;
+  cursor: pointer;
+  border-radius: 5px;
+  touch-action: none;
+}
+.camera button:active { background: #fff2bf30; }
+.camera button:disabled { opacity: .4; cursor: default; }
+#scale { font-size: 14px; width: 54px; color: #fff1c7; font-variant-numeric: tabular-nums; }
+#fullscreen { border-left: 1px solid #917752; border-radius: 0; }
+#fullscreen svg { width: 22px; vertical-align: middle; }
+#fullscreen[aria-pressed="true"] svg { transform: scale(.75); }
+#debug {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + var(--gap) + 62px);
+  right: calc(env(safe-area-inset-right, 0px) + var(--gap));
+  background: #071722df;
+  padding: 6px;
+  font: 12px monospace;
+  pointer-events: auto;
+}
+@media (max-width: 400px) {
+  .location { transform: scale(.62); }
+  .camera { top: calc(env(safe-area-inset-top, 0px) + var(--gap) + 52px); }
+  #debug { top: calc(env(safe-area-inset-top, 0px) + var(--gap) + 114px); }
+}

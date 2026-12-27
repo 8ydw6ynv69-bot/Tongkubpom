@@ -1,0 +1,89 @@
+import { canStand, type Point } from './simulation/movement.ts'
+import { spawn, town } from './simulation/town.ts'
+
+export const minZoom = 0.8
+export const maxZoom = 2
+export const clampZoom = (value: number) => Math.max(minZoom, Math.min(maxZoom, value))
+const defaults = { version: 1, position: spawn, zoom: 1 }
+type Save = typeof defaults
+export interface Settings {
+  saved: Save
+  write(value: Save): void
+}
+const store = 'settings'
+const key = 'silverhaven'
+
+export function validateSave(value: unknown): Save {
+  if (!value || typeof value !== 'object') return defaults
+  const { version, position, zoom } = value as Partial<Save>
+  if (version !== defaults.version || typeof zoom !== 'number' || !Number.isFinite(zoom) ||
+      zoom !== clampZoom(zoom) || !position || !Number.isFinite(position.x) ||
+      !Number.isFinite(position.y) || !canStand(position, town)) return defaults
+  return { version, position: { x: position.x, y: position.y }, zoom }
+}
+
+// A failed, denied or blocked database must never prevent the game from starting.
+export async function openSettings(): Promise<Settings> {
+  try {
+    return await new Promise<Settings>((resolve, reject) => {
+      const request = indexedDB.open('fantasy-camp', 1)
+      let expired = false
+      let connection: IDBDatabase | undefined
+      function fail() {
+        clearTimeout(timeout)
+        expired = true
+        connection?.close()
+        reject()
+      }
+      const timeout = setTimeout(fail, 2000)
+      request.onupgradeneeded = () => request.result.createObjectStore(store)
+      request.onerror = fail
+      request.onsuccess = () => {
+        const db = request.result
+        if (expired) return db.close()
+        connection = db
+        db.onversionchange = () => db.close()
+        try {
+          const read = db.transaction(store).objectStore(store).get(key)
+          read.onerror = fail
+          read.onsuccess = () => {
+            clearTimeout(timeout)
+            resolve({
+              saved: validateSave(read.result),
+              write(value) {
+                try {
+                  const tx = db.transaction(store, 'readwrite')
+                  tx.onerror = event => event.preventDefault()
+                  tx.objectStore(store).put(value, key)
+                } catch { /* Private mode, quota or closed connection. */ }
+              },
+            })
+          }
+        } catch { fail() }
+      }
+    })
+  } catch {
+    return { saved: defaults, write: () => {} }
+  }
+}
+
+export function createAutosave(write: (value: Save) => void) {
+  let pending: Save | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
+  function flush() {
+    clearTimeout(timer)
+    timer = undefined
+    if (pending) write(pending)
+    pending = undefined
+  }
+  return {
+    changed(position: Point, zoom: number) {
+      if (!pending) pending = { version: defaults.version, position, zoom }
+      pending.position = position
+      pending.zoom = zoom
+      // Checkpoint sustained motion. Stopping or hiding the page flushes sooner.
+      timer ??= setTimeout(flush, 1500)
+    },
+    flush,
+  }
+}

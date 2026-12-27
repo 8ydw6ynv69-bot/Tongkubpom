@@ -1,8 +1,15 @@
 # Project Fantasy Camp
 
-Aetheria's Phase 01A prototype runs locally in a browser. Explore Silverhaven with **WASD**, **arrow keys**, or a drag on the bottom-left joystick. Release to stop. Landscape gives the widest view. Reloading returns the adventurer to the town square.
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.2 · Phase 01B**
 
-The approved [design](DESIGN.md), [roadmap](ROADMAP.md) and [Phase 01A task](FIRST_TASK.md) are at the repository root. This milestone covers movement, collision, a following camera and mobile layout. Buildings and stalls are scenery.
+Explore Silverhaven in landscape. Tap or click the ground to walk there. A ring marks the destination. A new tap replaces the route, and a brief × means the destination is blocked or unreachable. Buildings and stalls are scenery.
+
+- Move manually with **WASD**, the **arrow keys** or the bottom-left joystick. Manual input cancels the route. Releasing the controls stops the adventurer.
+- Pinch, scroll the mouse wheel or use **−** and **+** to zoom between 80% and 200%. Tap the percentage to reset to 100%. The fullscreen button appears when the browser supports it.
+- The game restores position and zoom on this device and origin using IndexedDB. It checkpoints movement every 1.5 seconds and flushes on stop or interruption. A missing or invalid save starts at the town square at 100%. If storage is unavailable, play continues without saving.
+- Add `?debug=1` to the URL to display FPS and world coordinates. The overlay is off by default.
+
+The approved [design](DESIGN.md) and [roadmap](ROADMAP.md) are at the repository root. The approved Phase 01A rollback commit is `76455f802ae4364a92935727f8c20bcd1d959322`.
 
 ## Run
 
@@ -29,6 +36,8 @@ The production output is in `dist/`. For production on Vercel, set the productio
 ## Structure and credits
 
 - `src/simulation/` contains the map data, obstacle footprints and movement rules. The simulation uses world pixels and seconds and has no Phaser or DOM imports.
+- `src/simulation/navigation.ts` uses A* over the visible corners of static obstacles expanded by the player's footprint. The planner caches links and checks each step against the current collision bounds. Recreate the planner if the map changes.
+- `src/persistence.ts` validates the version 1 position and zoom record in the `fantasy-camp` database, store `settings`, key `silverhaven`.
 - `src/view/` draws the town and adventurer once into reusable Phaser textures and follows the player. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.

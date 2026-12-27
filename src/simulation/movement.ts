@@ -4,7 +4,7 @@ export interface World { bounds: Rect; obstacles: readonly Rect[] }
 
 export const speed = 88
 // The position represents the middle of the footprint, independent of sprite height.
-const feet = { x: 6, y: 4 }
+export const feet = { x: 6, y: 4 }
 
 export function direction(input: Point): Point {
   if (!Number.isFinite(input.x) || !Number.isFinite(input.y) || (!input.x && !input.y)) {
@@ -18,12 +18,18 @@ export function direction(input: Point): Point {
 }
 
 export function canStand({ x, y }: Point, { bounds, obstacles }: World): boolean {
+  return canStandAt(x, y, bounds, obstacles)
+}
+
+function canStandAt(x: number, y: number, bounds: Rect, obstacles: readonly Rect[]) {
   const left = x - feet.x, right = x + feet.x
   const top = y - feet.y, bottom = y + feet.y
-  return left >= bounds.x && right <= bounds.x + bounds.width &&
-    top >= bounds.y && bottom <= bounds.y + bounds.height &&
-    !obstacles.some(r => left < r.x + r.width && right > r.x &&
-      top < r.y + r.height && bottom > r.y)
+  if (!(left >= bounds.x && right <= bounds.x + bounds.width &&
+        top >= bounds.y && bottom <= bounds.y + bounds.height)) return false
+  for (const r of obstacles) {
+    if (left < r.x + r.width && right > r.x && top < r.y + r.height && bottom > r.y) return false
+  }
+  return true
 }
 
 export function move(start: Point, input: Point, seconds: number, world: World): Point {
@@ -36,8 +42,8 @@ export function move(start: Point, input: Point, seconds: number, world: World):
   const dx = d.x * distance / steps, dy = d.y * distance / steps
   let { x, y } = start
   for (let i = 0; i < steps; i++) {
-    if (dx && canStand({ x: x + dx, y }, world)) x += dx
-    if (dy && canStand({ x, y: y + dy }, world)) y += dy
+    if (dx && canStandAt(x + dx, y, world.bounds, world.obstacles)) x += dx
+    if (dy && canStandAt(x, y + dy, world.bounds, world.obstacles)) y += dy
   }
   return { x, y }
 }
