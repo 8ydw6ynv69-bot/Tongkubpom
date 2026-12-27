@@ -1,3 +1,4 @@
+import { Progression } from './progression.ts'
 import { controller, type Config, type newReport } from './auto.ts'
 import { damage, monsters, type Actor } from './entities.ts'
 import type { Point } from './movement.ts'
@@ -30,6 +31,7 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  progression?:Progression
   report?:ReturnType<typeof newReport>
   session?: Session
   random?: ()=>number
@@ -42,6 +44,7 @@ export const bufferSeconds = .4
 
 export function createCombat(walker: ReturnType<typeof createWalker>, options:Options = {}) {
   const session = options.session ?? new Session()
+  const progression = options.progression ?? new Progression()
   const random = options.random ?? Math.random
   const skills = options.skills ?? prototypeSkills
   const combo = new Combo(skills)
@@ -139,7 +142,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       ? preferred : config.skills.find(available)
     if(id)dispatch({kind:'cast',skill:id})
   }
-  const auto = controller(hero,spawns.slots,dispatch,smart,options.report)
+  const auto = controller(hero,spawns.slots,dispatch,smart,progression,options.report)
   function command(c: Command) {
     if (active) {
       // Keep the current selection available for a manual skill or attack.
@@ -213,7 +216,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         cancel()
         for (const s of spawns.slots) if (s.unit.alive) stop(s)
       } else {
-        if(a===player)auto.killed(b)
+        if(a===player) {
+          auto.killed(b,progression.reward(a,b))
+        }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')
         slot.respawnAt = now+monsters[slot.zone.type].respawn
@@ -283,7 +288,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     }
   }
 
-  return { player, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
+  return { player, progression, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
     leave() { auto.stop('map'); if (active) cancel(); active=false },
     cooldown(id:string) { return session.cooldowns.remaining(id,now) },
     get execution() { return execution }, get pending() { return approach ?? buffered },

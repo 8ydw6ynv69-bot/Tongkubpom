@@ -316,7 +316,7 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 }
 
 #automation {
-  left:var(--left); top:calc(env(safe-area-inset-top,0px) + var(--gap) + 129px);
+  left:var(--left); top:calc(env(safe-area-inset-top,0px) + var(--gap) + 154px);
   width:180px; padding:0 4px; flex-wrap:wrap; justify-content:space-between;
 }
 #automation button, #preferences button {
@@ -326,7 +326,7 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #automation #auto[aria-pressed=true] { color:#9bffb9; background:#2d705c; }
 #auto-state { width:100%; font-size:12px; line-height:19px; text-align:center; color:#fff; }
 @media(max-height:540px),(max-width:740px) {
-  #automation { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 100px); width:158px; }
+  #automation { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 122px); width:158px; }
 }
 #preferences {
   pointer-events:auto; z-index:5; display:block; overflow-y:auto; touch-action:pan-y;
@@ -344,3 +344,23 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #preferences b { width:28px; text-align:right; }
 #preferences input[type=checkbox] { width:20px; height:20px; }
 #order label { flex:1; }
+
+#experience {
+  position:absolute; left:var(--left); top:calc(env(safe-area-inset-top,0px) + var(--gap) + 128px);
+  width:202px; line-height:19px; box-shadow:0 0 0 1px #ebbf74,0 0 0 3px #382728;
+}
+#experience::before { background:linear-gradient(#73daca,#187567 55%,#125455); }
+#experience:has(~ #battle[hidden]) { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 66px); }
+#reward {
+  position:absolute; left:25%; width:50%; bottom:60%; text-align:center; white-space:pre-line;
+  opacity:0; font-weight:800; color:#93ffdc; text-shadow:0 2px 3px #121627,0 0 4px #121627;
+}
+#reward.level-up { color:#fff19b; font-size:20px; text-shadow:0 2px 3px #482230,0 0 8px #9e4a13; }
+#report { white-space:pre-line; }
+@media(max-height:540px),(max-width:740px) {
+  #experience { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 98px); width:168px; font:700 11px/16px system-ui; }
+}
+@media(max-height:345px) {
+  #automation { width:246px; flex-wrap:nowrap; }
+  #auto-state { width:98px; }
+}
