@@ -96,8 +96,7 @@ export function createPlanner(world: World) {
   }
 }
 
-export function createWalker(world: World, start: Point) {
-  const plan = createPlanner(world)
+export function createWalker(world: World, start: Point, pace = speed, plan = createPlanner(world)) {
   let position = start
   let route: Point[] | null = null
   let index = 0
@@ -115,7 +114,7 @@ export function createWalker(world: World, start: Point) {
     }
     if (!route || !Number.isFinite(seconds)) return
     // Spend leftover distance on the next segment, even at low frame rates.
-    let budget = Math.min(seconds, 0.1) * speed
+    let budget = Math.min(seconds, 0.1) * pace
     while (route && budget > 0) {
       const target = route[index]!
       const length = distance(position, target)
