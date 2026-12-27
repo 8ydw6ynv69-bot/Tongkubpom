@@ -65,13 +65,14 @@ export function skillHud(fight:Combat) {
   function key(e:KeyboardEvent) {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || document.hidden) return
     const skill = entries[Number(e.key)-1]
-    if (!skill) return
+    if (!skill || !fight.progression.job.unlocked(skill.id)) return
     e.preventDefault()
     cast(skill.id)
   }
   window.addEventListener('keydown',key)
 
   function update() {
+    const job=fight.progression.job
     const c = fight.combo.current
     const time = fight.time
     for (const event of fight.events) {
@@ -84,7 +85,7 @@ export function skillHud(fight:Combat) {
     lastRejection = fight.rejection
     if (!hint.hidden && (time>=hintUntil || hintTarget!==fight.player.target)) hint.hidden = true
     let message = ''
-    if (c) {
+    if (c && job.unlocked(c.next.id)) {
       const timer = c.reserved ? '✓' : (tenths(c.until-time)/10).toFixed(1)+'s'
       message = c.stage+' HIT COMBO  ›  '+c.next.name.th+'  '+timer
     } else if (time<finishUntil) message = '✦  3 HIT COMBO  ✦'
@@ -96,6 +97,8 @@ export function skillHud(fight:Combat) {
     const next = c?.next.id
     for (const control of controls) {
       const {button,s,timer} = control
+      const locked=!job.unlocked(s.id)
+      if(button.disabled!==locked)button.disabled=locked
       const ds = tenths(fight.cooldown(s.id))
       if (control.deciseconds!==ds) {
         control.deciseconds = ds
@@ -103,14 +106,14 @@ export function skillHud(fight:Combat) {
         timer.textContent = ds ? (ds/10).toFixed(1) : ''
       }
       const low = fight.player.sp+1e-9<s.cost
-      const status = ds ? 'cooldown' : low ? 'low' : !fight.player.target ? 'target' : 'ready'
+      const status = locked ? 'locked' : ds ? 'cooldown' : low ? 'low' : !fight.player.target ? 'target' : 'ready'
       if (control.status!==status) {
         control.status = status
         button.dataset.state = status
         button.setAttribute('aria-disabled',String(status!=='ready'))
       }
       const queued = fight.pending?.skill.id===s.id
-      const recommended = next===s.id
+      const recommended = !locked && next===s.id
       if (control.next!==recommended) {
         control.next = recommended
         button.classList.toggle('next',recommended)

@@ -1,4 +1,4 @@
-import { Job } from './jobs.ts'
+import { Job, type JobSave } from './jobs.ts'
 import { monsters, type Actor, type Species } from './entities.ts'
 
 export const requirements = [100,130,160,200,240,290,340,400,450] as const
@@ -15,7 +15,8 @@ export function adjustedExp(base:number, difference:number) {
 }
 
 export class Progression {
-  readonly job = new Job()
+  private career = new Job()
+  get job(){return this.career}
   private base = 1
   private current = 0
   private credited = 0
@@ -31,11 +32,13 @@ export class Progression {
     return {level:this.level,exp:this.exp,total:this.total}
   }
 
-  static restore(data?:{level:number,exp:number,total:number}) {
+  static restore(data?:{level:number,exp:number,total:number},job?:JobSave) {
     const p=new Progression()
     if(!data || !Number.isSafeInteger(data.total) || data.total<0 || data.total>maxTotal)return p
     p.grant(data.total)
-    return p.level===data.level && p.exp===data.exp ? p : new Progression()
+    if(p.level!==data.level || p.exp!==data.exp)return new Progression()
+    p.career=Job.restore(p.level,job)
+    return p
   }
 
   grant(amount:number) {

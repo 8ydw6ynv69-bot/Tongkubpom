@@ -87,7 +87,7 @@ test('v3 migration grants retroactive budget exactly once and saves committed st
   let saved=characterSave(old,old.auto,p,s.attributes)
   for(let i=0;i<3;i++){
     saved=validateSave(saved)
-    assert.deepEqual(saved,{...legacy,version:4,attributes:{...initial,STR:6,VIT:4}})
+    assert.deepEqual(saved,{...legacy,version:5,job:p.job.snapshot(),attributes:{...initial,STR:6,VIT:4}})
     const restored=new Session(saved.progression.level,saved.attributes)
     assert.equal(remaining(p.level,restored.attributes),1)
     assert.equal(restored.player.stats.atk,45)

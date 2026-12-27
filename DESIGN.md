@@ -4,7 +4,7 @@ All balance values are provisional. Thai-first UI, English localization keys. Or
 ## Combat and classes
 Real-time tap target, approach, normal attack by ASPD, manual skills, dodge telegraphs, auto modes. Damage baseline = ATK or MATK × skill multiplier × 100/(100+DEF or MDEF) × element × crit (1.5 default). Quick Slash 120%, Cross Blade 180%, Rising Strike 250% chain. Fire > earth > wind > water > fire; light/dark mutually strong; 125/100/75%. Status effects and boss resistance later.
 
-Beginner covers Lv.1–9. First advancement unlocks at Base Lv.10 and advanced classes at Base Lv.50. Base and job levels are separate. All classes can play solo and use pets. The first playable advancement is planned for Warrior in Phase 03C.
+Beginner covers Lv.1–9. First advancement unlocks at Base Lv.10 and advanced classes at Base Lv.50. Base and job levels are separate. All classes can play solo and use pets. Warrior is the only playable advancement in Phase 03C. The future Warrior sword requirement is recorded without equipment enforcement.
 
 | First advancement | Advanced paths |
 | --- | --- |

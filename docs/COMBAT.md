@@ -10,7 +10,7 @@ The approved Phase 01C rollback point is `1923796d5e4f4eea5316866bd9b1d34f082002
 2. Tap a creature. The gold ring and arrow identify the selected monster. The panel shows its Thai name, level and remaining HP. Tapping a different creature replaces the selection.
 3. Press **โจมตี**, press Space, or tap the same monster again. Rowan approaches and swings repeatedly at that enemy only. A kill ends the sequence.
 4. Use **×**, Escape, the joystick, movement keys or a ground tap to stop attacking. An enemy already in pursuit may still hit you. Retreat toward the entrance to break aggro.
-5. The west portal returns to town. If defeated, Rowan returns to the fountain automatically after two seconds. Enter again at full health. No leveling, rewards, skills, farming, equipment changes or networking are included.
+5. The west portal returns to town. If defeated, Rowan returns to the fountain automatically after two seconds. Enter again at full health. Base and Job progression, class, committed attributes and learned ranks survive defeat.
 
 ## Map and save contract
 
@@ -66,4 +66,4 @@ Start at Lv.1 with zero EXP. Each successive level costs 100, 130, 160, 200, 240
 
 Slimes give 25, rabbits 45 and wolves 80 base EXP. Subtract the player's pre-kill level from the monster level. The six modifier bands in DESIGN.md apply before rounding to the nearest integer with a minimum of one. Manual and auto attacks share the lethal-hit reward path. There is no level-based stat change, refill or death penalty.
 
-Version 4 retains the version 3 progression fields for level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.
+Version 5 retains the version 3 progression fields for level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.

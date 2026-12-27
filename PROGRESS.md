@@ -162,3 +162,5 @@ B · v0.0.8 mobile preview, apply, cancel, confirmed reset, v4 saves and revised
 Owner approved Phase 03B. Rollback c47608b3792b3654bac9ea4dafedc92dc7b84103 matched origin/main.
 
 A · Added class registry, confirmed Warrior transition, independent Job rewards on the existing kill path, validated ranks, passives and shared skill gating. All 56 focused tests passed.
+
+B · v0.0.9 Job Hall, mobile tree, v5 migration, auto skill filtering and Job farm report integrated. All 105 tests passed including eight new Job tests. Strict type checking and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 verified low-level rejection, Warrior confirmation, reload, locked skills, skill purchases, AUTO lock, 15 Job EXP at Base cap and confirmed reset. Physical iPhone and iPad checks pending. Sword is future metadata only.

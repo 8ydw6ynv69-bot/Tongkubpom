@@ -1,6 +1,6 @@
 # Phase 02B · Manual skills and combos
 
-The approved v0.0.4 rollback is `df213a22504bac3728138995b47b391df4a6df0b`. The player can try all three level 1 skills in Greenleaf Meadow. Skills do not grant progression or change class. The prototype uses only physical, single-target melee damage.
+The approved v0.0.4 rollback is `df213a22504bac3728138995b47b391df4a6df0b`. Beginner can try all three level 1 skills in Greenleaf Meadow. Skills do not grant progression or change class. The prototype uses only physical, single-target melee damage.
 
 ## Controls and balance
 
@@ -31,7 +31,7 @@ An expired window, incompatible execution, target change, death, interruption, m
 
 A shared `Session` owns the player, combat clock, recovery lock and cooldowns. HP, SP, normal attack readiness and skill deadlines survive ordinary travel. This supersedes 02A's per-visit player reset. Each meadow visit still creates its own monsters and action state. SP starts at the derived maximum. Regeneration is 1 per second for five seconds after a hostile action or damage, then 3 per second. Both rates use the WIS multiplier. Time in town also counts. The HUD displays whole available points. Defeat starts a fresh full-health, full-SP session in Silverhaven.
 
-Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 4 saves retain committed attributes and progression. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
+Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 5 saves retain committed attributes, progression, class and skill ranks. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
 
 ## Extending and testing
 
@@ -47,3 +47,19 @@ All 71 Node tests, strict type checking and the Vite build passed. The minified 
 Chromium and WebKit completed the chain using emulated touch at 844 × 390. An early WebKit run timed out waiting for stage two. Two later runs reached completion, including the release build. The final WebKit check found no overlap among the controls, location and resource panels at 568 × 320, 667 × 375, 844 × 390, 1024 × 768 and 1366 × 1024. A Chromium keyboard test used Rising Strike and immediately traveled to Silverhaven and back. The return HUD showed 92 SP and 1.5 seconds remaining. A focus interruption canceled a subsequent approach. These checks used headless Linux browsers. Physical Safari frame pacing, thermal behavior and touch comfort require owner verification.
 
 A release smoke trace exposed a possible initial 3.1 s reading from floating-point rounding. The display now uses the same tenth-second rounding for cooldowns and the combo clock. Two early production smoke attempts timed out on the first strike. A trace completed all three stages. The movement allowance now includes the start tick and rounds windup to a full simulation tick, while impact still checks the 36 pixel range. A separate simulation run with critical hits disabled completed 120 of 120 chains with varying slime wander start times. Unrelated obstacles, a late input or an enemy out of reach can still interrupt a chain.
+
+## Warrior
+
+The Silverhaven trainer accepts Beginners at Base Lv.10. Confirming permanently replaces the three temporary attacks with the Warrior tree. Changing jobs preserves current resources and status allocation. Other paths are previews. The sword requirement is deferred until equipment exists.
+
+Job levels 1–10 are independent of capped Base EXP. Confirmed player kills give 15 Job EXP for slimes, 25 for rabbits and 45 for wolves. Costs are 60, 80, 100, 130, 160, 200, 240, 280 and 320. The report credits only accepted Job EXP, including the last partial award. Each Job level gained adds one point. Every paid rank costs one point, up to rank 5.
+
+| Skill | Job Lv. | Prerequisite | Effect |
+| --- | --- | --- | --- |
+| Quick Slash | 1 | Free rank 1 | 120% ATK, then +15 percentage points per rank |
+| Sword Mastery | 2 | — | +3% physical ATK per rank |
+| Cross Blade | 3 | Quick Slash 1 | 180% ATK, then +20 percentage points per rank |
+| Battle Focus | 4 | — | +2% ASPD per rank |
+| Rising Strike | 5 | Cross Blade 1 | 250% ATK, then +25 percentage points per rank |
+
+Apply and reset use the status combat lock. Confirming a free reset restores Quick Slash 1 and all earned points. Locked attacks leave the AUTO list. Re-enable learned attacks in settings. Saves store total Job EXP and validated ranks, deriving level and remaining points on load. Legacy Novice saves retain Beginner access and existing character IDs.

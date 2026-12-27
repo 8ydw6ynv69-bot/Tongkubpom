@@ -13,7 +13,7 @@ export const classes = [
   {id:'hunter',name:'Hunter',playable:false},
   {id:'cook',name:'Cook',playable:false},
 ] as const
-export const jobHall={x:174,y:-22}
+export const jobHall={x:-127,y:15}
 export const jobCosts=[60,80,100,130,160,200,240,280,320]
 export const jobCap=jobCosts.length+1
 export const jobMaximum=jobCosts.reduce((a,b)=>a+b,0)
@@ -47,6 +47,12 @@ export function effect(id:SkillId,rank:number) {
   return base ? Math.round(base.multiplier*100)+(rank-1)*tree[id].step : rank*tree[id].step
 }
 
+export interface JobSave {
+  classId:string
+  total:number
+  ranks:Ranks
+}
+
 export class Job {
   private current=0
   private earned=0
@@ -59,6 +65,23 @@ export class Job {
   get ranks():Readonly<Ranks>{return this.learned}
   get available(){return this.warrior ? points(this.level,this.learned) : 0}
 
+  snapshot():JobSave {
+    return {classId:this.warrior?'warrior':'beginner',total:this.total,ranks:{...this.learned}}
+  }
+
+  static restore(base:number,data?:JobSave) {
+    const job=new Job()
+    // Missing or legacy Novice records retain Beginner access.
+    if(base!==10 || data?.classId!=='warrior')return job
+    job.current=1
+    if(Number.isSafeInteger(data.total) && data.total>=0 && data.total<=jobMaximum){
+      job.earned=data.total
+      job.updateLevel()
+      if(validRanks(job.level,data.ranks))job.learned=Object.freeze({...data.ranks})
+    }
+    return job
+  }
+
   advance(base:number,map:MapId,id:string,confirmed:boolean,stopAuto:()=>void) {
     if(this.warrior || base!==10 || map!=='silverhaven' || confirmed!==true ||
        !classes.some(c=>c.id===id && c.playable && c.id!=='beginner'))return false
@@ -70,6 +93,10 @@ export class Job {
   credit(type:Species) {
     if(!this.warrior || !this.required)return
     this.earned=Math.min(jobMaximum,this.earned+rewards[type])
+    this.updateLevel()
+  }
+
+  private updateLevel() {
     while(this.required && this.exp>=this.required)this.current++
   }
 

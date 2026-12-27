@@ -101,3 +101,45 @@ test('locked manual and smart casts never spend SP, ranked skills retain costs a
   g.update(.2)
   assert.equal(g.events.find(e=>e.kind==='impact').amount,damage(30,5,1.8))
 })
+
+import { characterSave,validateSave } from '../src/persistence.ts'
+test('legacy Novice becomes Beginner without changing identity or character data',()=>{
+  const record={version:4,map:'silverhaven',position:maps.silverhaven.spawn,zoom:1.2,
+    attributes:{...initial,VIT:7},auto:defaults,characterId:'novice-v1',progression:warrior().snapshot()}
+  const saved=validateSave({...record,classId:'Novice'})
+  const p=Progression.restore(saved.progression,saved.job)
+  assert.equal(p.job.warrior,false)
+  assert.ok(p.job.unlocked('rising_strike'))
+  assert.deepEqual(characterSave(saved,saved.auto,p,saved.attributes),{...record,version:5,job:p.job.snapshot()})
+})
+test('v5 restores career and validates ranks, progression and auto selection',()=>{
+  const p=warrior(12)
+  assert.ok(p.job.train({...free,sword_mastery:2,cross_blade:1},false))
+  const saved=characterSave({version:4,map:'greenleaf_meadow',position:start,zoom:1},defaults,p)
+  assert.deepEqual(saved.auto.skills,['quick_slash','cross_blade'])
+  const restored=validateSave(saved)
+  assert.deepEqual(restored,saved)
+  const q=Progression.restore(restored.progression,restored.job)
+  assert.equal(q.job.available,p.job.available)
+  assert.equal(q.job.exp,p.job.exp)
+  assert.equal(encounter(q).player.stats.atk,31.8)
+  const invalid=validateSave({...saved,job:{...saved.job,ranks:{...free,rising_strike:4}}})
+  assert.equal(invalid.job.total,p.job.total)
+  assert.deepEqual(invalid.job.ranks,free)
+  assert.deepEqual(invalid.auto.skills,['quick_slash'])
+  assert.equal(validateSave({...saved,progression:new Progression().snapshot()}).job.classId,'beginner')
+})
+test('auto report records actual Job overflow, levels and capped rewards at Base cap',()=>{
+  for(const [total,gain,levels] of [[45,15,1],[jobMaximum-4,4,1],[jobMaximum,0,0]]){
+    const p=Progression.restore(warrior().snapshot(),{classId:'warrior',total,ranks:free})
+    const f=encounter(p)
+    const mob=f.slots[1].unit
+    mob.hp=1
+    f.auto.start({...defaults,mode:'smart'},0)
+    f.update(.4)
+    f.auto.killed(mob,0)
+    const r=f.auto.report
+    assert.deepEqual([r.kills,r.exp,r.jobExp,r.jobLevels],[1,0,gain,levels])
+    assert.equal(f.events.find(e=>e.kind==='impact').skill,'quick_slash')
+  }
+})
