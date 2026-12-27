@@ -1,6 +1,6 @@
 # Project Fantasy Camp
 
-[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.2 · Phase 01B**
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.3 · Phase 01C**
 
 Explore Silverhaven in landscape. Tap or click the ground to walk there. A ring marks the destination. A new tap replaces the route, and a brief × means the destination is blocked or unreachable. Buildings and stalls are scenery.
 
@@ -10,6 +10,12 @@ Explore Silverhaven in landscape. Tap or click the ground to walk there. A ring 
 - Add `?debug=1` to the URL to display FPS and world coordinates. The overlay is off by default.
 
 The approved [design](DESIGN.md) and [roadmap](ROADMAP.md) are at the repository root. The approved Phase 01A rollback commit is `76455f802ae4364a92935727f8c20bcd1d959322`.
+
+## Character prototype
+
+Rowan is an original layered Novice with eight facings, idle and walking animation, a sword, a shield and wings. The equipment is visual only. The previous sprite remains a fallback. See the [art workflow, renderer and measurements](docs/CHARACTERS.md). For local inspection run `npm run dev` and open `/?character=1` on the development server. This inspector is excluded from production.
+
+The approved Phase 01B rollback commit is `cadeba640536a5acd37dbf147309e60372049e16`.
 
 ## Run
 
@@ -38,7 +44,7 @@ The production output is in `dist/`. For production on Vercel, set the productio
 - `src/simulation/` contains the map data, obstacle footprints and movement rules. The simulation uses world pixels and seconds and has no Phaser or DOM imports.
 - `src/simulation/navigation.ts` uses A* over the visible corners of static obstacles expanded by the player's footprint. The planner caches links and checks each step against the current collision bounds. Recreate the planner if the map changes.
 - `src/persistence.ts` validates the version 1 position and zoom record in the `fantasy-camp` database, store `settings`, key `silverhaven`.
-- `src/view/` draws the town and adventurer once into reusable Phaser textures and follows the player. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
+- `src/view/` draws the town into reusable Phaser textures and follows the player. `src/character/` poses cached sprites from one transparent atlas. A footprint at the feet determines collision. Tall objects fade when the player walks behind them.
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.
 - All pixel shapes, sprite patterns, the castle badge and crystal icon were created for this prototype in code. It uses system fonts and no external game art, sound or music. Phaser 3 is the only runtime dependency.

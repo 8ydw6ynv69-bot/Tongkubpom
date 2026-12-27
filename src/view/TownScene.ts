@@ -9,10 +9,27 @@ import { paintGround } from './ground.ts'
 import { frames, paintProp } from './props.ts'
 import { paintHero } from './hero.ts'
 
+import { novice, type Facing } from '../character/manifest.ts'
+import { createCharacter, queueAtlas } from '../character/renderer.ts'
+import { facingFor } from '../character/pose.ts'
+
+// Canvas cameras normally submit every image, including offscreen trees.
+class Scenery extends Phaser.GameObjects.Image {
+  override willRender(camera: Phaser.Cameras.Scene2D.Camera) {
+    const view = camera.worldView
+    const x = this.x - this.displayOriginX, y = this.y - this.displayOriginY
+    return x < view.right + 1 && x + this.width > view.left - 1 &&
+      y < view.bottom + 1 && y + this.height > view.top - 1 && super.willRender(camera)
+  }
+}
+
 const walkCycle = [0, 1, 0, -1]
 
 export class TownScene extends Phaser.Scene {
-  private player!: Phaser.GameObjects.Image
+  private player!: Phaser.GameObjects.Image | Phaser.GameObjects.Container
+  private character: ReturnType<typeof createCharacter> = null
+  private facing: Facing = 'S'
+  private zoom: number
   private walker: ReturnType<typeof createWalker>
   private save: ReturnType<typeof createAutosave>
   private readInput!: () => Point
@@ -21,10 +38,13 @@ export class TownScene extends Phaser.Scene {
   private lastDebug = 0
   private facingBack = false
   private walkingTime = 0
+  private sampleMs = 0
+  private sampleFrames = 0
   private scenery: Phaser.GameObjects.Image[] = []
 
-  constructor(private settings: Settings) {
+  constructor(settings: Settings, private display: { density: number }) {
     super('silverhaven')
+    this.zoom = settings.saved.zoom
     this.walker = createWalker(town, settings.saved.position)
     this.save = createAutosave(settings.write)
   }
@@ -43,6 +63,8 @@ export class TownScene extends Phaser.Scene {
     return this.texture(kind, width, above + below, p => paintProp(p, kind), above)
   }
 
+  preload() { queueAtlas(this, novice) }
+
   create() {
     const tree = this.propTexture('tree')
     this.texture('square', 1320, 960, p => {
@@ -59,7 +81,7 @@ export class TownScene extends Phaser.Scene {
     this.add.image(0,0,'square').setDepth(-1000)
     for (const { x, y, kind } of town.props) {
       if (!this.textures.exists(kind)) this.propTexture(kind)
-      const image = this.add.image(x,y,kind).setDepth(y)
+      const image = this.add.existing(new Scenery(this,x,y,kind)).setDepth(y)
       image.setDisplayOrigin(image.width / 2, frames[kind][1])
       this.scenery.push(image)
     }
@@ -76,19 +98,23 @@ export class TownScene extends Phaser.Scene {
       this.tweens.add({ targets: glint, scale: 1, duration: 430, delay: i*310,
         yoyo: true, repeat: -1, repeatDelay: 980 })
     }
-    for (const back of [false,true]) for (const step of [-1,0,1]) {
-      this.texture(`hero-${back}-${step}`, 40, 72, p => {
-        p.oval(0,0,12,4,'#351d3566')
-        paintHero(p, back, step)
-      })
+    this.character = createCharacter(this,novice)
+    if (this.character) {
+      this.player = this.character.root
+    } else {
+      for (const back of [false,true]) for (const step of [-1,0,1]) {
+        this.texture(`hero-${back}-${step}`, 40, 72, p => {
+          p.oval(0,0,12,4,'#351d3566')
+          paintHero(p, back, step)
+        })
+      }
+      this.player = this.add.image(0,0,novice.fallback)
     }
-    const { x, y } = this.walker.position
-    this.player = this.add.image(x, y, 'hero-false-0').setDepth(y)
     this.placePlayer(this.walker.position)
     const b = town.bounds
     const camera = this.cameras.main
     camera.setBounds(b.x-180, b.y-144, b.width+360, b.height+288)
-      .setZoom(this.settings.saved.zoom).startFollow(this.player, false, 1, 1, 0, 14)
+      .setZoom(this.zoom * this.display.density).startFollow(this.player, false, 1, 1, 0, 14)
     this.scale.on('resize', () => camera.centerOn(this.player.x, this.player.y - 14))
 
     this.texture('destination', 32, 24, p => {
@@ -104,10 +130,10 @@ export class TownScene extends Phaser.Scene {
     const scale = document.querySelector<HTMLButtonElement>('#scale')!
     const closer = document.querySelector<HTMLButtonElement>('#closer')!
     const farther = document.querySelector<HTMLButtonElement>('#farther')!
-    function showZoom() {
-      scale.textContent = Math.round(camera.zoom * 100) + '%'
-      closer.disabled = camera.zoom >= maxZoom
-      farther.disabled = camera.zoom <= minZoom
+    const showZoom = () => {
+      scale.textContent = Math.round(this.zoom * 100) + '%'
+      closer.disabled = this.zoom >= maxZoom
+      farther.disabled = this.zoom <= minZoom
     }
     showZoom()
     let zoomTimer: ReturnType<typeof setTimeout> | undefined
@@ -131,9 +157,10 @@ export class TownScene extends Phaser.Scene {
         }
       },
       zoom: factor => {
-        const zoom = factor === 0 ? 1 : clampZoom(camera.zoom * factor)
-        if (zoom === camera.zoom) return
-        camera.setZoom(zoom)
+        const zoom = factor === 0 ? 1 : clampZoom(this.zoom * factor)
+        if (zoom === this.zoom) return
+        this.zoom = zoom
+        camera.setZoom(zoom * this.display.density)
         showZoom()
         this.save.changed(this.walker.position, zoom)
         clearTimeout(zoomTimer)
@@ -146,6 +173,19 @@ export class TownScene extends Phaser.Scene {
   update(time: number, delta: number) {
     if (document.hidden) return
     const camera = this.cameras.main
+    // Step down once under sustained load. Keep viewport, world and user zoom identical.
+    if (this.display.density === 2) {
+      this.sampleMs += Math.min(delta, 150)
+      this.sampleFrames++
+      if (this.sampleMs >= 1200) {
+        if (this.sampleFrames * 1000 / this.sampleMs < 48) {
+          this.display.density = 1
+          camera.setZoom(this.zoom)
+          this.scale.resize(this.scale.width / 2, this.scale.height / 2)
+        }
+        this.sampleMs = this.sampleFrames = 0
+      }
+    }
     camera.setLerp(1 - Math.exp(-delta / 95))
     const before = this.walker.position
     const input = this.readInput()
@@ -154,16 +194,22 @@ export class TownScene extends Phaser.Scene {
     const dx = next.x - before.x, dy = next.y - before.y
     const walking = dx !== 0 || dy !== 0
     if (!this.walker.destination) this.marker.visible = false
+    const wasWalking = this.walkingTime > 0
+    this.walkingTime = walking ? this.walkingTime + delta : 0
     if (walking) {
-      this.facingBack = dy < -Math.abs(dx) * 0.414
-      if (dx) this.player.flipX = dx < 0
+      this.facing = facingFor(dx,dy,this.facing)
       this.placePlayer(next)
-      this.save.changed(next, camera.zoom)
-    } else if (this.walkingTime) {
+      this.save.changed(next, this.zoom)
+    } else if (wasWalking) {
       this.save.flush()
     }
-    if (walking || this.walkingTime) {
-      this.walkingTime = walking ? this.walkingTime + delta : 0
+    if (this.character) {
+      this.character.update(this.facing,walking ? 'walk' : 'idle',delta)
+    } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
+      if (walking) {
+        this.facingBack = dy < -Math.abs(dx) * 0.414
+        if (dx) this.player.flipX = dx < 0
+      }
       const step = walkCycle[Math.floor(this.walkingTime / 100) % walkCycle.length]
       const frame = `hero-${this.facingBack}-${step}`
       if (this.player.texture.key !== frame) this.player.setTexture(frame)
@@ -182,7 +228,7 @@ export class TownScene extends Phaser.Scene {
     for (const image of this.scenery) {
       const dy = image.y - next.y
       const overlaps = dy > 0 && dy < image.displayOriginY &&
-        Math.abs(image.x - next.x) < image.width / 2 + 6
+        Math.abs(image.x - next.x) < image.width / 2 + (this.character ? 16 : 6)
       image.alpha = overlaps ? 0.38 : 1
     }
   }

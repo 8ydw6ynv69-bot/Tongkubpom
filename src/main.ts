@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import Phaser from 'phaser'
 import { openSettings } from './persistence.ts'
 import { TownScene } from './view/TownScene.ts'
@@ -39,14 +40,20 @@ if (document.fullscreenEnabled && typeof document.documentElement.requestFullscr
 }
 
 const parent = document.querySelector<HTMLElement>('#game')!
+// A higher backing resolution leaves world units and persisted zoom unchanged.
+const display = { density: 2 }
 function size() {
   const aspect = parent.clientWidth / Math.max(1, parent.clientHeight)
   // Keep even the widest view inside the painted map at 80% zoom.
   const height = Math.round(Math.min(980 / aspect, 640 / Math.max(1.12, Math.min(2, aspect))))
-  return { width: Math.round(height * aspect), height }
+  return { width: Math.round(height * aspect) * display.density, height: height * display.density }
 }
 
 async function start() {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('character')) {
+    const { preview } = await import('./character/preview.ts')
+    return preview(parent)
+  }
   const settings = await openSettings()
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
@@ -57,7 +64,7 @@ async function start() {
     banner: false,
     audio: { noAudio: true },
     input: { keyboard: false, mouse: false, touch: false },
-    scene: new TownScene(settings),
+    scene: new TownScene(settings, display),
   })
   new ResizeObserver(() => {
     const { width, height } = size()

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.0.3 — Phase 01C · HD 2D character prototype
+
+- Added one original Novice, Rowan, with a versioned PNG atlas, vector source, attachment rig, directional depth and synchronized idle and walk cycles.
+- Added a development-only turntable, layer toggles, joint guides and scale inspection. The previous character handles failed atlas loads.
+- Preserved the town, movement rules, collision size, zoom range and Phase 01B saves. Added offscreen scenery culling and adaptive canvas resolution.
+- Added renderer data and animation regression tests and documented the art workflow and automated performance comparison.
+
 ## v0.0.2 — Phase 01B · Movement & Mobile Polish
 
 - Added tap and click navigation with a destination ring, blocked-target feedback and A* routing around Silverhaven's obstacles.
