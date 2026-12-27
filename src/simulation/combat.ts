@@ -203,7 +203,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   }
 
   function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
-    const critical = a===player && criticalHit(criticalRules.chance,random)
+    const critical = a===player && criticalHit(session.stats.crit,random)
     const amount = damage(a.stats.atk,b.stats.def,skill?.multiplier,critical ? criticalRules.multiplier : 1)
     b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))
     session.hostile()
@@ -289,6 +289,10 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   }
 
   return { player, progression, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
+    get statusLocked() {
+      return !active || auto.running || session.inCombat || continuing || !!(approach || buffered || execution)
+        || spawns.slots.some(s=>s.unit.alive && s.unit.target===player.id)
+    },
     leave() { auto.stop('map'); if (active) cancel(); active=false },
     cooldown(id:string) { return session.cooldowns.remaining(id,now) },
     get execution() { return execution }, get pending() { return approach ?? buffered },

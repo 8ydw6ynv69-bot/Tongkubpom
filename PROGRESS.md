@@ -148,3 +148,9 @@ Owner approved Phase 02C. Rollback 648d0d85f6d7c2a5811d8fb2449cfddad45ae703 matc
 A · Four focused tests passed for level thresholds, overflow, cap, modifiers, attribution and shared manual/auto rewards. Only the lethal hit credits a monster life.
 
 B · v0.0.7 HUD, auto report and v3 persistence integrated. All 89 tests passed including eight progression tests. Strict type checking and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 verified legacy save migration, 25 EXP after a kill and reload, level-up feedback, a five-point final credit, farm report and MAX LEVEL after reload. Physical device approval pending.
+
+# Phase 03B · v0.0.8
+
+Owner approved Phase 03A. Rollback 493828114ee5f133b47ac3074be0ae17e307e19d matched origin/main.
+
+A · Derived stats, level-based budgets, validation, resource clamping, combat lock and shared manual/auto combat integration. All 52 focused status, skills, combat and auto tests passed.
