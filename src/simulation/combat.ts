@@ -106,7 +106,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     // When closing from afar, leave room for a wandering enemy to keep moving
     // during the windup. The actual reach check at impact remains unchanged.
     if (target.state==='wander' || !reachable(player,target,skill.range)) approach.closing = true
-    const margin = approach.closing ? Math.min(skill.range*.18,target.stats.speed*skill.impact) : 0
+    // A mover steps on the start tick too. Round impact up to whole ticks.
+    const travel = (Math.ceil(skill.impact/tick)+1)*tick*target.stats.speed
+    const margin = approach.closing ? Math.min(skill.range*.2,travel) : 0
     if (error || approach.target!==target.id || !pursue(hero,target,now,skill.range-margin)) {
       combo.reset()
       approach = undefined

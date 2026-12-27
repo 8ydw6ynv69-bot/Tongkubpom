@@ -1,3 +1,4 @@
+import { tenths } from '../src/view/skillHud.ts'
 import { Session, criticalHit } from '../src/simulation/session.ts'
 import { damage } from '../src/simulation/entities.ts'
 import test from 'node:test'
@@ -341,4 +342,23 @@ test('skill and regeneration timing stay aligned at different simulation update 
     return [hits(f)[0].time,f.cooldown(rise),Math.round(f.player.sp*1000)]
   })
   for(const s of samples)assert.deepEqual(s,samples[0])
+})
+
+test('HUD countdown handles exact boundaries without a phantom tenth',()=>{
+  assert.equal(tenths(3.000000000000001),30)
+  assert.equal(tenths(2.901),30)
+  assert.equal(tenths(.01),1)
+  assert.equal(tenths(0),0)
+  assert.equal(tenths(-.01),0)
+})
+
+test('a slime retreating directly away from the first approach stays in reach through the impact tick',()=>{
+  const f=setup({x:-210.8,y:70.96},{skills:prototypeSkills})
+  const s=f.slots[0]
+  cast(f,quick)
+  for(let i=0;i<20&&!f.execution;i++)f.update(1/60)
+  assert.ok(f.execution)
+  s.walker.select({x:-140,y:70.96})
+  advance(f,.2)
+  assert.equal(hits(f).length,1)
 })
