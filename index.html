@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#162532">
+    <link rel="icon" href="/crystal.svg" type="image/svg+xml">
+    <title>Silverhaven · Project Fantasy Camp</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Silverhaven"></main>
+    <aside>
+      <div class="location panel">
+        <svg viewBox="0 0 56 64" aria-hidden="true">
+          <path d="M28 1 54 17V45L28 63 2 45V17Z" fill="#172638" stroke="#efbd65" stroke-width="2"/>
+          <path d="M28 6 50 20V43L28 58 6 43V20Z" fill="#20485b" stroke="#936340"/>
+          <path fill="#ffe4a0" d="M27 10h2v8h-2zm2 0 10 3-10 3zm-8 16 7-10 7 10h-2v12H23V26zm-9 0h3v3h3v-3h3v7h-1v6h16v-6h-1v-7h3v3h3v-3h3v7h-1v11H13V33h-1z"/>
+          <path fill="#132536" d="M25 44v-5a3 3 0 0 1 6 0v5zm2-17h2v6h-2z"/>
+          <path fill="#79e3dc" d="m28 54-9-7h18z"/>
+        </svg>
+        <div><strong data-text="townName"></strong><small lang="en">SILVERHAVEN</small></div>
+      </div>
+      <div id="joystick" role="group">
+        <i></i><i></i><i></i><i></i><b></b>
+      </div>
+      <div class="hint panel">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+        <span data-text="or"></span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>
+        <span data-text="move"></span>
+      </div>
+      <div class="rotate panel" data-text="landscape"></div>
+    </aside>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
