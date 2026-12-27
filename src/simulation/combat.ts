@@ -3,7 +3,7 @@ import type { Point } from './movement.ts'
 import type { createWalker } from './navigation.ts'
 import { createSpawns, pursue, reachable, step, stop, type Fighter } from './spawns.ts'
 import { Session, criticalHit, criticalRules, epsilon } from './session.ts'
-import type { Command, Rejection, SkillDefinition } from './skills.ts'
+import { prototypeSkills, type Command, type Rejection, type SkillDefinition } from './skills.ts'
 export type { Command } from './skills.ts'
 
 export interface CombatEvent {
@@ -38,7 +38,7 @@ export const bufferSeconds = .4
 export function createCombat(walker: ReturnType<typeof createWalker>, options:Options = {}) {
   const session = options.session ?? new Session()
   const random = options.random ?? Math.random
-  const skills = options.skills ?? new Map<string,SkillDefinition>()
+  const skills = options.skills ?? prototypeSkills
   const spawns = createSpawns(session.time)
   const player = session.player
   player.position = walker.position

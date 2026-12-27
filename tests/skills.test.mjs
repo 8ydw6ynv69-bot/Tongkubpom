@@ -129,3 +129,41 @@ test('a single queued skill waits for the normal hit, then normal intent resumes
   assert.deepEqual(hits(f).map(e=>e.skill),[undefined,'sample',undefined])
   assert.ok(f.attacking)
 })
+
+import { prototypeSkills } from '../src/simulation/skills.ts'
+const bladeFight=(options={})=>setup(near,{skills:prototypeSkills,...options})
+for(const [id,cost,duration,normal,crit] of [
+  ['quick_slash',5,2,34,51],['cross_blade',8,4,51,77],['rising_strike',12,6,71,107]
+]) {
+  test(id+' works independently with one hit, exact cost, critical result and cooldown',()=>{
+    for(const [random,amount] of [[()=>.75,normal],[()=>0,crit]]) {
+      const f=bladeFight({random})
+      assert.ok(cast(f,id))
+      assert.equal(f.player.sp,100-cost)
+      assert.equal(f.cooldown(id),duration)
+      const data=prototypeSkills.get(id)
+      advance(f,data.windup-.016)
+      assert.equal(hits(f).length,0)
+      advance(f,.8)
+      assert.equal(hits(f).length,1)
+      assert.equal(hits(f)[0].skill,id)
+      assert.equal(hits(f)[0].amount,amount)
+      assert.equal(cast(f,id),false)
+      assert.equal(f.rejection,'cooldown')
+    }
+  })
+}
+test('a cast cannot strike a target that moved away or was replaced',()=>{
+  const f=bladeFight()
+  cast(f,'rising_strike')
+  f.slots[0].unit.position={x:40,y:0}
+  advance(f,.6)
+  assert.equal(hits(f).length,0)
+  assert.equal(f.rejection,'unreachable')
+  f.slots[0].unit.position=f.slots[0].home
+  cast(f,'quick_slash')
+  f.command({kind:'select',id:f.slots[1].unit.id})
+  advance(f,.5)
+  assert.equal(hits(f).length,0)
+  assert.ok(f.cooldown('quick_slash')>0)
+})

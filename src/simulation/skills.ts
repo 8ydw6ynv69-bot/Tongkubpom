@@ -61,3 +61,32 @@ export function skillBook(definitions: readonly SkillDefinition[]) {
   }
   return book as ReadonlyMap<string,SkillDefinition>
 }
+
+const melee = {
+  version:1, level:1, category:'active', delivery:'melee', damageType:'physical', target:'hostile',
+  range:36, interruptible:true,
+} as const
+const chain = 'novice_blade'
+export const prototypeSkills = skillBook([
+  {
+    ...melee, id:'quick_slash', name:{th:'ฟันฉับไว',en:'Quick Slash'},
+    description:{th:'ฟันศัตรูอย่างรวดเร็ว',en:'Strike one foe with a quick cut.'},
+    icon:'gold_arc', animation:'sweep', effect:'gold_arc',
+    multiplier:1.2, cost:5, cooldown:2, windup:.12, impact:.12, recovery:.18,
+    combo:{chain,stage:1,window:3},
+  },
+  {
+    ...melee, id:'cross_blade', name:{th:'ดาบกากบาท',en:'Cross Blade'},
+    description:{th:'ฟันไขว้ สร้างความเสียหายหนึ่งครั้ง',en:'Cross two blades for a single hit.'},
+    icon:'azure_cross', animation:'cross', effect:'azure_cross',
+    multiplier:1.8, cost:8, cooldown:4, windup:.18, impact:.18, recovery:.22,
+    combo:{chain,stage:2,window:3},
+  },
+  {
+    ...melee, id:'rising_strike', name:{th:'ดาบทะยาน',en:'Rising Strike'},
+    description:{th:'ตวัดดาบขึ้นอย่างรุนแรง',en:'Deliver a powerful upward slash.'},
+    icon:'rising_flare', animation:'rise', effect:'rising_flare',
+    multiplier:2.5, cost:12, cooldown:6, windup:.22, impact:.22, recovery:.35,
+    combo:{chain,stage:3,window:3},
+  },
+])
