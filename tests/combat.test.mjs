@@ -6,7 +6,7 @@ import { createCombat } from '../src/simulation/combat.ts'
 import { distance } from '../src/simulation/entities.ts'
 const meadow=maps.greenleaf_meadow
 function setup(point=meadow.spawn) {
-  const fight=createCombat(createWalker(meadow,point))
+  const fight=createCombat(createWalker(meadow,point),{random:()=>.9})
   const s=fight.slots[0]
   s.wanderAt=Infinity
   return {fight,s,hero:fight.player}

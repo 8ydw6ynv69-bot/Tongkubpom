@@ -51,16 +51,16 @@ export function step(f: Fighter, seconds: number, input = idle) {
   unit.facing = facingFor(unit.position.x-before.x,unit.position.y-before.y,unit.facing)
 }
 
-export function reachable(a: Actor,b: Actor) {
+export function reachable(a: Actor,b: Actor,range=a.stats.range) {
   return a.alive && b.alive && a.faction !== b.faction &&
     a.position.x > safeEdge && b.position.x > safeEdge &&
-    distance(a.position,b.position) <= a.stats.range && clearSegment(a.position,b.position,meadow)
+    distance(a.position,b.position) <= range && clearSegment(a.position,b.position,meadow)
 }
 
 // Both factions follow a snapshot of a moving goal. Only refresh a stale route.
-export function pursue(f: Fighter, target: Actor, now: number) {
+export function pursue(f: Fighter, target: Actor, now: number, range=f.unit.stats.range) {
   const {unit,walker} = f
-  if (reachable(unit,target)) {
+  if (reachable(unit,target,range)) {
     walker.cancel()
     unit.facing = facingFor(target.position.x-unit.position.x,target.position.y-unit.position.y,unit.facing)
     unit.state = 'attack'
@@ -75,7 +75,7 @@ export function pursue(f: Fighter, target: Actor, now: number) {
 }
 
 let generation = 0
-export function createSpawns() {
+export function createSpawns(start=0) {
   const prefix = ++generation
   const slots: Slot[] = []
   const plan = createPlanner(habitat)
@@ -93,7 +93,7 @@ export function createSpawns() {
     }
   }
   for (const zone of zones) for (let i=0;i<zone.count;i++) {
-    const slot = spawn(zone,i,0)
+    const slot = spawn(zone,i,start)
     if (slot) slots.push(slot)
   }
 

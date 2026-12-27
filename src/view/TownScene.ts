@@ -5,6 +5,7 @@ import { createWalker } from '../simulation/navigation.ts'
 import type { Point } from '../simulation/movement.ts'
 import { inPortal, maps, type MapId } from '../simulation/maps.ts'
 import { battleView } from './BattleView.ts'
+import { Session } from '../simulation/session.ts'
 import { createCombat, type Combat } from '../simulation/combat.ts'
 import { distance } from '../simulation/entities.ts'
 import { type Kind } from '../simulation/town.ts'
@@ -33,6 +34,8 @@ export class TownScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   private character: ReturnType<typeof createCharacter> = null
   private facing: Facing = 'S'
+  private session = new Session()
+  private suspended = false
   private fight?: Combat
   private battle?: ReturnType<typeof battleView>
   private area: MapId
@@ -116,7 +119,7 @@ export class TownScene extends Phaser.Scene {
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(portal,label)
     if (!town) {
-      this.fight = createCombat(this.walker)
+      this.fight = createCombat(this.walker,{session:this.session})
       this.battle = battleView(this,this.fight)
       return
     }
@@ -134,6 +137,8 @@ export class TownScene extends Phaser.Scene {
   private travel(to: MapId, landing: Point, defeated=false) {
     if (this.loading) return
     this.loading = true
+    this.fight?.leave()
+    if (defeated) this.session = new Session()
     this.battle?.destroy()
     this.battle = undefined
     this.fight = undefined
@@ -271,11 +276,14 @@ export class TownScene extends Phaser.Scene {
         zoomTimer = setTimeout(this.save.flush, 300)
       },
     })
+    document.addEventListener('visibilitychange',()=>{this.suspended = true})
+    window.addEventListener('pageshow',()=>{this.suspended = true})
     if (this.debug) this.debug.removeAttribute('hidden')
   }
 
   update(time: number, delta: number) {
     if (document.hidden || this.loading) return
+    if (this.suspended) { this.suspended = false; return }
     const camera = this.cameras.main
     // Step down once under sustained load. Keep viewport, world and user zoom identical.
     if (this.display.density === 2) {
@@ -297,7 +305,10 @@ export class TownScene extends Phaser.Scene {
       this.fight.update(delta/1000,input)
       this.player.alpha = this.battle!.update() ? .5 : 1
       if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
-    } else this.walker.update(input, delta / 1000)
+    } else {
+      this.session.advance(Math.min(.5,delta/1000))
+      this.walker.update(input, delta / 1000)
+    }
     const next = this.walker.position
     if (!inPortal(this.area,next)) this.armed = true
     else if (this.armed) {

@@ -46,8 +46,13 @@ export function actor(id: string, type: Actor['type'], position: Point): Actor {
     target: null, readyAt: 0, impactAt: null,
   }
 }
-export function damage(atk: number, def: number) {
-  return Math.max(1, Math.round(atk * 100 / (100 + def)))
+function stat(value:number, fallback=0) {
+  return Number.isFinite(value) ? Math.max(0,Math.min(value,1_000_000)) : fallback
+}
+
+export function damage(atk:number, def:number, multiplier=1, critical=1) {
+  const hit = stat(atk)*stat(multiplier,1)*100/(100+stat(def))*stat(critical,1)
+  return Math.min(Number.MAX_SAFE_INTEGER,Math.max(1,Math.round(hit)))
 }
 export function distance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.y - b.y)

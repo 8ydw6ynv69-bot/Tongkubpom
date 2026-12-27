@@ -31,3 +31,101 @@ test('invalid combat commands provide typed rejection feedback without starting 
     assert.equal(f.attacking,false)
   }
 })
+
+import { Session, criticalHit } from '../src/simulation/session.ts'
+import { damage } from '../src/simulation/entities.ts'
+const field=maps.greenleaf_meadow
+const near={x:-188,y:68}
+const cast=(f,skill='sample')=>f.command({kind:'cast',skill})
+function setup(point=near,options={}) {
+  const f=createCombat(createWalker(field,point),{skills:skillBook([fixture]),random:()=>.99,...options})
+  const slot=f.slots[0]
+  slot.wanderAt=Infinity
+  f.command({kind:'select',id:slot.unit.id})
+  return f
+}
+function advance(f,time,hz=60) {
+  for(let i=0;i<Math.round(time*hz);i++) f.update(1/hz)
+}
+const hits=f=>f.events.filter(e=>e.kind==='impact' && e.source==='player')
+
+test('travel before a cast costs nothing, interrupting a windup keeps the committed cost',()=>{
+  const f=setup(field.spawn)
+  assert.ok(cast(f))
+  advance(f,.3)
+  assert.equal(f.player.sp,100)
+  f.update(.05,{x:-1,y:0})
+  assert.equal(f.pending,undefined)
+  assert.equal(f.cooldown('sample'),0)
+  f.command({kind:'select',id:f.slots[0].unit.id})
+  cast(f)
+  for(let i=0;i<240 && !f.execution;i++)f.update(1/60)
+  assert.equal(f.player.sp,95)
+  assert.equal(f.cooldown('sample'),2)
+  assert.equal(cast(f),false)
+  assert.equal(f.rejection,'cooldown')
+  f.command({kind:'walk',point:field.spawn})
+  advance(f,.5)
+  assert.equal(hits(f).length,0)
+  assert.ok(f.player.sp<96 && f.cooldown('sample')>1)
+})
+
+test('independent critical rolls, safe stats, single rounding and one impact',()=>{
+  assert.equal(damage(30,5,1.2,1.5),51)
+  assert.equal(damage(NaN,-30,Infinity),1)
+  assert.equal(damage(30,NaN),30)
+  assert.ok(criticalHit(2,()=>.99))
+  assert.ok(!criticalHit(-1,()=>0))
+  assert.ok(!criticalHit(.05,()=>.05))
+  let rolls=0
+  const f=setup(near,{random:()=>[0,.9][rolls++]})
+  cast(f)
+  advance(f,.1)
+  assert.equal(hits(f).length,0)
+  advance(f,.3)
+  assert.equal(hits(f)[0].skill,'sample')
+  assert.equal(hits(f)[0].amount,51)
+  assert.equal(hits(f)[0].critical,true)
+  f.command({kind:'attack'})
+  advance(f,.5)
+  assert.equal(hits(f)[1].critical,false)
+  assert.equal(rolls,2)
+})
+
+test('SP and cooldowns follow the session across maps, inactive visits reject input',()=>{
+  const session=new Session()
+  const f=setup(near,{session})
+  f.player.hp=212
+  f.player.sp=4
+  assert.equal(cast(f),false)
+  assert.equal(f.rejection,'sp')
+  f.player.sp=5
+  assert.ok(cast(f))
+  assert.equal(f.player.sp,0)
+  f.leave()
+  assert.equal(cast(f),false)
+  assert.equal(f.rejection,'map')
+  session.advance(1)
+  const next=setup(near,{session})
+  assert.equal(next.player.sp,1)
+  assert.equal(next.player.hp,212)
+  assert.equal(next.cooldown('sample'),1)
+  advance(next,5)
+  assert.ok(Math.abs(next.player.sp-8)<1e-6)
+  advance(next,35)
+  assert.equal(next.player.sp,100)
+  assert.equal(next.cooldown('sample'),0)
+})
+
+test('a single queued skill waits for the normal hit, then normal intent resumes',()=>{
+  const f=setup()
+  f.command({kind:'attack'})
+  advance(f,.1)
+  assert.ok(cast(f))
+  assert.equal(cast(f),false)
+  assert.equal(f.rejection,'busy')
+  assert.equal(f.player.sp,100)
+  advance(f,1.1)
+  assert.deepEqual(hits(f).map(e=>e.skill),[undefined,'sample',undefined])
+  assert.ok(f.attacking)
+})
