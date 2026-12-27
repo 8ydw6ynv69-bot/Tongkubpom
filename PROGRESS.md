@@ -94,3 +94,10 @@ Verified checkpoint 5647a4c2a6d555ee7160e612e0ee5d191c949468. All 60 tests passe
 
 - Remaining work includes mobile controls, feedback, animation, performance and release.
 - Known issues and limits — No combo bonus damage. HUD follows.
+
+## 5 · Mobile skill bar, cooldown feedback and input
+
+Verified checkpoint f4bd1198f526cf4f1e916d53b291b8c7ee23c7a8. Sixteen skill tests passed. The browser touch run completed three hits and showed cooldowns, SP, target and combo feedback. The approach now leaves a small margin for moving targets. Actual impact reach stays at 36 pixels.
+
+- Remaining work includes sword animation, effects, mobile regression, performance and deployment.
+- Known issues and limits — Only Chromium has exercised the new HUD so far. The source brief cuts off in section 15.
