@@ -115,3 +115,10 @@ Verified checkpoint 609617f0585c86caf426d7cfcf89f6bf8fa5d8cd. All 69 tests, Type
 
 - Remaining work includes deployment and live verification, then owner review.
 - Known issues and limits — No lint script. Existing Vite chunk warning. First WebKit combo attempt timed out, two reruns passed. Physical Safari remains untested for this phase.
+
+## 7.1 · Correct timer rounding and movement allowance at impact
+
+Verified checkpoint 9455f77ea92dfae06be30c60884f71170474204c. The first production smoke run exposed a transient timer display issue. Two attempts timed out, traced runs succeeded. On the revised build 71 tests, strict type checking, Vite build, three consecutive Chromium touch combos and 120 simulation chains passed.
+
+- Remaining work includes verification of the corrected production bundle and owner review.
+- Known issues and limits — A target outside the true reach at impact can still dodge a strike. No device tests.
