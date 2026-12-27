@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.0.5 — Phase 02B · Skills and combos
+
+- Added three manual melee skills with Thai controls, number keys, independent cooldowns, SP costs and regeneration.
+- Added independent player critical rolls and a three-stage, same-target combo with a three-second continuation window. A lethal finisher still displays completion.
+- Shared the player and cooldown clock across portals. Added one pending skill slot, revalidation and normal attack resumption.
+- Added original skill icons, directional sword poses, pooled slash effects and distinct critical feedback.
+- Expanded tests for damage, interruptions, buffering, timing, chain expiry, resource safety and portal transitions.
+
 ## v0.0.4 — Phase 02A · Basic combat
 
 - Connected Silverhaven and Greenleaf Meadow with two portals, safe landings and map-aware saves compatible with existing town records.

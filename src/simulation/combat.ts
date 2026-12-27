@@ -1,30 +1,58 @@
-import { actor, damage, monsters, type Actor } from './entities.ts'
+import { damage, monsters, type Actor } from './entities.ts'
 import type { Point } from './movement.ts'
-import { createWalker } from './navigation.ts'
+import type { createWalker } from './navigation.ts'
 import { createSpawns, pursue, reachable, step, stop, type Fighter } from './spawns.ts'
+import { Combo } from './combo.ts'
+import { Session, criticalHit, criticalRules, epsilon } from './session.ts'
+import { prototypeSkills, type Command, type Rejection, type SkillDefinition } from './skills.ts'
+export type { Command } from './skills.ts'
 
-export type Command =
-  | { kind:'select'; id:string }
-  | { kind:'attack' | 'cancel' }
-  | { kind:'walk'; point:Point }
-
-export type CombatEvent = {
+export interface CombatEvent {
   kind:'swing' | 'impact' | 'death'
-  amount?: number
-  source: string
-  target: string
-  time: number
+  source:string
+  target:string
+  time:number
+  skill?:string
+  critical?:boolean
+  amount?:number
+  comboStage?:number
 }
+interface Request {
+  closing?:boolean
+  skill:SkillDefinition
+  target:string
+}
+interface Execution extends Request {
+  start:number
+  impact:number
+  end:number
+  struck:boolean
+}
+interface Options {
+  session?: Session
+  random?: ()=>number
+  skills?: ReadonlyMap<string,SkillDefinition>
+}
+
 const tick = 1/60
 const idle = { x:0, y:0 }
+export const bufferSeconds = .4
 
-// One meadow visit owns a roster, an independent simulation clock and its pending attacks.
-export function createCombat(walker: ReturnType<typeof createWalker>) {
-  const spawns = createSpawns()
-  const player = actor('player','player',walker.position)
+export function createCombat(walker: ReturnType<typeof createWalker>, options:Options = {}) {
+  const session = options.session ?? new Session()
+  const random = options.random ?? Math.random
+  const skills = options.skills ?? prototypeSkills
+  const combo = new Combo(skills)
+  const spawns = createSpawns(session.time)
+  const player = session.player
+  player.position = walker.position
   const hero: Fighter = {unit:player,walker,planAt:0}
   const events: CombatEvent[] = []
-  let now = 0, remainder = 0, continuing = false
+  let now = session.time, remainder = 0, continuing = false, active = true
+  let rejection: Rejection | null = null
+  let approach: Request | undefined
+  let buffered: (Request & {expires:number}) | undefined
+  let execution: Execution | undefined
 
   function selected() {
     if (!player.target) return
@@ -32,39 +60,111 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
   }
 
   function cancel() {
+    combo.reset()
     continuing = false
+    approach = buffered = execution = undefined
     stop(hero,player.alive?'idle':'dead')
   }
 
+  function reject(reason: Rejection) {
+    rejection = reason
+    return false
+  }
+  function validate(target: Actor | undefined, skill?: SkillDefinition): Rejection | null {
+    if (!active) return 'map'
+    if (!player.alive) return 'dead'
+    if (!target?.alive || target.id!==player.target) return 'target'
+    if (target.faction===player.faction) return 'hostility'
+    if (skill) {
+      if (session.cooldowns.remaining(skill.id,now)>0) return 'cooldown'
+      if (!Number.isFinite(player.sp) || player.sp+epsilon<skill.cost) return 'sp'
+    }
+    return null
+  }
+
+  function request(skill:SkillDefinition) {
+    const target = selected()?.unit
+    const error = validate(target,skill)
+    if (error || !target) return reject(error ?? 'target')
+    if (approach || buffered) return reject('busy')
+    const freeAt = Math.max(session.unlockAt,player.impactAt ?? 0,execution?.end ?? 0)
+    if (freeAt>now+epsilon) {
+      if (freeAt-now>bufferSeconds+epsilon) return reject('busy')
+      buffered = {skill,target:target.id,expires:now+bufferSeconds}
+      return true
+    }
+    approach = {skill,target:target.id}
+    return prepare(target)
+  }
+
+  // A request may travel for several seconds. Commit cost and cooldown only
+  // after a second validation, with a clear path to the same target in reach.
+  function prepare(target: Actor) {
+    if (!approach) return false
+    const {skill} = approach
+    const error = validate(target,skill)
+    // When closing from afar, leave room for a wandering enemy to keep moving
+    // during the windup. The actual reach check at impact remains unchanged.
+    if (target.state==='wander' || !reachable(player,target,skill.range)) approach.closing = true
+    const margin = approach.closing ? Math.min(skill.range*.18,target.stats.speed*skill.impact) : 0
+    if (error || approach.target!==target.id || !pursue(hero,target,now,skill.range-margin)) {
+      combo.reset()
+      approach = undefined
+      walker.cancel()
+      return reject(error ?? 'unreachable')
+    }
+    if (player.state!=='attack') return true
+    combo.begin(skill,target.id,now)
+    player.sp = Math.max(0,player.sp-skill.cost)
+    session.cooldowns.start(skill.id,now,skill.cooldown)
+    session.hostile()
+    execution = {...approach,start:now,impact:now+skill.impact,end:now+skill.impact+skill.recovery,struck:false}
+    approach = undefined
+    events.push({kind:'swing',source:player.id,target:target.id,time:now,skill:skill.id})
+    return true
+  }
+
   function command(c: Command): boolean {
-    if (!player.alive || !c) return false
+    rejection = null
+    if (!active) return reject('map')
+    if (!player.alive) return reject('dead')
+    if (!c) return reject('invalid')
     switch (c.kind) {
       case 'cancel': cancel(); return true
       case 'walk':
         cancel()
-        return !!c.point && Number.isFinite(c.point.x) && Number.isFinite(c.point.y) && walker.select(c.point)
+        if (!c.point || !Number.isFinite(c.point.x) || !Number.isFinite(c.point.y)) return reject('invalid')
+        return walker.select(c.point) || reject('unreachable')
       case 'select': {
-        if (player.target === c.id && selected()) return true
+        if (player.target===c.id && selected()) return true
         cancel()
-        if (!spawns.slots.some(s=>s.unit.alive && s.unit.id===c.id)) return false
+        const target = spawns.slots.find(s=>s.unit.alive && s.unit.id===c.id)
+        if (!target) return reject('target')
+        if (target.unit.faction===player.faction) return reject('hostility')
         player.target = c.id
         return true
       }
-      case 'attack':
-        if (!selected()) return false
+      case 'attack': {
+        const error = validate(selected()?.unit)
+        if (error) return reject(error)
+        if (execution || approach || buffered) return reject('busy')
         continuing = true
         return true
-      default: return false
+      }
+      case 'cast': {
+        const skill = skills.get(c.skill)
+        return skill ? request(skill) : reject('unknownSkill')
+      }
+      default: return reject('invalid')
     }
   }
 
-  // Padded screen hit areas never enter the combat range calculation.
-  function pick(point: Point, radius: number) {
+  function pick(point:Point, radius:number) {
     let best: Actor | undefined
     for (const {unit} of spawns.slots) {
       if (!unit.alive) continue
       const d = Math.hypot(point.x-unit.position.x,point.y-unit.position.y+14)
-      if (d <= radius) {
+      if (d<=radius) {
         best = unit
         radius = d
       }
@@ -72,10 +172,14 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
     return best
   }
 
-  function hit(a: Actor, b: Actor) {
-    const amount = damage(a.stats.atk,b.stats.def)
-    b.hp = Math.max(0,b.hp-amount)
-    events.push({kind:'impact',source:a.id,target:b.id,time:now,amount})
+  function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
+    const critical = a===player && criticalHit(criticalRules.chance,random)
+    const amount = damage(a.stats.atk,b.stats.def,skill?.multiplier,critical ? criticalRules.multiplier : 1)
+    b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))
+    session.hostile()
+    // Capture the final skill stage before a killing blow clears the target.
+    const comboStage = skill ? combo.impact(skill,b.id,now) : undefined
+    events.push({kind:'impact',source:a.id,target:b.id,time:now,amount,skill:skill?.id,critical,comboStage})
     if (!b.alive) {
       events.push({kind:'death',source:a.id,target:b.id,time:now})
       if (b === player) {
@@ -92,43 +196,66 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
     }
   }
 
-  function attack(a: Actor, b: Actor) {
-    if (!a.alive || !b.alive || a.target !== b.id) return
-    if (a.impactAt !== null) {
-      if (now+1e-9 < a.impactAt) return
+  function basic(a: Actor, b: Actor) {
+    if (!a.alive || !b.alive || a.target!==b.id) return
+    if (a.impactAt!==null) {
+      if (now+epsilon<a.impactAt) return
       a.impactAt = null
       if (reachable(a,b)) hit(a,b)
+      return
     }
-    if (now+1e-9 < a.readyAt || !reachable(a,b)) return
+    if (now+epsilon<a.readyAt || !reachable(a,b)) return
     a.impactAt = now+a.stats.impact
     a.readyAt = now+1/a.stats.aspd
+    if (a===player) session.hostile()
     events.push({kind:'swing',source:a.id,target:b.id,time:now})
   }
 
   function simulate(input: Point) {
-    now += tick
-    const target = selected()
-    if (player.target && !target) cancel()
-    if (continuing && target && !pursue(hero,target.unit,now)) cancel()
-    if (player.alive && player.impactAt === null) step(hero,tick,input)
+    session.advance(tick)
+    now = session.time
+    combo.expire(now)
+    const target = selected()?.unit
+    if (player.target && (!target || validate(target))) cancel()
+    if (execution && execution.struck && now+epsilon>=execution.end) execution = undefined
+    if (buffered && !execution && player.impactAt===null && now+epsilon>=session.unlockAt) {
+      if (now>buffered.expires+epsilon) reject('expired')
+      else approach = buffered
+      buffered = undefined
+    }
+    if (target && approach) prepare(target)
+    const normal = continuing && target && !approach && !execution && now+epsilon>=session.unlockAt
+    if (normal && !pursue(hero,target,now)) cancel()
+    if (!execution && player.impactAt===null) step(hero,tick,input)
     spawns.update(player,now,tick)
-    if (continuing && target) attack(player,target.unit)
-    for (const s of spawns.slots) if (s.unit.target) attack(s.unit,player)
+    if (execution && !execution.struck && now+epsilon>=execution.impact) {
+      execution.struck = true
+      session.unlockAt = execution.end
+      if (target && execution.target===target.id && reachable(player,target,execution.skill.range))
+        hit(player,target,execution.skill)
+      else {
+        combo.reset()
+        reject('unreachable')
+      }
+    } else if (normal && target) basic(player,target)
+    for (const s of spawns.slots) if (s.unit.target) basic(s.unit,player)
   }
 
-  function update(seconds: number, input = idle) {
-    if (!player.alive || !Number.isFinite(seconds) || seconds <= 0) return
-    if (input.x || input.y) cancel()
-    // Discard suspended time instead of simulating an unseen barrage after resuming.
-    remainder += Math.min(seconds,0.5)
-    while (player.alive && remainder+1e-9 >= tick) {
+  function update(seconds:number,input = idle) {
+    if (!active || !player.alive || !Number.isFinite(seconds) || seconds<=0) return
+    if ((input.x || input.y) && (player.target || walker.destination)) cancel()
+    remainder += Math.min(seconds,.5)
+    while (player.alive && remainder+epsilon>=tick) {
       simulate(input)
       remainder -= tick
     }
   }
 
-  return { player, slots:spawns.slots, command, update, selected, pick, events,
-    get time() { return now }, get attacking() { return continuing } }
+  return { player, combo, slots:spawns.slots, command, update, selected, pick, events,
+    leave() { if (active) cancel(); active=false },
+    cooldown(id:string) { return session.cooldowns.remaining(id,now) },
+    get execution() { return execution }, get pending() { return approach ?? buffered },
+    get rejection() { return rejection }, get time() { return now }, get attacking() { return continuing } }
 }
 
 export type Combat = ReturnType<typeof createCombat>

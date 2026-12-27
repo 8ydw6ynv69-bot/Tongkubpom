@@ -19,6 +19,32 @@ export class Pose {
   facing: Facing = 'S'
   state: State = 'idle'
   swing = 0
+  private reach = 0
+  private raise = 0
+  private follow = 0
+
+  // The simulation supplies the normalized windup and recovery. No impact
+  // callback or frame counter is needed to animate a missed or landed stroke.
+  stroke(animation:string, windup:number, recovery:number) {
+    const extend = Math.sin(windup*Math.PI/2)*Math.cos(recovery*Math.PI/2)
+    const coil = Math.sin(windup*Math.PI)
+    this.reach = this.raise = this.follow = 0
+    if (animation==='sweep') {
+      this.reach = extend*21
+      this.follow = extend*6
+      this.swing = .96*coil+.30*extend
+    } else if (animation==='cross') {
+      const cut = Math.sin(recovery*Math.PI)
+      this.reach = extend*16
+      this.follow = extend*4
+      this.swing = coil+.75*extend-.98*cut
+      this.raise = 14*cut
+    } else if (animation==='rise') {
+      this.raise = 23*extend-18*coil
+      this.follow = 4*extend-3*coil
+      this.swing = 1.18*extend-.37*coil
+    } else this.swing = coil
+  }
   frame = 0
   view = 0
   private phase = 0
@@ -77,8 +103,8 @@ export class Pose {
     const forward = Math.cos(i*Math.PI/4)
     const mirror = i>4 ? -1 : 1
     const breadth = Math.abs(horizontal)
-    const lean = horizontal * (2 + Math.abs(this.stride)*2)
-    const chest = -122-this.bob
+    const lean = horizontal * (2 + Math.abs(this.stride)*2 + this.follow)
+    const chest = -122-this.bob-this.raise*.22
     const width = (1 - breadth*.23)*mirror
     this.set('foot',0,0,0,1-this.bob*.018)
     this.set('chest',lean,chest,0,width)
@@ -105,8 +131,8 @@ export class Pose {
     const x = lean + across*25
     const y = chest + depth*7
     const swing = right ? this.swing : 0
-    const handX = lean + across*40 + dx*(10-stride*20+swing*24)
-    const handY = chest + 48 + depth*9 - stride*dy*8 - Math.abs(stride)*3 - swing*32
+    const handX = lean + across*40 + dx*(10-stride*20+swing*24+(right?this.reach:0))
+    const handY = chest + 48 + depth*9 - stride*dy*8 - Math.abs(stride)*3 - swing*32 - (right?this.raise:0)
     const elbowX = (handX+x)/2 - dx*6
     const elbowY = (handY+y)/2
     this.set(right?'shoulderR':'shoulderL',x,y,Math.atan2(x-elbowX,elbowY-y),1,

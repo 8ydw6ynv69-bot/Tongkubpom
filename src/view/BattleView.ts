@@ -1,6 +1,8 @@
 import type Phaser from 'phaser'
 import type { Combat } from '../simulation/combat.ts'
 import { monsters } from '../simulation/entities.ts'
+import { slashEffects } from './effects.ts'
+import { skillHud } from './skillHud.ts'
 import { monsterTexture } from './monsters.ts'
 
 function element(id:string) { return document.getElementById(id)! }
@@ -35,7 +37,11 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   let index = 0
   panel.hidden = false
   target.hidden = true
-  meter(element('mana'),player.sp,player.stats.maxSp,'SP  ')
+  const mana = element('mana')
+  const skills = skillHud(fight)
+  const effects = slashEffects(scene)
+  let basicFlash = -Infinity
+  let shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
 
   function update() {
     const now = fight.time
@@ -47,15 +53,30 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       attack.setAttribute('aria-pressed',pressed)
       caption.textContent = fight.attacking ? 'กำลังโจมตี' : 'โจมตี'
     }
-    meter(hp,player.hp,player.stats.maxHp,'HP  ')
+    const sp = Math.floor(player.sp+1e-9)
+    if (shownHp!==player.hp) {
+      shownHp = player.hp
+      meter(hp,shownHp,player.stats.maxHp,'HP  ')
+    }
+    if (shownSp!==sp) {
+      shownSp = sp
+      meter(mana,sp,player.stats.maxSp,'SP  ')
+    }
+    skills.update()
     marks.clear()
     ring.clear()
     if (locked && locked.type !== 'player') {
       const {x,y} = locked.position
-      const info = monsters[locked.type]
-      const name = info.name+' · Lv.'+info.level
-      if (title.textContent!==name) title.textContent = name
-      meter(life,locked.hp,locked.stats.maxHp)
+      if (shownTarget!==locked.id) {
+        shownTarget = locked.id
+        shownLife = -1
+        const info = monsters[locked.type]
+        title.textContent = info.name+' · Lv.'+info.level
+      }
+      if (shownLife!==locked.hp) {
+        shownLife = locked.hp
+        meter(life,shownLife,locked.stats.maxHp)
+      }
       ring.lineStyle(4,0x69283b).strokeEllipse(x,y,48,20)
       ring.lineStyle(2,0xffec7a).strokeEllipse(x,y,48,20)
       const top = y-51 + Math.sin(now*5)*2
@@ -66,14 +87,19 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       if (event.kind !== 'impact') continue
       const hit = event.target === player.id ? player : slots.find(s=>s.unit.id===event.target)?.unit
       if (!hit) continue
+      if (event.skill) effects.show(event,hit.position)
+      else if (hit!==player) basicFlash = event.time
       const n = numbers[index++ % numbers.length]!
       n.y = hit.position.y - (hit===player ? 55 : 42)
       n.start = event.time
-      n.text.setText('-'+event.amount).setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
-        .setColor(hit===player?'#ff867a':'#fff099')
+      n.text.setText((event.critical?'CRITICAL!\n':'')+'-'+event.amount)
+        .setAlign('center').setScale(event.critical ? 1.12 : 1)
+        .setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
+        .setColor(hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
       flash.set(hit.id,event.time)
     }
     fight.events.length = 0
+    effects.update(now)
     for (const n of numbers) {
       if (!n.text.visible) continue
       const age = now-n.start
@@ -100,7 +126,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
         marks.fillStyle(0xff6263).fillRect(x-17,y-47,34*u.hp/u.stats.maxHp,3)
       }
     }
-    if (locked && flash.has(locked.id)) {
+    if (locked && now-basicFlash<=.16 && flash.has(locked.id)) {
       const {x,y} = locked.position
       marks.lineStyle(3,0xffec86).lineBetween(x-15,y-3,x+18,y-32)
       marks.lineStyle(1.5,0xffffff).lineBetween(x-18,y,x+21,y-35)
@@ -113,6 +139,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     for (const n of numbers) n.text.destroy()
     marks.destroy()
     ring.destroy()
+    effects.destroy()
+    skills.destroy()
     panel.hidden = true
   }
   return {update,destroy}

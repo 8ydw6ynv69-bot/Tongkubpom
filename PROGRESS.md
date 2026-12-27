@@ -50,3 +50,68 @@ Verified checkpoint df3d114c3b82e60922aa61192663baecf58e7221. Strict type check,
 
 - Remaining work includes production deployment and live HTTP verification, then Game Owner device review.
 - Known issues and limits — WebKit timed out at startup once and passed on rerun. Low headless WebKit FPS and occasional actor overlap warrant device checks. No lint script. Existing Vite bundle warning.
+
+## 8 · Production deployment
+
+Verified release checkpoint df213a22504bac3728138995b47b391df4a6df0b is on main. Its tree matches the tested branch checkpoint d01ae11b4635f6df902179a17907927b2d05784e. All 45 tests passed again after merging. [Vercel deployment](https://vercel.com/for-fun-e23c/project-fantasy-camp/DpT9VT6ps2q3hTmqp2LTUBUAUFaY) succeeded for [production](https://project-fantasy-camp.vercel.app/). The root, CSS, JS, icon and character PNG returned HTTP 200 and matched the build byte for byte. Chromium loaded production files fetched via HTTPS with curl, entered the meadow and defeated a slime. The smoke script was corrected to wait for the visible health bar rather than the zero-height outer section.
+
+- Remaining work includes Game Owner review on iPhone and iPad. Stop at Phase 02A.
+- Known limits include prototype art, overlapping monsters, no physical device measurements and the headless WebKit slowdown. The supplied brief stopped after the section 13 damage formula. Reconcile any additional requirements with the owner.
+- This final log entry lives on the development branch so the production SHA remains the exact verified release.
+
+# Phase 02B · v0.0.5
+
+Branch `phase-02b`. Approved rollback `df213a22504bac3728138995b47b391df4a6df0b` matched main and production HTML, JavaScript, CSS, icon and atlas before work. Phase 02A physical tests were approved by the owner. The prior release entry above was carried from the Phase 02A development log.
+
+## Architecture decision before implementation
+
+The 02A per-visit player reset conflicts with the specified 02B portal rules. Move the player, simulation clock and cooldowns into a session shared by the two areas. Keep monsters, pending actions, combos, presentation and listeners scoped to their existing scene or encounter lifetime. Defeat restores both resources. Retain the existing position and zoom save format. Skills remain temporary and available to the prototype without class progression.
+
+## 1 · Skill schema and shared commands
+
+Verified checkpoint 5da4aeb0c98e5c41ad31f96c61bcb87398bfbf7e. Validated active melee definitions and structured command rejections. All 47 tests passed.
+
+- Remaining work includes execution, three skills, combos, HUD, animation, regression and release.
+- Known issues and limits — No skills registered yet. Supplied brief ends during section 15.
+
+## 2 · Session resources, skill timing and critical hits
+
+Verified checkpoint 2a1b15ce382b9f5a0335a004247af9295c5043ee. Strict type checking and 51 tests passed. Added cost at windup, a 400 ms single buffer, timed impacts, recovery, independent cooldowns, injected critical rolls and shared player state across portals.
+
+- Remaining work includes skill profiles, combo state, HUD, effects, regression and deployment.
+- Known issues and limits — Execution tested with a fixture. UI feedback follows later.
+
+## 3 · Three Novice melee skills
+
+Verified checkpoint e8e209fc0e51a89d9f194b84b7d06ad10660db1a. Registered Quick Slash, Cross Blade and Rising Strike at 36 world pixels. Ten skill tests passed, including exact normal and critical amounts and one damage event per skill.
+
+- Remaining work includes combo timing, HUD, effects, regression and deployment.
+- Known issues and limits — Core skills are ready for UI binding.
+
+## 4 · Same-target impact chains and reserved continuations
+
+Verified checkpoint 5647a4c2a6d555ee7160e612e0ee5d191c949468. All 60 tests passed. On-deadline casts, late starts, incompatible skills, interruption and lethal finishers verified. Normal swings never advance the combo.
+
+- Remaining work includes mobile controls, feedback, animation, performance and release.
+- Known issues and limits — No combo bonus damage. HUD follows.
+
+## 5 · Mobile skill bar, cooldown feedback and input
+
+Verified checkpoint f4bd1198f526cf4f1e916d53b291b8c7ee23c7a8. Sixteen skill tests passed. The browser touch run completed three hits and showed cooldowns, SP, target and combo feedback. The approach now leaves a small margin for moving targets. Actual impact reach stays at 36 pixels.
+
+- Remaining work includes sword animation, effects, mobile regression, performance and deployment.
+- Known issues and limits — Only Chromium has exercised the new HUD so far. The source brief cuts off in section 15.
+
+## 6 · Directional sword motion and pooled impact effects
+
+Verified checkpoint d4ca0136a4f916e519dce4e8841f0a99a76e2a71. Strict type check, build and all 62 tests passed. Each stroke preserves right-hand attachment in eight directions. Chromium touch play verified Cross Blade dealt 51 in one event, and a lethal 71 displayed 3 HIT COMBO.
+
+- Remaining work includes final WebKit and viewport regression, release documentation and deployment.
+- Known issues and limits — Stylized procedural animations. No physical device results yet.
+
+## 7 · Release candidate v0.0.5 and mobile regression
+
+Verified checkpoint 609617f0585c86caf426d7cfcf89f6bf8fa5d8cd. All 69 tests, TypeScript and Vite production build passed. Both browser engines completed the chain. WebKit viewport checks passed at five landscape sizes. Chromium verified skill input, SP and cooldowns across portals and interruption. Documented controls and versioned the release.
+
+- Remaining work includes deployment and live verification, then owner review.
+- Known issues and limits — No lint script. Existing Vite chunk warning. First WebKit combo attempt timed out, two reruns passed. Physical Safari remains untested for this phase.

@@ -1,5 +1,7 @@
 # Phase 02A · Greenleaf Meadow
 
+> Historical v0.0.4 reference. [Phase 02B](SKILLS.md) adds manual skills, critical hits and session resources carried across portals.
+
 The approved Phase 01C rollback point is `1923796d5e4f4eea5316866bd9b1d34f082002d1`. See [the checkpoint log](../PROGRESS.md) for recovery. The design baseline remains [DESIGN.md](../DESIGN.md). All balancing below is provisional.
 
 ## Play a round
