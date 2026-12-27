@@ -46,7 +46,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
       minus.disabled=!changed
       plus.disabled=left===0
     }
-    const next=derive(draft)
+    const next=derive(draft,progression.job)
     stats.replaceChildren()
     for(const key of Object.keys(labels) as (keyof Derived)[]) {
       const row=document.createElement('div')

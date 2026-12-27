@@ -46,6 +46,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   const session = options.session ?? new Session()
   const progression = options.progression ?? new Progression()
   const random = options.random ?? Math.random
+  session.bindJob(progression.job)
   const skills = options.skills ?? prototypeSkills
   const combo = new Combo(skills)
   const spawns = createSpawns(session.time)
@@ -81,6 +82,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if (!target?.alive || target.id!==player.target) return 'target'
     if (target.faction===player.faction) return 'hostility'
     if (skill) {
+      if (!progression.job.unlocked(skill.id)) return 'locked'
       if (session.cooldowns.remaining(skill.id,now)>0) return 'cooldown'
       if (!Number.isFinite(player.sp) || player.sp+epsilon<skill.cost || (auto.running && player.sp-skill.cost<auto.floor)) return 'sp'
     }
@@ -204,7 +206,8 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
 
   function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
     const critical = a===player && criticalHit(session.stats.crit,random)
-    const amount = damage(a.stats.atk,b.stats.def,skill?.multiplier,critical ? criticalRules.multiplier : 1)
+    const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
+    const amount = damage(a.stats.atk,b.stats.def,multiplier,critical ? criticalRules.multiplier : 1)
     b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))
     session.hostile()
     // Capture the final skill stage before a killing blow clears the target.

@@ -19,7 +19,7 @@ const errors: Record<Rejection,string> = {
   target:'เลือกเป้าหมายก่อน', sp:'SP ไม่เพียงพอ', cooldown:'ทักษะยังไม่พร้อม',
   busy:'กำลังใช้ทักษะ', expired:'หมดเวลารอ', unreachable:'ไม่อยู่ในระยะโจมตี',
   invalid:'คำสั่งไม่ถูกต้อง', map:'ใช้ไม่ได้ในพื้นที่นี้', dead:'พ่ายแพ้',
-  hostility:'เป้าหมายไม่ถูกต้อง', unknownSkill:'ไม่พบทักษะ',
+  locked:'ยังไม่ได้เรียนทักษะ', hostility:'เป้าหมายไม่ถูกต้อง', unknownSkill:'ไม่พบทักษะ',
 }
 // Round up live timers so a positive cooldown never appears ready early.
 // Ignore floating-point noise at exact tenths on the simulation clock.

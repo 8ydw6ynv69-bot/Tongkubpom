@@ -1,3 +1,4 @@
+import { Job } from './jobs.ts'
 import { monsters, type Actor, type Species } from './entities.ts'
 
 export const requirements = [100,130,160,200,240,290,340,400,450] as const
@@ -14,6 +15,7 @@ export function adjustedExp(base:number, difference:number) {
 }
 
 export class Progression {
+  readonly job = new Job()
   private base = 1
   private current = 0
   private credited = 0
@@ -52,6 +54,7 @@ export class Progression {
     if(source.type!=='player' || victim.type==='player' || victim.alive ||
        source.faction===victim.faction || this.rewarded.has(victim))return 0
     this.rewarded.add(victim)
+    this.job.credit(victim.type)
     return this.grant(adjustedExp(rewards[victim.type],monsters[victim.type].level-this.level))
   }
 }

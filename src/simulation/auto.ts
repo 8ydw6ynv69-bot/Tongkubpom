@@ -64,6 +64,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!running)return false
     if(!send({kind:'cancel'})){stop('map');return false}
     config=copyConfig(settings)
+    config.skills=config.skills.filter(id=>progression.job.unlocked(id))
     started=now
     report.kills=report.seconds=report.exp=0
     report.startLevel=report.level=progression.level

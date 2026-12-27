@@ -1,3 +1,4 @@
+import type { Job, Ranks } from './jobs.ts'
 import { derive, initial, keys, validAllocation, type Attributes } from './status.ts'
 import { actor } from './entities.ts'
 import { maps } from './maps.ts'
@@ -30,6 +31,7 @@ export class Session {
   unlockAt = 0
   private lastHostile = -Infinity
 
+  private job?:Job
   private allocation:Attributes=initial
   private derived=derive(initial)
 
@@ -55,9 +57,20 @@ export class Session {
     return true
   }
 
+  bindJob(job:Job) {
+    this.job=job
+    this.install(this.attributes)
+  }
+
+  train(ranks:Ranks|null,busy:boolean) {
+    if(!this.job?.train(ranks,busy || this.inCombat))return false
+    this.install(this.attributes)
+    return true
+  }
+
   private install(values:Attributes) {
     this.allocation=Object.freeze({...values})
-    this.derived=derive(values)
+    this.derived=derive(values,this.job)
     const p=this.player
     p.stats={...p.stats,...this.derived}
     p.hp=Math.min(p.hp,p.stats.maxHp)
