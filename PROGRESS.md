@@ -73,3 +73,10 @@ Verified checkpoint 5da4aeb0c98e5c41ad31f96c61bcb87398bfbf7e. Validated active m
 
 - Remaining work includes execution, three skills, combos, HUD, animation, regression and release.
 - Known issues and limits — No skills registered yet. Supplied brief ends during section 15.
+
+## 2 · Session resources, skill timing and critical hits
+
+Verified checkpoint 2a1b15ce382b9f5a0335a004247af9295c5043ee. Strict type checking and 51 tests passed. Added cost at windup, a 400 ms single buffer, timed impacts, recovery, independent cooldowns, injected critical rolls and shared player state across portals.
+
+- Remaining work includes skill profiles, combo state, HUD, effects, regression and deployment.
+- Known issues and limits — Execution tested with a fixture. UI feedback follows later.
