@@ -29,3 +29,10 @@ Verified checkpoint b809ff1ab557f0c63248daf39a4dddbed0d9b59c. 36 tests and type 
 
 - Remaining work includes damage resolution, respawn, feedback, integration and deployment.
 - Known issues and limits — Impact events have no health effects until checkpoint 5.
+
+## 5 · Impact damage, retaliation and defeat
+
+Verified checkpoint 743f5065654a33a68be6e9964ef732485f92ee88. 39 tests passed including one damage application per impact, missed hits, defeat, cooldowns, retaliation, respawn timing and target clearing.
+
+- Remaining work includes rendering, HUD, travel after defeat, end-to-end regression and release.
+- Known issues and limits — Player death currently stops the simulation. Scene integration follows.
