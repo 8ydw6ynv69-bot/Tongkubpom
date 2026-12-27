@@ -4,7 +4,7 @@ Development branch `phase-02a`. Approved v0.0.3 rollback `1923796d5e4f4eea531686
 
 ## 1 · Combat actors and balance data
 
-Verified checkpoint . Strict type check and all 29 tests passed. Added player and three monster profiles, shared directions and physical damage.
+Verified checkpoint d21eb68e6ab63731969e412cc3751f01a0e31c60. Strict type check and all 29 tests passed. Added player and three monster profiles, shared directions and physical damage.
 
 - Remaining work includes map transitions, spawning, AI, attacks, recovery, feedback, integration and deployment.
 - Known issues and limits — No playable combat yet.
