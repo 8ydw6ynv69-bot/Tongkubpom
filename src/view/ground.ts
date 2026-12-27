@@ -78,3 +78,46 @@ export function paintGround(p: Pixels) {
     p.rect(x+1, y, 12, 2, '#fff2ce')
   }
 }
+
+export function paintMeadow(p: Pixels) {
+  meadow(p)
+  // A worn east-west trail with two narrow branches through the groves.
+  function dust(x: number, y: number, w: number) {
+    p.oval(x,y,w,Math.ceil(w*.58),'#e7c782')
+  }
+  const bend = (x:number) => 12+Math.sin((x+390)/72)*16
+  for (let i=-260;i<300;i+=4) dust(66+54*Math.sin(i/67),i,18+p.random(5))
+  for (let x=-449;x<453;x+=4) dust(x,bend(x),30+p.random(6))
+  for (let i=0;i<1400;i++) {
+    const x=p.random(888)-444, y=bend(x)+p.random(38)-19
+    p.rect(x,y,2+p.random(6),1+p.random(2),p.random(2)?'#fff1b186':'#b17f5769')
+  }
+  // Stone trail markers at the edge of the sanctuary.
+  for (const y of [-42,62]) {
+    p.oval(-252,y,11,5,'#3c524777')
+    p.rect(-259,y-18,14,19,'#716473')
+    p.rect(-257,y-18,10,16,'#a6aaa1')
+    p.rect(-260,y-20,16,4,'#f3d9a3')
+    p.diamond(-252,y-10,3,5,'#225775')
+    p.diamond(-252,y-11,2,3,'#9affff')
+  }
+}
+
+export function paintPortal(p: Pixels) {
+  const c = p.ctx
+  for (const [r,color] of [[28,'#40334a'],[26,'#ffdf8f'],[24,'#245971'],[20,'#41e6cb'],[18,'#187997']] as const)
+    p.oval(0,0,r,Math.round(r/2),color)
+  const glow=c.createLinearGradient(0,-50,0,0)
+  glow.addColorStop(0,'#65fff000')
+  glow.addColorStop(1,'#98fffcbb')
+  c.fillStyle=glow
+  c.fillRect(-17,-50,34,50)
+  p.diamond(0,-21,10,15,'#164568')
+  p.diamond(0,-21,8,13,'#c0ffff')
+  p.diamond(0,-21,6,10,'#15c3dc')
+  p.diamond(0,-23,3,6,'#fffce3')
+  for (const i of [-1,1]) {
+    p.diamond(i*17,-13,2,5,'#fffee9')
+    p.diamond(i*12,-31,2,3,'#fffee9')
+  }
+}

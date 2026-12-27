@@ -1,0 +1,31 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { maps, inPortal, safeEdge } from '../src/simulation/maps.ts'
+import { createPlanner } from '../src/simulation/navigation.ts'
+import { validateSave, createAutosave } from '../src/persistence.ts'
+
+test('both portals are reachable and land outside the return trigger',()=>{
+  for(const map of Object.values(maps)){
+    const {at,to,landing} = map.portal
+    assert.ok(createPlanner(map)(map.spawn,at))
+    assert.ok(inPortal(map.id,at))
+    assert.ok(!inPortal(to,landing))
+    assert.ok(createPlanner(maps[to])(landing,maps[to].portal.at))
+  }
+  assert.ok(maps.greenleaf_meadow.spawn.x < safeEdge)
+})
+test('map-aware saves validate against their own obstacles and coalesce across travel',()=>{
+  const point={x:0,y:-60}
+  const data={version:2,map:'greenleaf_meadow',position:point,zoom:1.2}
+  const initial=validateSave(null)
+  assert.deepEqual(validateSave(data),data)
+  for(const map of ['silverhaven','toString','bad',null,undefined])
+    assert.deepEqual(validateSave({...data,map}),initial)
+  assert.deepEqual(validateSave({...data,position:maps.greenleaf_meadow.props[0]}),initial)
+  const writes=[]
+  const save=createAutosave(s=>writes.push(s))
+  save.changed(initial.position,1,'silverhaven')
+  save.changed(point,1.2,'greenleaf_meadow')
+  save.flush()
+  assert.deepEqual(writes,[data])
+})
