@@ -21,6 +21,27 @@
         </svg>
         <div><strong data-text="townName"></strong><small lang="en">SILVERHAVEN</small></div>
       </div>
+      <section id="battle" hidden aria-label="การต่อสู้">
+        <div class="vitals panel">
+          <div id="health" class="meter"><span></span></div>
+          <div id="mana" class="meter"><span></span></div>
+        </div>
+        <div id="target" class="panel" hidden>
+          <div><strong id="enemy"></strong><div id="life" class="meter"><span></span></div></div>
+          <button id="clear" aria-label="ยกเลิกเป้าหมาย" title="Esc">×</button>
+        </div>
+        <button id="attack" disabled title="Space">
+          <svg viewBox="0 0 52 52" aria-hidden="true">
+            <path d="M11 37 37 6 49 3 46 15 15 41Z" fill="#edfaff" stroke="#361f37" stroke-width="3"/>
+            <path d="M14 37 47 5 44 14 15 40Z" fill="#8bbff1"/>
+            <path d="M4 43 14 33 19 38 9 48Z" fill="#704237" stroke="#35182a" stroke-width="2"/>
+            <path d="m9 22 10 8 4-1 1 5 7 9-6 1-8-8-10-9Z" fill="#ffd365" stroke="#502435" stroke-width="2"/>
+            <circle cx="17" cy="35" r="3" fill="#31f7ff"/>
+            <circle cx="6" cy="46" r="4" fill="#ffcf62" stroke="#5a313a" stroke-width="2"/>
+          </svg>
+          <span>โจมตี</span>
+        </button>
+      </section>
       <div class="camera panel">
         <button id="farther" type="button">−</button>
         <button id="scale" type="button">100%</button>

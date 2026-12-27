@@ -1,0 +1,119 @@
+import type Phaser from 'phaser'
+import type { Combat } from '../simulation/combat.ts'
+import { monsters } from '../simulation/entities.ts'
+import { monsterTexture } from './monsters.ts'
+
+function element(id:string) { return document.getElementById(id)! }
+function meter(el: HTMLElement, value:number, max:number, label='') {
+  const content = label+value+' / '+max
+  if (el.firstElementChild!.textContent === content) return
+  el.firstElementChild!.textContent = content
+  el.style.setProperty('--ratio',String(value/max))
+}
+
+export function battleView(scene: Phaser.Scene, fight: Combat) {
+  const {player,slots} = fight
+  const panel = element('battle')
+  const target = element('target')
+  const title = element('enemy')
+  const hp = element('health')
+  const life = element('life')
+  const attack = element('attack') as HTMLButtonElement
+  const caption = attack.querySelector('span')!
+  const enemies = slots.map(({zone})=>{
+    monsterTexture(scene,zone.type)
+    return scene.add.image(0,0,zone.type).setOrigin(.5,50/56).setScale(1/3)
+  })
+  const marks = scene.add.graphics().setDepth(510)
+  const ring = scene.add.graphics().setDepth(-600)
+  const numbers = Array.from({length:10},()=>({
+    text: scene.add.text(0,0,'',{font:'bold 18px system-ui',stroke:'#301931',strokeThickness:4,
+      resolution:2}).setOrigin(.5).setDepth(530).setVisible(false),
+    start:-1, y:0,
+  }))
+  const flash = new Map<string,number>()
+  let index = 0
+  panel.hidden = false
+  target.hidden = true
+  meter(element('mana'),player.sp,player.stats.maxSp,'SP  ')
+
+  function update() {
+    const now = fight.time
+    const locked = fight.selected()?.unit
+    if (target.hidden === !!locked) target.hidden = !locked
+    if (attack.disabled === !!locked) attack.disabled = !locked
+    const pressed = String(fight.attacking)
+    if (attack.getAttribute('aria-pressed')!==pressed) {
+      attack.setAttribute('aria-pressed',pressed)
+      caption.textContent = fight.attacking ? 'กำลังโจมตี' : 'โจมตี'
+    }
+    meter(hp,player.hp,player.stats.maxHp,'HP  ')
+    marks.clear()
+    ring.clear()
+    if (locked && locked.type !== 'player') {
+      const {x,y} = locked.position
+      const info = monsters[locked.type]
+      const name = info.name+' · Lv.'+info.level
+      if (title.textContent!==name) title.textContent = name
+      meter(life,locked.hp,locked.stats.maxHp)
+      ring.lineStyle(4,0x69283b).strokeEllipse(x,y,48,20)
+      ring.lineStyle(2,0xffec7a).strokeEllipse(x,y,48,20)
+      const top = y-51 + Math.sin(now*5)*2
+      marks.fillStyle(0x682241).fillTriangle(x-8,top-9,x+8,top-9,x,top+1)
+      marks.fillStyle(0xffdb4d).fillTriangle(x-6,top-8,x+6,top-8,x,top-1)
+    }
+    for (const event of fight.events) {
+      if (event.kind !== 'impact') continue
+      const hit = event.target === player.id ? player : slots.find(s=>s.unit.id===event.target)?.unit
+      if (!hit) continue
+      const n = numbers[index++ % numbers.length]!
+      n.y = hit.position.y - (hit===player ? 55 : 42)
+      n.start = event.time
+      n.text.setText('-'+event.amount).setX(hit.position.x+12).setVisible(true)
+        .setColor(hit===player?'#ff867a':'#fff099')
+      flash.set(hit.id,event.time)
+    }
+    fight.events.length = 0
+    for (const n of numbers) {
+      if (!n.text.visible) continue
+      const age = now-n.start
+      n.text.setY(n.y-age*34).setAlpha(Math.min(1,(.75-age)*4)).setVisible(age<.75)
+    }
+    for (const [id,t] of flash) if (now-t>.16) flash.delete(id)
+
+    const view = scene.cameras.main.worldView
+    for (let i=0;i<slots.length;i++) {
+      const u = slots[i]!.unit
+      const image = enemies[i]!
+      const {x,y} = u.position
+      image.visible = u.alive && x>=view.left-30 && x<=view.right+30 && y>=view.top-8 && y<=view.bottom+55
+      if (!image.visible) continue
+      const bob = Math.sin(i+now*(u.state==='idle'?3:11))
+      const lunge = u.impactAt===null ? 0 : Math.sin(Math.PI*(u.impactAt-now)/u.stats.impact)
+      image.setPosition(x,y-lunge*4).setScale(1/3,(1+bob*.04+lunge*.09)/3)
+      if (image.depth!==y) image.setDepth(y)
+      if (u.facing.includes('W')) image.flipX = true
+      else if (u.facing.includes('E')) image.flipX = false
+      image.alpha = flash.has(u.id) ? .42 : 1
+      if (u.hp<u.stats.maxHp || u===locked || u.target) {
+        marks.fillStyle(0x382638).fillRoundedRect(x-18,y-48,36,5,2)
+        marks.fillStyle(0xff6263).fillRect(x-17,y-47,34*u.hp/u.stats.maxHp,3)
+      }
+    }
+    if (locked && flash.has(locked.id)) {
+      const {x,y} = locked.position
+      marks.lineStyle(3,0xffec86).lineBetween(x-15,y-3,x+18,y-32)
+      marks.lineStyle(1.5,0xffffff).lineBetween(x-18,y,x+21,y-35)
+    }
+    return flash.has(player.id)
+  }
+
+  function destroy() {
+    for (const image of enemies) image.destroy()
+    for (const n of numbers) n.text.destroy()
+    marks.destroy()
+    ring.destroy()
+    panel.hidden = true
+  }
+  return {update,destroy}
+}

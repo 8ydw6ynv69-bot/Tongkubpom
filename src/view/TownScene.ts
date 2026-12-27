@@ -4,6 +4,8 @@ import { clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../p
 import { createWalker } from '../simulation/navigation.ts'
 import type { Point } from '../simulation/movement.ts'
 import { inPortal, maps, type MapId } from '../simulation/maps.ts'
+import { battleView } from './BattleView.ts'
+import { createCombat, type Combat } from '../simulation/combat.ts'
 import { distance } from '../simulation/entities.ts'
 import { type Kind } from '../simulation/town.ts'
 import { Pixels } from './pixels.ts'
@@ -31,6 +33,8 @@ export class TownScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   private character: ReturnType<typeof createCharacter> = null
   private facing: Facing = 'S'
+  private fight?: Combat
+  private battle?: ReturnType<typeof battleView>
   private area: MapId
   private armed = false
   private loading = false
@@ -111,7 +115,11 @@ export class TownScene extends Phaser.Scene {
       padding:{x:6,y:2}, resolution:2,
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(portal,label)
-    if (!town) return
+    if (!town) {
+      this.fight = createCombat(this.walker)
+      this.battle = battleView(this,this.fight)
+      return
+    }
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
     const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
@@ -123,17 +131,21 @@ export class TownScene extends Phaser.Scene {
     }
   }
 
-  private travel(to: MapId, landing: Point) {
+  private travel(to: MapId, landing: Point, defeated=false) {
     if (this.loading) return
     this.loading = true
+    this.battle?.destroy()
+    this.battle = undefined
+    this.fight = undefined
+    this.player.alpha = 1
     this.walker.cancel()
     this.marker.visible = false
     const overlay = document.querySelector<HTMLElement>('#travel')!
-    overlay.textContent = 'กำลังเดินทาง · '+maps[to].title
+    overlay.textContent = (defeated?'พ่ายแพ้ · กลับสู่':'กำลังเดินทาง · ')+maps[to].title
     overlay.hidden = false
     this.save.changed(landing,this.zoom,to)
     this.save.flush()
-    this.time.delayedCall(220, () => {
+    this.time.delayedCall(defeated?2000:220, () => {
       this.area = to
       this.walker = createWalker(maps[to],landing)
       this.walkingTime = 0
@@ -198,20 +210,45 @@ export class TownScene extends Phaser.Scene {
     }
     showZoom()
     let zoomTimer: ReturnType<typeof setTimeout> | undefined
+    const cancel = () => {
+      this.walker.cancel()
+      this.fight?.command({kind:'cancel'})
+    }
+    const attack = () => this.fight?.command({kind:'attack'})
+    document.querySelector('#attack')!.addEventListener('click',attack)
+    document.querySelector('#clear')!.addEventListener('click',cancel)
+    window.addEventListener('keydown',e=>{
+      if (!this.fight || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+      if (e.code==='Escape') cancel()
+      if (e.code==='Space') {
+        e.preventDefault()
+        attack()
+      }
+    })
     this.readInput = controls(this.game.canvas, {
-      cancel: () => this.walker.cancel(),
+      cancel,
       interrupt: () => {
-        this.walker.cancel()
+        cancel()
         this.save.flush()
       },
       tap: (screenX, screenY) => {
         if (this.loading) return
         const point = camera.getWorldPoint(screenX, screenY)
+        if (this.fight) {
+          const radius = Math.max(22,24*this.scale.width/this.game.canvas.clientWidth/camera.zoom)
+          const enemy = this.fight.pick(point,radius)
+          if (enemy) {
+            this.marker.visible = false
+            if (this.fight.player.target === enemy.id) attack()
+            else this.fight.command({kind:'select',id:enemy.id})
+            return
+          }
+        }
         const {at} = maps[this.area].portal
         const portalTap = distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-65)
         const goal = portalTap ? at : { x: point.x, y: point.y }
         if (portalTap) this.armed = true
-        if (this.walker.select(goal)) {
+        if (this.fight ? this.fight.command({kind:'walk',point:goal}) : this.walker.select(goal)) {
           this.marker.setPosition(goal.x, goal.y).setVisible(true)
         } else {
           this.marker.setVisible(false)
@@ -255,7 +292,11 @@ export class TownScene extends Phaser.Scene {
     camera.setLerp(1 - Math.exp(-delta / 95))
     const before = this.walker.position
     const input = this.readInput()
-    this.walker.update(input, delta / 1000)
+    if (this.fight) {
+      this.fight.update(delta/1000,input)
+      this.player.alpha = this.battle!.update() ? .5 : 1
+      if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
+    } else this.walker.update(input, delta / 1000)
     const next = this.walker.position
     if (!inPortal(this.area,next)) this.armed = true
     else if (this.armed) {
@@ -274,7 +315,11 @@ export class TownScene extends Phaser.Scene {
     } else if (wasWalking) {
       this.save.flush()
     }
+    if (this.fight) this.facing = this.fight.player.facing
     if (this.character) {
+      const impact = this.fight?.player.impactAt
+      this.character.pose.swing = impact == null ? 0 :
+        Math.sin(Math.PI*(impact-this.fight!.time)/this.fight!.player.stats.impact)
       this.character.update(this.facing,walking ? 'walk' : 'idle',delta)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {

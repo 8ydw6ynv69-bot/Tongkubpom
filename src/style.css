@@ -149,3 +149,94 @@ html, canvas { touch-action: none; overscroll-behavior: none; }
   z-index: 5;
   font-weight: bold;
 }
+
+[hidden] { display: none !important; }
+aside:has(#battle:not([hidden])) .hint { display: none; }
+.vitals {
+  left: var(--left);
+  top: calc(env(safe-area-inset-top, 0px) + var(--gap) + 66px);
+  width: 202px;
+  padding: 6px;
+  gap: 4px;
+  flex-direction: column;
+}
+.meter {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  background: #110f21;
+  box-shadow: 0 0 0 1px #c4a366;
+  overflow: hidden;
+  text-align: center;
+  font: 750 12px/16px system-ui;
+  color: #fff;
+  text-shadow: 1px 1px 2px #180c14, -1px -1px 2px #180c14;
+}
+.meter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--ratio,1));
+  transform-origin: left;
+  transition: transform 140ms ease-out;
+  background: linear-gradient(#ff8170,#c72d44 55%,#9d2546);
+}
+#mana::before { background: linear-gradient(#47cbff,#277edc 55%,#214aaf); }
+.meter span { position: relative; }
+#target {
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top, 0px) + var(--gap));
+  padding: 5px 0 5px 10px;
+  gap: 5px;
+  font-size: 14px;
+}
+#target > div { min-width: 146px; }
+#enemy { display: block; line-height: 1.5; margin-bottom: 2px; }
+#battle button {
+  color: #fff2bf;
+  cursor: pointer;
+  touch-action: none;
+  pointer-events: auto;
+  font-weight: bold;
+}
+#clear {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  font-size: 24px;
+}
+#attack {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + var(--gap) + 3vmin);
+  bottom: calc(var(--bottom) + 3vmin);
+  border-radius: 50%;
+  border: 3px solid #ffe49f;
+  background: radial-gradient(ellipse at 46% 38%, #ffad4e, #c64c36 49%, #772439 68%, #361932 70%);
+  box-shadow: inset 0 0 0 3px #743c33, inset 0 0 0 5px #f7b459, 0 0 0 2px #301e33, 0 4px 8px #19122799;
+  width: clamp(80px,21vmin,108px);
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: clamp(12px,3vmin,16px);
+  text-shadow: 0 2px 2px #38142f;
+  line-height: 1;
+}
+#attack svg { width: 51%; display:block; margin: 0 auto 1px; }
+#attack:disabled { cursor: default; opacity: .7; filter: grayscale(.8); }
+#attack:not(:disabled):active { transform: scale(.93); }
+#attack[aria-pressed=true] { outline: 3px solid #fff3bb; outline-offset: 3px; }
+@media (max-height:540px),(max-width:740px) {
+  .vitals { top: calc(env(safe-area-inset-top, 0px) + var(--gap) + 51px); width: 168px; padding: 4px; gap: 3px; }
+  .meter { font-size: 11px; line-height: 14px; }
+  #target { font-size: 12px; }
+  #target > div { min-width: 123px; }
+}
+@media (max-width:720px) {
+  #target { top: auto; bottom: var(--bottom); }
+}
+@media (orientation:portrait) {
+  #target { bottom: calc(var(--bottom) + 115px); }
+  #attack { bottom: calc(var(--bottom) + 20px); }
+  .rotate { pointer-events:none; right: 50%; transform:translateX(50%); white-space:nowrap; }
+}
