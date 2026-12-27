@@ -93,3 +93,34 @@ test('versioned settings strip runtime flags and ignore malformed fields',()=>{
  for(const invalid of [{radius:51},{reserve:-1},{skills:['unknown']},{types:['player']}])
   assert.deepEqual(validateSave({...save,auto:{...auto,...invalid}}),save)
 })
+test('return to anchor on invalidation without credit for external deaths',()=>{
+ const f=setup({radius:5},{x:-145,y:30})
+ run(f,.15)
+ assert.notEqual(f.player.position.x,-145)
+ for(const s of f.slots){s.unit.hp=0;s.respawnAt=100}
+ run(f,1)
+ assert.deepEqual(f.player.position,{x:-145,y:30})
+ assert.equal(f.auto.report.kills,0)
+ assert.equal(f.auto.running,true)
+})
+test('reserve boundary, interruption during windup and no automatic restart',()=>{
+ const f=setup({...smart,reserve:20})
+ f.player.sp=25
+ run(f,.05)
+ assert.ok(f.execution)
+ assert.ok(f.player.sp>=20 && f.player.sp<21)
+ f.auto.stop('pause')
+ run(f,2)
+ assert.equal(f.events.some(e=>e.kind==='impact'),false)
+ assert.equal(f.auto.running,false)
+ assert.equal(f.auto.reason,'pause')
+ f.leave()
+ assert.equal(f.auto.start(defaults,f.time),false)
+})
+test('lethal hit stops automation even at zero threshold',()=>{
+ const f=setup({hp:0},{x:248,y:-22})
+ f.player.hp=1
+ run(f,3)
+ assert.equal(f.auto.reason,'dead')
+ assert.equal(f.auto.running,false)
+})

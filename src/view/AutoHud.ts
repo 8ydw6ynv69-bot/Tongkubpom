@@ -95,7 +95,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     else fight.auto.start(config,fight.time)
     panel(false)
   }
-  let last=''
+  let last='', previousReport=''
   return function refresh() {
     const fight=current()
     if(!fight){panel(false);return}
@@ -111,6 +111,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     const {seconds,kills}=auto.report
     const duration=Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
     const rate=seconds ? Math.round(3600*kills/seconds) : 0
-    report.textContent=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.`
+    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.`
+    if(summary!==previousReport)report.textContent=previousReport=summary
   }
 }

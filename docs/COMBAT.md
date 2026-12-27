@@ -50,3 +50,12 @@ On iPhone and iPad Safari in landscape, test both portals repeatedly, pinch zoom
 Strict TypeScript, Vite production build and all 45 Node tests passed. No lint script is configured. The JavaScript bundle is 338.75 KB gzipped, up from 332.14 KB. Vite reports the existing large-chunk warning.
 
 Headless Chromium and WebKit exercised the production build at 844 × 390 and 1024 × 768. Both entered the meadow, selected and cleared targets, canceled pursuit, killed a slime, loaded a saved location near wolves, took damage, returned to Silverhaven after defeat and re-entered with 300 HP. The debug counter at sampled checkpoints ranged from 43–50 FPS in the final Chromium run and 13–47 FPS in WebKit. These are spot readings under variable cloud load, not averages or physical Safari results. WebKit's first combat run timed out during startup. The rerun passed. Verify frame pacing, input latency and readability on actual devices before approving the prototype.
+
+## Auto combat
+
+In Greenleaf Meadow, leave the protected western entrance and tap AUTO. Each successful start anchors the current position and resets the report. The gear panel shows active simulation time, confirmed player kills, estimated kills/hour and status. Short sessions can give volatile estimates. After defeat or town travel the previous report is available on re-entering the meadow until restart or reload.
+
+- Set the radius to 5–50 m (default 15, using 12 world pixels per meter). Pick at least one species. Every 250 ms the controller can choose the nearest eligible target or return to the anchor. It rejects routes with any waypoint outside the circle or inside the protected strip, even if a longer alternative might exist.
+- Basic mode repeats normal attacks. Smart mode tries enabled skills in displayed order. Move a skill up with ↑. Optional combo priority promotes the available next stage. The same combat checks apply, with an additional SP floor (default 20%). If no skill qualifies the basic attack continues.
+- The default HP stop is at or below 30%. Stopping cancels pending actions and movement. It does not protect against further monster hits. A target times out after 18 seconds. Failed targets are excluded for six seconds and three failures without a kill stop automation.
+- Tap AUTO again, move, issue a combat command or change settings to stop. Leaving the map, dying, losing focus, resizing and hiding the page also stop it. Start again explicitly. Only preferences are added to the existing v2 save. No background time, active state, targets or reports are saved.

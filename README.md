@@ -1,7 +1,8 @@
 # Project Fantasy Camp
 
-[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.5 · Phase 02B**
+[Play Silverhaven](https://project-fantasy-camp.vercel.app) · **v0.0.6 · Phase 02C**
 
+In Greenleaf Meadow, walk beyond the protected entrance and tap **AUTO OFF** to start from your current position. Tap the gear to configure targeting, skills and safety limits or check the session report. [Auto combat guide](docs/COMBAT.md#auto-combat)
 In landscape, tap the blue crystal east of the fountain to visit **Greenleaf Meadow**. Tap a monster to select it, then press **โจมตี** or **Space**, or tap the same target again. Move, press **Esc** or tap **×** to cancel. The west portal returns to Silverhaven. See [combat controls, stats and device checks](docs/COMBAT.md) and [checkpoint history](PROGRESS.md).
 
 For the three-hit chain, select a Horn Rabbit and tap **ฟันฉับไว → ดาบกากบาท → ดาบทะยาน** or use **1 → 2 → 3**. Follow the gold highlight within three seconds of each impact. Each skill also works alone. See [skills, combos and SP](docs/SKILLS.md).
