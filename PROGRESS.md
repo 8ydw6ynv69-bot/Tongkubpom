@@ -87,3 +87,10 @@ Verified checkpoint e8e209fc0e51a89d9f194b84b7d06ad10660db1a. Registered Quick S
 
 - Remaining work includes combo timing, HUD, effects, regression and deployment.
 - Known issues and limits — Core skills are ready for UI binding.
+
+## 4 · Same-target impact chains and reserved continuations
+
+Verified checkpoint 5647a4c2a6d555ee7160e612e0ee5d191c949468. All 60 tests passed. On-deadline casts, late starts, incompatible skills, interruption and lethal finishers verified. Normal swings never advance the combo.
+
+- Remaining work includes mobile controls, feedback, animation, performance and release.
+- Known issues and limits — No combo bonus damage. HUD follows.
