@@ -85,8 +85,8 @@ test('legacy saves migrate without changing location, zoom or auto settings',()=
     assert.deepEqual(p.snapshot(),{level:1,exp:0,total:0})
     p.grant(101)
     const saved=characterSave(old,old.auto??defaults,p)
-    assert.equal(saved.version,4)
-    assert.deepEqual(validateSave(saved),{...record,version:4,attributes:initial,map:record.map??'silverhaven',
+    assert.equal(saved.version,5)
+    assert.deepEqual(validateSave(saved),{...record,version:5,job:p.job.snapshot(),attributes:initial,map:record.map??'silverhaven',
       auto:record.auto??defaults,progression:{level:2,exp:1,total:101}})
     const corrupt=validateSave({...saved,progression:{level:10,exp:0,total:12}})
     assert.deepEqual(corrupt.progression,{level:1,exp:0,total:0})

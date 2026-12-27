@@ -1,0 +1,84 @@
+import { classes, effect, free, ids, maxRank, points, tree, validRanks, type Ranks } from '../simulation/jobs.ts'
+import type { Progression } from '../simulation/progression.ts'
+
+export function jobHud(base:Progression,locked:()=>boolean,advance:()=>boolean,train:(draft:Ranks|null)=>boolean) {
+  const root=document.querySelector<HTMLDialogElement>('#career')!
+  const open=document.querySelector<HTMLButtonElement>('#job-open')!
+  const job=base.job
+  let draft:Ranks={...job.ranks}
+  let lastTotal=-1, lastPoints=-1, busy=false
+  const close=()=>root.close()
+  function action(id:string,fn:()=>void) {
+    root.querySelector<HTMLButtonElement>('#'+id)!.onclick=fn
+  }
+  function hall(confirm=false) {
+    root.innerHTML=`<header><strong>Job Hall · Beginner</strong>Base Lv.${base.level}</header>
+      <p>เลือกอาชีพเมื่อ Base Lv.10</p>
+      <section id="classes">${classes.slice(1).map(c=>`<button id="class-${c.id}" ${c.playable && base.level>=10?'':'disabled'}>${c.name}${c.playable?'':'<small>Coming Soon</small>'}</button>`).join('')}</section>
+      <p>Warrior · เปลี่ยนอาชีพถาวร เริ่ม Job Lv.1 พร้อม Quick Slash ขั้น 1 ฟรี
+      การใช้ทักษะชั่วคราวของ Beginner จะสิ้นสุดลง ต้องเรียน Cross Blade และ Rising Strike ใหม่ก่อนใช้เองหรือใช้ใน AUTO</p>
+      <footer><button id="job-cancel">ยกเลิก</button>${confirm?'<button id="advance">ยืนยันเป็น Warrior</button>':''}</footer>`
+    action('job-cancel',close)
+    action('class-warrior',()=>hall(true))
+    if(confirm)action('advance',()=>{
+      if(advance()){refresh();show()}
+    })
+  }
+  function render(confirm=false) {
+    busy=locked()
+    const left=points(job.level,draft)
+    const progress=job.required ? job.exp+'/'+job.required : 'MAX LEVEL'
+    root.innerHTML=`<header><strong>Warrior · Job Lv.${job.level}</strong>แต้มทักษะ ${left}</header>
+      <div class="meter" style="--ratio:${job.required?job.exp/job.required:1}"><span>Job EXP · ${progress}</span></div>
+      <section id="tree"></section>
+      <footer><button id="job-reset" ${busy || job.available===job.level-1?'disabled':''}>${confirm?'ยืนยันรีเซ็ตฟรี':'รีเซ็ตฟรี'}</button>
+      <small>${busy?'ติดการต่อสู้ / AUTO':confirm?'คืนแต้มทั้งหมด?':'ขั้นละ 1 แต้ม'}</small>
+      <button id="job-cancel">ยกเลิก</button>
+      <button id="job-apply" ${confirm || busy || left===job.available?'disabled':''}>ใช้แต้ม</button></footer>`
+    for(const id of ids){
+      const rule=tree[id], rank=draft[id]
+      const row=document.createElement('div')
+      const value=(n:number)=>rule.stat ? '+'+effect(id,n)+'% '+rule.stat.toUpperCase() : effect(id,n)+'% ATK'
+      const detail=rank ? value(rank)+(rank<maxRank?' → '+value(rank+1):'') : value(1)
+      const requirement=rule.requires?' · '+tree[rule.requires].name+' 1':free[id]?' · ขั้น 1 ฟรี':''
+      row.innerHTML=`<div><strong>${rule.name}</strong><small>Job Lv.${rule.level}${requirement}</small></div>
+        <span>${detail}</span><button aria-label="ลด ${rule.name}">−</button>
+        <b class="${rank!==job.ranks[id]?'preview':''}">${rank}/${maxRank}</b><button aria-label="เพิ่ม ${rule.name}">+</button>`
+      for(const [i,button] of row.querySelectorAll('button').entries()){
+        const next={...draft,[id]:rank+(i?1:-1)}
+        button.disabled=next[id]<job.ranks[id] || !validRanks(job.level,next)
+        button.onclick=()=>{draft=next;render()}
+      }
+      root.querySelector('#tree')!.append(row)
+    }
+    action('job-cancel',close)
+    action('job-reset',()=>confirm ? commit(null) : render(true))
+    action('job-apply',()=>commit(draft))
+  }
+  function commit(values:Ranks|null) {
+    if(train(values)){close();refresh()}
+    else render()
+  }
+  function show(){
+    draft={...job.ranks}
+    if(job.warrior)render()
+    else hall()
+    if(!root.open)root.showModal()
+    root.scrollTop=0
+  }
+  function refresh(){
+    if(!job.warrior)return
+    const changed=lastTotal!==job.total || lastPoints!==job.available
+    if(changed){
+      lastTotal=job.total
+      lastPoints=job.available
+      open.hidden=false
+      open.textContent='Job '+job.level+' · +'+job.available
+    }
+    if(root.open && (changed || busy!==locked()))render()
+  }
+  open.onclick=show
+  root.onkeydown=e=>e.stopPropagation()
+  refresh()
+  return {show,refresh,close}
+}

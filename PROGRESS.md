@@ -156,3 +156,11 @@ Owner approved Phase 03A. Rollback 493828114ee5f133b47ac3074be0ae17e307e19d matc
 A · Derived stats, level-based budgets, validation, resource clamping, combat lock and shared manual/auto combat integration. All 52 focused status, skills, combat and auto tests passed.
 
 B · v0.0.8 mobile preview, apply, cancel, confirmed reset, v4 saves and revised class roadmap integrated. All 97 regression tests, strict typecheck and production build passed. No lint script configured. Vite retains its large chunk warning. Chromium touch emulation at 844×390 and 1024×768 covered v3 migration, preview/cancel, resource preservation, reload, AUTO lock and confirmed reset. Adjusted the short landscape layout, rebuilt and verified LUK and footer access. Physical iPhone/iPad approval pending. No advancement implemented.
+
+# Phase 03C · v0.0.9
+
+Owner approved Phase 03B. Rollback c47608b3792b3654bac9ea4dafedc92dc7b84103 matched origin/main.
+
+A · Added class registry, confirmed Warrior transition, independent Job rewards on the existing kill path, validated ranks, passives and shared skill gating. All 56 focused tests passed.
+
+B · v0.0.9 Job Hall, mobile tree, v5 migration, auto skill filtering and Job farm report integrated. All 105 tests passed including eight new Job tests. Strict type checking and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 verified low-level rejection, Warrior confirmation, reload, locked skills, skill purchases, AUTO lock, 15 Job EXP at Base cap and confirmed reset. Physical iPhone and iPad checks pending. Sword is future metadata only.

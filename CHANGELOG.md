@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.9 — Phase 03C · Warrior
+
+- Added the Silverhaven Job Hall trainer, one-time Warrior advancement and independent Job levels through 10.
+- Added five ranked skills, passive stat bonuses, confirmed free reset, locked-skill checks, Job farm statistics and v5 save migration.
+
 ## v0.0.8 — Phase 03B · Beginner status
 
 - Added six attributes with three points per Base Level gained, previews, combat locks and free confirmed resets. Manual and auto combat use the same derived stats.

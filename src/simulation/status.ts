@@ -1,3 +1,4 @@
+import { effect, type Job } from './jobs.ts'
 export const keys = ['STR','AGI','INT','VIT','WIS','LUK'] as const
 export type Attributes = Record<typeof keys[number],number>
 export const initial = Object.freeze({STR:1,AGI:1,INT:1,VIT:1,WIS:1,LUK:1})
@@ -23,11 +24,15 @@ export const formulas = {
 } as const satisfies Record<string,readonly [keyof Attributes,number,number]>
 export type Derived = Record<keyof typeof formulas,number>
 
-export function derive(a:Attributes):Derived {
+export function derive(a:Attributes,job?:Job):Derived {
   const result={} as Derived
   for(const key of Object.keys(formulas) as (keyof Derived)[]) {
     const [attribute,base,step]=formulas[key]
     result[key]=Math.round((base+(a[attribute]-1)*step)*1000)/1000
+  }
+  if(job?.warrior) {
+    result.atk=result.atk*(100+effect('sword_mastery',job.ranks.sword_mastery))/100
+    result.aspd=Math.round(result.aspd*1000)*(100+effect('battle_focus',job.ranks.battle_focus))/100000
   }
   return result
 }

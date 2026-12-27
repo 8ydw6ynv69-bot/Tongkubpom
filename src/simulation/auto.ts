@@ -18,7 +18,7 @@ export const reasons = {
 }
 export type Reason = keyof typeof reasons
 export function newReport() {
-  return {kills:0, seconds:0, exp:0, startLevel:1, level:1,
+  return {jobExp:0,jobLevels:0,kills:0, seconds:0, exp:0, startLevel:1, level:1,
     get expPerHour(){return this.seconds ? Math.round(this.exp*3600/this.seconds) : 0},
     get levels(){return this.level-this.startLevel}, reason:'off' as Reason}
 }
@@ -40,6 +40,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
   smart:(config:Config,target:Actor)=>void, progression:Progression, report=newReport()) {
   const p=hero.unit
   let running=false, anchor:Point=p.position, config=defaults
+  let startJob=0,startJobExp=0
   let started=0, next=0, deadline=0, failures=0
   let target:Actor|undefined
   const skipped=new Map<string,number>()
@@ -64,7 +65,11 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!running)return false
     if(!send({kind:'cancel'})){stop('map');return false}
     config=copyConfig(settings)
+    config.skills=config.skills.filter(id=>progression.job.unlocked(id))
     started=now
+    startJob=progression.job.level
+    startJobExp=progression.job.total
+    report.jobExp=report.jobLevels=0
     report.kills=report.seconds=report.exp=0
     report.startLevel=report.level=progression.level
     anchor={...p.position}
@@ -119,6 +124,8 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!running || target!==victim || victim.alive)return
     report.kills++
     report.exp+=credited
+    report.jobExp=progression.job.total-startJobExp
+    report.jobLevels=progression.job.level-startJob
     report.level=progression.level
     failures=0
     target=undefined

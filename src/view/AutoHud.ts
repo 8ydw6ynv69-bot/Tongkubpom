@@ -54,6 +54,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
   function renderOrder() {
     order.replaceChildren()
     for(const id of new Set([...config.skills,...defaults.skills])) {
+      if(!current()?.progression.job.unlocked(id))continue
       const row=document.createElement('div')
       const name=prototypeSkills.get(id)!.name.th
       const index=config.skills.indexOf(id)
@@ -77,8 +78,9 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       order.append(row)
     }
   }
-  renderOrder()
+  let shownRanks=current()?.progression.job.ranks
   function panel(show:boolean) {
+    if(show){shownRanks=current()?.progression.job.ranks;renderOrder()}
     root.hidden=!show
     open.setAttribute('aria-expanded',String(show))
   }
@@ -108,10 +110,12 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       toggle.setAttribute('aria-pressed',String(auto.running))
     }
     if(root.hidden)return
+    if(shownRanks!==fight.progression.job.ranks){shownRanks=fight.progression.job.ranks;renderOrder()}
     const {seconds,kills,exp,expPerHour,startLevel,level,levels}=auto.report
     const duration=Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
     const rate=seconds ? Math.round(3600*kills/seconds) : 0
-    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.`
+    const {jobExp,jobLevels}=auto.report
+    const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.\nJob EXP +${jobExp} · Job Lv. +${jobLevels}`
     if(summary!==previousReport)report.textContent=previousReport=summary
   }
 }

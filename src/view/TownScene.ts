@@ -1,3 +1,5 @@
+import { jobHall } from '../simulation/jobs.ts'
+import { jobHud } from './JobHud.ts'
 import { statusHud } from './StatusHud.ts'
 import { Progression } from '../simulation/progression.ts'
 import { autoHud } from './AutoHud.ts'
@@ -43,6 +45,8 @@ export class TownScene extends Phaser.Scene {
   private refreshAuto!: ()=>void
   private progression:Progression
   private session:Session
+  private career!:ReturnType<typeof jobHud>
+  private characterId?:string
   private status!:ReturnType<typeof statusHud>
   private suspended = false
   private fight?: Combat
@@ -71,9 +75,15 @@ export class TownScene extends Phaser.Scene {
     this.area = settings.saved.map ?? 'silverhaven'
     this.walker = createWalker(maps[this.area], settings.saved.position)
     if(settings.saved.auto)this.preferences=settings.saved.auto
-    this.progression=Progression.restore(settings.saved.progression)
+    this.characterId=settings.saved.characterId
+    this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
     this.session=new Session(this.progression.level,settings.saved.attributes)
-    this.save = createAutosave(value=>settings.write(characterSave(value,this.preferences,this.progression,this.session.attributes)))
+    this.session.bindJob(this.progression.job)
+    this.save = createAutosave(value=>{
+      const record=characterSave(value,this.preferences,this.progression,this.session.attributes)
+      if(this.characterId)record.characterId=this.characterId
+      settings.write(record)
+    })
   }
 
   private texture(key: string, width: number, height: number, paint: (p: Pixels) => void, anchor = height / 2) {
@@ -136,6 +146,12 @@ export class TownScene extends Phaser.Scene {
       this.battle = battleView(this,this.fight)
       return
     }
+    if(!this.textures.exists(novice.fallback))this.texture(novice.fallback,40,72,p=>paintHero(p,false,0),61)
+    const mentor=this.add.image(jobHall.x,jobHall.y,novice.fallback).setDisplayOrigin(20,61).setDepth(jobHall.y)
+    const hall=this.add.text(jobHall.x,jobHall.y-40,'Job Hall  ◆  ครูฝึก',{
+      font:'bold 12px system-ui',color:'#fff2c4',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
+    }).setOrigin(.5,1).setDepth(450)
+    this.mapObjects.push(mentor,hall)
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
     const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
@@ -152,7 +168,11 @@ export class TownScene extends Phaser.Scene {
     this.loading = true
     this.fight?.leave()
     this.status.close()
-    if (defeated) this.session = new Session(this.progression.level,this.session.attributes)
+    this.career.close()
+    if (defeated) {
+      this.session = new Session(this.progression.level,this.session.attributes)
+      this.session.bindJob(this.progression.job)
+    }
     this.battle?.destroy()
     this.battle = undefined
     this.fight = undefined
@@ -215,11 +235,24 @@ export class TownScene extends Phaser.Scene {
     this.refreshAuto = autoHud(()=>this.fight,this.preferences,saveSettings)
     this.status=statusHud(this.progression,()=>this.session,
       ()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat),saveSettings)
+    const saveJob=()=>{
+      this.preferences.skills=this.preferences.skills.filter(id=>this.progression.job.unlocked(id))
+      saveSettings()
+      return true
+    }
+    const locked=()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat)
+    this.career=jobHud(this.progression,locked,()=>{
+      if(this.loading || !this.progression.job.advance(this.progression.level,this.area,'warrior',true,
+        ()=>this.fight?.auto.stop('off')))return false
+      this.session.bindJob(this.progression.job)
+      return saveJob()
+    },draft=>this.session.train(draft,locked()) && saveJob())
     this.character = createCharacter(this,novice)
     if (this.character) {
       this.player = this.character.root
     } else {
       for (const back of [false,true]) for (const step of [-1,0,1]) {
+        if(this.textures.exists(`hero-${back}-${step}`))continue
         this.texture(`hero-${back}-${step}`, 40, 72, p => {
           p.oval(0,0,12,4,'#351d3566')
           paintHero(p, back, step)
@@ -278,6 +311,12 @@ export class TownScene extends Phaser.Scene {
       tap: (screenX, screenY) => {
         if (this.loading) return
         const point = camera.getWorldPoint(screenX, screenY)
+        if(this.area==='silverhaven' && Math.abs(point.x-jobHall.x)<(point.y<jobHall.y-38?58:24)
+          && point.y>jobHall.y-64 && point.y<jobHall.y+6) {
+          this.walker.cancel()
+          this.career.show()
+          return
+        }
         if (this.fight) {
           const radius = Math.max(22,24*this.scale.width/this.game.canvas.clientWidth/camera.zoom)
           const enemy = this.fight.pick(point,radius)
@@ -341,8 +380,9 @@ export class TownScene extends Phaser.Scene {
     const input = this.controller.read()
     if (this.fight) {
       const {total,level}=this.progression
+      const beforeJob=this.progression.job.total
       this.fight.update(delta/1000,input)
-      if(total!==this.progression.total) {
+      if(total!==this.progression.total || beforeJob!==this.progression.job.total) {
         this.showProgress(this.progression.total-total,this.progression.level>level)
         this.save.changed(this.walker.position,this.zoom,this.area)
         this.save.flush()
@@ -358,6 +398,7 @@ export class TownScene extends Phaser.Scene {
       this.lastHud=time
       if(this.fight)this.refreshAuto()
       this.status.refresh()
+      this.career.refresh()
     }
     const next = this.walker.position
     if (!inPortal(this.area,next)) this.armed = true
