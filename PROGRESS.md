@@ -8,3 +8,10 @@ Verified checkpoint d21eb68e6ab63731969e412cc3751f01a0e31c60. Strict type check 
 
 - Remaining work includes map transitions, spawning, AI, attacks, recovery, feedback, integration and deployment.
 - Known issues and limits — No playable combat yet.
+
+## 2 · Greenleaf Meadow and two-way travel
+
+Verified checkpoint d8b85ced62d54d4ce2b0c29b7a51380e8a604616. Strict type check and 31 tests passed. Chromium touch emulation entered the meadow, reloaded there and returned to town. Adjusted the portal anchor and trail after visual review.
+
+- Remaining work includes spawning, AI, attacks, recovery, feedback, integration and deployment.
+- Known issues and limits — Original placeholder terrain. No monsters rendered yet.
