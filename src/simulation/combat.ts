@@ -105,7 +105,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     const error = validate(target,skill)
     // When closing from afar, leave room for a wandering enemy to keep moving
     // during the windup. The actual reach check at impact remains unchanged.
-    if (!reachable(player,target,skill.range)) approach.closing = true
+    if (target.state==='wander' || !reachable(player,target,skill.range)) approach.closing = true
     const margin = approach.closing ? Math.min(skill.range*.18,target.stats.speed*skill.impact) : 0
     if (error || approach.target!==target.id || !pursue(hero,target,now,skill.range-margin)) {
       combo.reset()
@@ -217,7 +217,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     combo.expire(now)
     const target = selected()?.unit
     if (player.target && (!target || validate(target))) cancel()
-    if (execution && now+epsilon>=execution.end) execution = undefined
+    if (execution && execution.struck && now+epsilon>=execution.end) execution = undefined
     if (buffered && !execution && player.impactAt===null && now+epsilon>=session.unlockAt) {
       if (now>buffered.expires+epsilon) reject('expired')
       else approach = buffered
@@ -243,7 +243,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
 
   function update(seconds:number,input = idle) {
     if (!active || !player.alive || !Number.isFinite(seconds) || seconds<=0) return
-    if (input.x || input.y) cancel()
+    if ((input.x || input.y) && (player.target || walker.destination)) cancel()
     remainder += Math.min(seconds,.5)
     while (player.alive && remainder+epsilon>=tick) {
       simulate(input)

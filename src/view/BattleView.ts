@@ -41,6 +41,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   const skills = skillHud(fight)
   const effects = slashEffects(scene)
   let basicFlash = -Infinity
+  let shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
 
   function update() {
     const now = fight.time
@@ -52,17 +53,30 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       attack.setAttribute('aria-pressed',pressed)
       caption.textContent = fight.attacking ? 'กำลังโจมตี' : 'โจมตี'
     }
-    meter(hp,player.hp,player.stats.maxHp,'HP  ')
-    meter(mana,Math.floor(player.sp+1e-9),player.stats.maxSp,'SP  ')
+    const sp = Math.floor(player.sp+1e-9)
+    if (shownHp!==player.hp) {
+      shownHp = player.hp
+      meter(hp,shownHp,player.stats.maxHp,'HP  ')
+    }
+    if (shownSp!==sp) {
+      shownSp = sp
+      meter(mana,sp,player.stats.maxSp,'SP  ')
+    }
     skills.update()
     marks.clear()
     ring.clear()
     if (locked && locked.type !== 'player') {
       const {x,y} = locked.position
-      const info = monsters[locked.type]
-      const name = info.name+' · Lv.'+info.level
-      if (title.textContent!==name) title.textContent = name
-      meter(life,locked.hp,locked.stats.maxHp)
+      if (shownTarget!==locked.id) {
+        shownTarget = locked.id
+        shownLife = -1
+        const info = monsters[locked.type]
+        title.textContent = info.name+' · Lv.'+info.level
+      }
+      if (shownLife!==locked.hp) {
+        shownLife = locked.hp
+        meter(life,shownLife,locked.stats.maxHp)
+      }
       ring.lineStyle(4,0x69283b).strokeEllipse(x,y,48,20)
       ring.lineStyle(2,0xffec7a).strokeEllipse(x,y,48,20)
       const top = y-51 + Math.sin(now*5)*2

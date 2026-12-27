@@ -54,7 +54,7 @@ export function skillHud(fight:Combat) {
     const timer = button.querySelector('em')!
     button.onclick = ()=>cast(s.id)
     bar.append(button)
-    return {s,button,timer,deciseconds:-1}
+    return {s,button,timer,deciseconds:-1,next:false,queued:false,status:''}
   })
   function key(e:KeyboardEvent) {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || document.hidden) return
@@ -98,12 +98,21 @@ export function skillHud(fight:Combat) {
       }
       const low = fight.player.sp+1e-9<s.cost
       const status = ds ? 'cooldown' : low ? 'low' : !fight.player.target ? 'target' : 'ready'
-      if (button.dataset.state!==status) {
+      if (control.status!==status) {
+        control.status = status
         button.dataset.state = status
         button.setAttribute('aria-disabled',String(status!=='ready'))
       }
-      button.classList.toggle('next',next===s.id)
-      button.classList.toggle('queued',fight.pending?.skill.id===s.id)
+      const queued = fight.pending?.skill.id===s.id
+      const recommended = next===s.id
+      if (control.next!==recommended) {
+        control.next = recommended
+        button.classList.toggle('next',recommended)
+      }
+      if (control.queued!==queued) {
+        control.queued = queued
+        button.classList.toggle('queued',queued)
+      }
     }
   }
   function destroy() {

@@ -1,6 +1,8 @@
+import { Session, criticalHit } from '../src/simulation/session.ts'
+import { damage } from '../src/simulation/entities.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { skillBook } from '../src/simulation/skills.ts'
+import { prototypeSkills, skillBook } from '../src/simulation/skills.ts'
 import { createCombat } from '../src/simulation/combat.ts'
 import { createWalker } from '../src/simulation/navigation.ts'
 import { maps } from '../src/simulation/maps.ts'
@@ -32,8 +34,6 @@ test('invalid combat commands provide typed rejection feedback without starting 
   }
 })
 
-import { Session, criticalHit } from '../src/simulation/session.ts'
-import { damage } from '../src/simulation/entities.ts'
 const field=maps.greenleaf_meadow
 const near={x:-188,y:68}
 const cast=(f,skill='sample')=>f.command({kind:'cast',skill})
@@ -130,7 +130,6 @@ test('a single queued skill waits for the normal hit, then normal intent resumes
   assert.ok(f.attacking)
 })
 
-import { prototypeSkills } from '../src/simulation/skills.ts'
 const bladeFight=(options={})=>setup(near,{skills:prototypeSkills,...options})
 for(const [id,cost,duration,normal,crit] of [
   ['quick_slash',5,2,34,51],['cross_blade',8,4,51,77],['rising_strike',12,6,71,107]
@@ -241,4 +240,105 @@ test('approach allows a walking slime to keep moving throughout the windup',()=>
   s.walker.select({x:-140,y:77})
   advance(f,.2)
   assert.equal(hits(f).length,1)
+})
+
+test('a buffer never reserves a continuation before execution or bypasses validation',()=>{
+  const f=bladeFight()
+  cast(f,quick)
+  advance(f,.15)
+  assert.ok(cast(f,cross))
+  assert.equal(f.combo.current.reserved,false)
+  assert.equal(cast(f,rise),false)
+  f.player.sp=1
+  advance(f,.3)
+  assert.equal(f.rejection,'sp')
+  assert.equal(f.cooldown(cross),0)
+  assert.equal(f.pending,undefined)
+  assert.equal(f.combo.current,undefined)
+  assert.equal(hits(f).length,1)
+})
+
+test('an approach begun before expiry must reach melee range before the deadline',()=>{
+  const f=bladeFight()
+  cast(f,quick)
+  advance(f,3)
+  const slot=f.slots[0]
+  // Move the target along a legal route, leaving insufficient time to close.
+  slot.walker.select({x:-103,y:51})
+  for(let i=0;i<30;i++)slot.walker.update({x:0,y:0},.1)
+  slot.unit.position=slot.walker.position
+  assert.ok(cast(f,cross))
+  assert.equal(f.cooldown(cross),0)
+  advance(f,1.5)
+  assert.equal(hits(f)[1].comboStage,0)
+})
+
+test('a manual move clears buffered and recovery actions without rolling damage back',()=>{
+  const f=bladeFight()
+  cast(f,quick)
+  advance(f,.15)
+  cast(f,cross)
+  f.update(1/60,{x:1,y:0})
+  assert.equal(f.pending,undefined)
+  assert.equal(f.cooldown(cross),0)
+  assert.equal(f.player.target,null)
+  assert.equal(f.slots[0].unit.hp,86)
+  advance(f,.8)
+  assert.equal(hits(f).length,1)
+})
+
+test('critical chance is applied independently to basic player attacks only',()=>{
+  let count=0
+  const f=setup({x:0,y:157},{random:()=>{count++;return .02}})
+  f.command({kind:'select',id:f.slots[5].unit.id})
+  f.command({kind:'attack'})
+  advance(f,1.4)
+  assert.equal(count,2)
+  assert.ok(hits(f).every(e=>e.critical && e.amount===42))
+  assert.equal(f.player.hp,286)
+  assert.equal(f.events.find(e=>e.kind==='impact'&&e.target==='player').critical,false)
+})
+
+test('a lethal incoming hit cancels casts, buffer and chain and prevents further spending',()=>{
+  const f=setup({x:0,y:157},{skills:prototypeSkills})
+  const rabbit=f.slots[5].unit
+  f.command({kind:'select',id:rabbit.id})
+  f.player.hp=1
+  cast(f,quick)
+  advance(f,.35)
+  assert.ok(f.combo.current)
+  cast(f,cross)
+  assert.ok(cast(f,rise))
+  advance(f,1)
+  assert.equal(f.player.hp,0)
+  assert.equal(f.pending,undefined)
+  assert.equal(f.execution,undefined)
+  assert.equal(f.combo.current,undefined)
+  assert.equal(f.cooldown(rise),0)
+  assert.equal(cast(f,rise),false)
+  assert.equal(f.rejection,'dead')
+  assert.equal(new Session().player.sp,100)
+})
+
+test('a queued lethal basic swing clears the requested follow-up without an SP charge',()=>{
+  const f=bladeFight()
+  f.slots[0].unit.hp=10
+  f.command({kind:'attack'})
+  advance(f,.1)
+  cast(f,quick)
+  advance(f,.8)
+  assert.equal(f.player.sp,100)
+  assert.equal(f.cooldown(quick),0)
+  assert.equal(f.pending,undefined)
+  assert.equal(f.player.target,null)
+})
+
+test('skill and regeneration timing stay aligned at different simulation update rates',()=>{
+  const samples=[10,30,60,120].map(rate=>{
+    const f=bladeFight()
+    cast(f,rise)
+    advance(f,6,rate)
+    return [hits(f)[0].time,f.cooldown(rise),Math.round(f.player.sp*1000)]
+  })
+  for(const s of samples)assert.deepEqual(s,samples[0])
 })

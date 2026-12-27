@@ -1,0 +1,47 @@
+# Phase 02B · Manual skills and combos
+
+The approved v0.0.4 rollback is `df213a22504bac3728138995b47b391df4a6df0b`. The player can try all three level 1 skills in Greenleaf Meadow. Skills do not grant progression or change class. The prototype uses only physical, single-target melee damage.
+
+## Controls and balance
+
+Select a monster, then press one of the three buttons to the left of **โจมตี** or use keys **1**, **2** and **3**. A blue outline indicates a pending command. The yellow outline recommends a follow-up. Cooldowns display seconds rounded up to a tenth. The Thai hint explains rejected inputs. Each skill also works independently.
+
+| Key | ID | Skill | ATK | SP | Cooldown | Windup to impact | Recovery | Slime hit / critical |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | quick_slash | ฟันฉับไว · Quick Slash | 120% | 5 | 2 s | 120 ms | 180 ms | 34 / 51 |
+| 2 | cross_blade | ดาบกากบาท · Cross Blade | 180% | 8 | 4 s | 180 ms | 220 ms | 51 / 77 |
+| 3 | rising_strike | ดาบทะยาน · Rising Strike | 250% | 12 | 6 s | 220 ms | 350 ms | 71 / 107 |
+
+## Execution contract
+
+- Commands enter `src/simulation/combat.ts`. Request validation checks the active encounter, life, target, hostility, action, skill ID, SP and cooldown. The existing boolean command API exposes the latest structured rejection code through `fight.rejection`.
+- The walker approaches along its existing collision-safe route. The stop point leaves a small margin for wandering. The attack uses the same 36 world pixel reach and unobstructed segment as a normal strike. At windup the engine faces the enemy, spends SP once and starts exactly one cooldown. A canceled approach is free. Interrupting a windup keeps the cost and cooldown.
+- The existing 60 Hz simulation resolves on the first tick at or after impact. It rechecks the same living hostile, range, and line of sight. A miss spends the committed cost. Recovery prevents overlapping attacks even when the player moves after impact. Visuals cannot cause damage.
+- A normal swing already in flight resolves before a queued skill. One pending skill may wait up to 400 ms for the swing or recovery to finish. Additional buffered requests are rejected. It is validated again before execution. An accepted approach can take longer than the buffer. A previous normal attack intent resumes after recovery on the same valid target only.
+- Joystick input, keyboard movement, ground orders, cancel, retargeting, map departure, interruption and death clear pending actions. Tap another enemy to select it manually. No action chooses the next monster.
+- Damage is `max(1, round(ATK × multiplier × 100 / (100 + DEF) × critical))`. Each player impact independently rolls 5% for 1.5× damage. A basic hit uses multiplier 1. Monsters do not roll. Tests inject a random source. Both blue slashes of Cross Blade share a single damage event.
+
+## Combo rules
+
+A successful opener starts a chain on that monster instance. The recommended skill must **begin windup** within three seconds of the previous impact. Reaching the deadline while still approaching or buffered is too late. Starting at the deadline reserves the continuation until impact, even if it lands later. Normal attacks neither advance nor extend a chain. Combo stages have no damage bonus.
+
+An expired window, incompatible execution, target change, death, interruption, missed continuation or zone change ends the chain. A lethal finisher records stage three before target cleanup. Enemies that respawn have new IDs. For a reliable three-stage demonstration use a Horn Rabbit without basic attacks in between. A slime can die before the third stage if the first two hits are both critical.
+
+## Session lifetime
+
+A shared `Session` owns the player, combat clock, recovery lock and cooldowns. HP, SP, normal attack readiness and skill deadlines survive ordinary travel. This supersedes 02A's per-visit player reset. Each meadow visit still creates its own monsters and action state. SP starts at 100 and regenerates at 1 per second for five seconds after a hostile action or damage, then 3 per second, capped at 100. Time in town also counts. The HUD displays whole available points. Defeat starts a fresh full-health, full-SP session in Silverhaven.
+
+Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. The version 2 IndexedDB map, position and zoom record is unchanged. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
+
+## Extending and testing
+
+- `skills.ts` contains schema version 1, localized content, asset keys, timing in seconds and data validation. Class and gear requirements, skill prerequisites, passive and magical outcomes, projectiles, summons, effects and area targets are reserved types. Unsupported definitions are rejected at runtime. Extend the handlers and tests before enabling them.
+- Add a validated physical profile with a unique ID and matching icon, stroke and effect. Assign a chain ID, contiguous stage numbers from 1 and per-stage windows. `combo.ts` derives the order and length. Changing a class loadout does not require a combat switch by class.
+- `skillHud.ts` owns the original SVG icons, localized feedback and keyboard bindings. `pose.ts` animates the existing hand and blade sockets. `effects.ts` generates three small original transparent textures once and reuses four effect sprites. No external art or runtime dependency was added.
+- Run `npm run typecheck`, `npm test` and `npm run build`. Check the chain at 80%, 100% and 200% zoom, with and without normal attacks. Repeat after a portal trip, interruption and defeat. Confirm the next button, timer, SP, displayed critical damage and final combo text on actual iPhone and iPad Safari.
+
+## Release checks
+
+All 69 Node tests, strict type checking and the Vite build passed. The minified JavaScript is 343.94 KB gzipped compared with 338.75 KB in Phase 02A. The existing Vite chunk warning remains. The project has no lint script.
+
+Chromium and WebKit completed the chain using emulated touch at 844 × 390. An early WebKit run timed out waiting for stage two. Two later runs reached completion, including the release build. The final WebKit check found no overlap among the controls, location and resource panels at 568 × 320, 667 × 375, 844 × 390, 1024 × 768 and 1366 × 1024. A Chromium keyboard test used Rising Strike and immediately traveled to Silverhaven and back. The return HUD showed 92 SP and 1.5 seconds remaining. A focus interruption canceled a subsequent approach. These checks used headless Linux browsers. Physical Safari frame pacing, thermal behavior and touch comfort require owner verification.
