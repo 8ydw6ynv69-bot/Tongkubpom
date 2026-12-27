@@ -42,7 +42,7 @@ export class TownScene extends Phaser.Scene {
   private zoom: number
   private walker: ReturnType<typeof createWalker>
   private save: ReturnType<typeof createAutosave>
-  private readInput!: () => Point
+  private controller!: ReturnType<typeof controls>
   private marker!: Phaser.GameObjects.Image
   private debug = new URLSearchParams(location.search).get('debug') === '1' ? document.querySelector('#debug') : null
   private lastDebug = 0
@@ -146,6 +146,7 @@ export class TownScene extends Phaser.Scene {
     this.save.changed(landing,this.zoom,to)
     this.save.flush()
     this.time.delayedCall(defeated?2000:220, () => {
+      this.controller.reset()
       this.area = to
       this.walker = createWalker(maps[to],landing)
       this.walkingTime = 0
@@ -225,7 +226,7 @@ export class TownScene extends Phaser.Scene {
         attack()
       }
     })
-    this.readInput = controls(this.game.canvas, {
+    this.controller = controls(this.game.canvas, {
       cancel,
       interrupt: () => {
         cancel()
@@ -291,7 +292,7 @@ export class TownScene extends Phaser.Scene {
     }
     camera.setLerp(1 - Math.exp(-delta / 95))
     const before = this.walker.position
-    const input = this.readInput()
+    const input = this.controller.read()
     if (this.fight) {
       this.fight.update(delta/1000,input)
       this.player.alpha = this.battle!.update() ? .5 : 1

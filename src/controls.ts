@@ -137,5 +137,5 @@ export function controls(canvas: HTMLCanvasElement, actions: Actions) {
   window.addEventListener('pagehide', reset)
   document.addEventListener('visibilitychange', reset)
   window.addEventListener('resize', reset)
-  return () => pointer !== null ? stick : keys
+  return { read: () => pointer !== null ? stick : keys, reset }
 }

@@ -17,10 +17,13 @@ const key = 'silverhaven'
 export function validateSave(value: unknown): Save {
   if (!value || typeof value !== 'object') return defaults
   const { version, position, zoom, map } = value as Partial<Save>
-  if ((version !== 1 && version !== 2) || (version === 2 ? !isMap(map) : map !== undefined) || typeof zoom !== 'number' || !Number.isFinite(zoom) ||
-      zoom !== clampZoom(zoom) || !position || !Number.isFinite(position.x) ||
-      !Number.isFinite(position.y) || !canStand(position, maps[map ?? 'silverhaven'])) return defaults
-  return { version, ...(map && {map}), position: { x: position.x, y: position.y }, zoom }
+  if (version !== 1 && version !== 2) return defaults
+  if (version === 2 ? !isMap(map) : map !== undefined) return defaults
+  if (typeof zoom !== 'number' || !Number.isFinite(zoom) || zoom !== clampZoom(zoom) ||
+      !position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
+      !canStand(position, maps[map ?? 'silverhaven'])) return defaults
+  const saved = { version, position: { x: position.x, y: position.y }, zoom }
+  return map ? { ...saved, map } : saved
 }
 
 // A failed, denied or blocked database must never prevent the game from starting.

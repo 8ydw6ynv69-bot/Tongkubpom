@@ -69,7 +69,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       const n = numbers[index++ % numbers.length]!
       n.y = hit.position.y - (hit===player ? 55 : 42)
       n.start = event.time
-      n.text.setText('-'+event.amount).setX(hit.position.x+12).setVisible(true)
+      n.text.setText('-'+event.amount).setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
         .setColor(hit===player?'#ff867a':'#fff099')
       flash.set(hit.id,event.time)
     }

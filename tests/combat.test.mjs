@@ -123,3 +123,77 @@ test('a fleeing target outside reach dodges the windup, then the hero chases the
   assert.equal(hero.target,s.unit.id)
   assert.ok(s.unit.hp<120)
 })
+
+test('retargeting cancels the first strike and keeps its cooldown',()=>{
+  const {fight:f,s}=setup({x:-188,y:68})
+  engage(f,s)
+  run(f,.1)
+  engage(f,f.slots[1])
+  run(f,.3)
+  assert.equal(s.unit.hp,120)
+  assert.equal(f.events.length,1)
+  assert.equal(f.selected(),f.slots[1])
+})
+
+test('wolf attacks stop at the sanctuary and an old ID cannot cross a map transition',()=>{
+  const {fight:f,hero}=setup({x:199,y:5})
+  run(f,2)
+  assert.ok(hero.hp<300)
+  assert.ok(f.events.some(e=>e.kind==='impact' && e.amount===23))
+  assert.ok(f.command({kind:'walk',point:meadow.spawn}))
+  run(f,9)
+  assert.ok(hero.alive)
+  assert.deepEqual(hero.position,meadow.spawn)
+  const hp=hero.hp
+  run(f,3)
+  assert.equal(hero.hp,hp)
+  assert.ok(f.slots.every(s=>s.unit.target===null))
+  const next=setup().fight
+  assert.equal(next.command({kind:'select',id:f.slots[0].unit.id}),false)
+  assert.equal(next.player.hp,300)
+  assert.equal(next.events.length,0)
+})
+
+test('both ends of a melee strike must have a clear path, even just across a tree',async()=>{
+  const {reachable}=await import('../src/simulation/spawns.ts')
+  const {hero,s}=setup({x:-170,y:-96})
+  s.unit.position={x:-170,y:-68}
+  assert.equal(reachable(hero,s.unit),false)
+  hero.position={x:-170,y:-50}
+  assert.equal(reachable(hero,s.unit),true)
+})
+
+test('invalid input cannot queue movement or consume time',()=>{
+  const {fight:f,hero}=setup()
+  for(const c of [null,{kind:'walk'},{kind:'walk',point:{x:NaN,y:0}},{kind:'unknown'}])
+    assert.equal(f.command(c),false)
+  for(const dt of [NaN,Infinity,-1,0])f.update(dt)
+  assert.equal(f.time,0)
+  assert.equal(hero.position,meadow.spawn)
+})
+
+for (const [species,delay] of [['horn_rabbit',8],['meadow_wolf',12]]) {
+  test(species+' cannot finish a pending swing after defeat and respawns on schedule',()=>{
+    const location=setup().fight.slots.find(s=>s.unit.type===species).home
+    const {fight:f,hero}=setup({x:location.x-17,y:location.y})
+    const s=f.slots.find(s=>s.unit.type===species)
+    const victim=s.unit
+    victim.hp=1
+    victim.target=hero.id
+    // Keep the test focused on a single opponent.
+    for(const other of f.slots) if(other!==s)other.thinkAt=Infinity
+    engage(f,s)
+    run(f,.5)
+    assert.equal(victim.hp,0)
+    assert.equal(victim.impactAt,null)
+    assert.equal(hero.hp,300)
+    const death=f.events.find(e=>e.kind==='death')
+    assert.equal(s.respawnAt,death.time+delay)
+    run(f,delay-.5)
+    assert.equal(s.unit,victim)
+    run(f,.3)
+    assert.notEqual(s.unit,victim)
+    assert.equal(s.unit.hp,s.unit.stats.maxHp)
+    assert.equal(hero.target,null)
+  })
+}

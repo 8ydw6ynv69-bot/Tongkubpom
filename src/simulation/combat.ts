@@ -37,12 +37,12 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
   }
 
   function command(c: Command): boolean {
-    if (!player.alive) return false
+    if (!player.alive || !c) return false
     switch (c.kind) {
       case 'cancel': cancel(); return true
       case 'walk':
         cancel()
-        return walker.select(c.point)
+        return !!c.point && Number.isFinite(c.point.x) && Number.isFinite(c.point.y) && walker.select(c.point)
       case 'select': {
         if (player.target === c.id && selected()) return true
         cancel()
@@ -54,6 +54,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>) {
         if (!selected()) return false
         continuing = true
         return true
+      default: return false
     }
   }
 
