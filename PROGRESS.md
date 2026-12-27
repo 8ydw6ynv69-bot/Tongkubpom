@@ -140,3 +140,9 @@ A · Added bounded targeting, timed exclusions, return, manual takeover and life
 B · Smart skill selection reuses cast validation. Thai controls, v2 preferences and session reports added. Seven focused tests passed with deterministic monster positions.
 
 C · v0.0.6 release candidate. All 81 tests passed including ten auto combat tests. Strict typecheck and production build passed with the Vite chunk size warning. No lint script is configured. Chromium touch emulation at 844×390 and 1024×768 covered smart casting, positive kill count, keyboard and joystick takeover, saved mode and disabled state on reload. The browser check waits for tap handling and accepts any positive count because kills vary. Physical iPhone and iPad checks remain with the owner. Deployment verification follows merge. Stop here for approval.
+
+# Phase 03A · v0.0.7
+
+Owner approved Phase 02C. Rollback 648d0d85f6d7c2a5811d8fb2449cfddad45ae703 matched origin/main.
+
+A · Four focused tests passed for level thresholds, overflow, cap, modifiers, attribution and shared manual/auto rewards. Only the lethal hit credits a monster life.
