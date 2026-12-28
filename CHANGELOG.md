@@ -1,3 +1,7 @@
+## 07C.1 · Knight HD vertical slice
+
+Knight now uses ART-002 for eight-direction idle, walking and basic sword attacks in manual and Auto Farm combat. Equipped swords and a cosmetic shield share their placement with the bag portrait. Active-job loading and same-body fallbacks preserve the Beginner sheets and gameplay rules.
+
 ## 07B.4 · Shared character and asset foundation
 
 Beginner keeps the HD body with gear and unsupported actions. Wooden and iron swords reuse independent art in the world and bag. Missing weapon art stays hidden. Added shared motion selection, mirrored grip metadata, per-frame depth, skill windup and defeat fades. No new art, gameplay content or save changes.
