@@ -26,7 +26,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
   const equipment=equipmentHud(control,detail,changed,insert,()=>bag.slots)
   panel.oncancel=e=>{if(panel.inert)e.preventDefault()}
   function insert(item:Slot,index:number,card:Slot){
-    if(panel.inert || !window.confirm('ใส่ '+itemName(card)+' ใน '+itemName(item)+' ช่อง '+(index+1)+' ถาวร? ถอดไม่ได้'))return
+    if(panel.inert || !window.confirm('ใส่ '+itemName(card)+' ใน '+itemName(item)+' ช่อง '+(index+1)+'? ถอดที่ Blacksmith ครั้งละ 5000 Gold'))return
     const plan=control.session().planInsertion(item,index,card,control.locked())
     if(!plan){render();return}
     panel.inert=true

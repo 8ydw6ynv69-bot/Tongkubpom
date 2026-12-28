@@ -1,6 +1,6 @@
 import { rollRarity,type Rarity } from './rarity.ts'
 import { distance, type Actor } from './entities.ts'
-import { Inventory,items,rollDrops,type ItemId } from './items.ts'
+import { Inventory,items,rollSockets,rollDrops,type ItemId } from './items.ts'
 import { maps } from './maps.ts'
 import { canStand,type Point } from './movement.ts'
 import { clearSegment } from './navigation.ts'
@@ -10,7 +10,7 @@ export interface Pile {
   id:number
   position:Point
   gold:number
-  drops:{id:ItemId,rarity?:Rarity}[]
+  drops:{id:ItemId,rarity?:Rarity,socketCount?:number}[]
   expires:number
 }
 export interface Receipt {gold:number,items:ItemId[],rare?:ItemId[],full:boolean}
@@ -29,7 +29,7 @@ export class Ground {
     const id=++this.serial
     const result=rollDrops(victim.type,random)
     const drops=result.drops.map(id=>items[id].category==='equipment'
-      ? {id,rarity:rollRarity(random)} : {id})
+      ? {id,rarity:rollRarity(random),socketCount:rollSockets(random)} : {id})
     this.piles.set(id,{id,position:{...victim.position},expires,gold:result.gold,drops})
     this.nextExpiry=Math.min(this.nextExpiry,expires)
   }
@@ -66,8 +66,8 @@ export class Ground {
       receipt.gold=p.gold
       p.gold=0
     }
-    p.drops=p.drops.filter(({id,rarity})=>{
-      if(!this.bag.add(id,1,rarity))return true
+    p.drops=p.drops.filter(({id,rarity,socketCount})=>{
+      if(!this.bag.add(id,1,rarity,0,"Normal",socketCount))return true
       if(rarity && rarity!=='Common' && rarity!=='Uncommon')(receipt.rare??=[]).push(id)
       receipt.items.push(id)
       return false

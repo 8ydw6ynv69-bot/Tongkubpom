@@ -33,11 +33,11 @@ export const items:Record<ItemId,Definition>={
 type Table={gold:[number,number],rolls:[ItemId,number][]}
 export const tables:Record<Species,Table>={
   greenleaf_slime:{gold:[5,10],rolls:[['slime_jelly',.65],['small_hp',.12],['small_sp',.08],
-    ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03]]},
+    ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03],['slime_card',.005]]},
   horn_rabbit:{gold:[10,20],rolls:[['rabbit_horn',.60],['small_hp',.15],['small_sp',.10],
-    ['iron_sword',.03],['leather_armor',.03],['silver_ring',.008],['refinement_stone',.05]]},
+    ['iron_sword',.03],['leather_armor',.03],['silver_ring',.008],['refinement_stone',.05],['rabbit_card',.003]]},
   meadow_wolf:{gold:[20,35],rolls:[['wolf_fang',.55],['small_hp',.20],['small_sp',.12],
-    ['iron_sword',.05],['leather_armor',.04],['silver_ring',.01],['refinement_stone',.08]]},
+    ['iron_sword',.05],['leather_armor',.04],['silver_ring',.01],['refinement_stone',.08],['wolf_card',.002]]},
 }
 export function rollDrops(type:Species,random:()=>number) {
   const {gold:[min,max],rolls}=tables[type]
@@ -45,6 +45,12 @@ export function rollDrops(type:Species,random:()=>number) {
   const drops:ItemId[]=[]
   for(const [id,chance] of rolls)if(random()<chance)drops.push(id)
   return {gold,drops}
+}
+
+export const removalCost=5000
+export function rollSockets(random:()=>number){
+  const roll=random()
+  return roll<.5?0:roll<.85?1:roll<.97?2:3
 }
 
 export const capacity=40, warehouseCapacity=100, stackLimit=999
@@ -250,6 +256,29 @@ export class Inventory {
     }}
   }
 
+  planRemoval(item:Slot,index:number){
+    const card=item.sockets?.[index]
+    const target=this.content.indexOf(item)
+    const worn=Object.entries(this.worn).find(([,slot])=>slot===item)
+    if(!Number.isInteger(index) || !isCard(card) || !item.sockets || !item.instance ||
+       item.locked || (target<0 && !worn) || this.wallet<removalCost || !this.fits(card))return
+    const revision=this.revision
+    const data=this.snapshot()
+    const next=worn?data.equipped![worn[0] as Position]!:data.slots[target]!
+    const sockets=readSockets(item.sockets.map((id,i)=>i===index?null:id))
+    Object.assign(next,{sockets})
+    data.gold-=removalCost
+    const stack=data.slots.find(s=>s.id===card && s.quantity<stackLimit)
+    if(stack)stack.quantity++
+    else data.slots.push({id:card,quantity:1,locked:false})
+    return {data,commit:()=>{
+      if(this.revision!==revision || !this.add(card))return false
+      this.wallet-=removalCost
+      item.sockets=sockets
+      return true
+    }}
+  }
+
   deposit(amount:number) {
     if(!Number.isSafeInteger(amount) || amount<=0 || !Number.isSafeInteger(this.wallet+amount))return false
     this.wallet+=amount
@@ -263,8 +292,8 @@ export class Inventory {
   }
 
   // Return the quantity actually accepted, leaving any remainder with the caller.
-  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0,grade:Grade='Normal',socketCount=0) {
-    if(!Number.isInteger(socketCount) || socketCount<0 || socketCount>maxSockets || (socketCount && !gear[id]))return 0
+  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0,grade:Grade='Normal',socketCount?:number) {
+    if(socketCount!==undefined && (!Number.isInteger(socketCount) || socketCount<0 || socketCount>maxSockets || (socketCount && !gear[id])))return 0
     if(!isGrade(grade) || (grade!=='Normal' && !gear[id]))return 0
     if(!validRefinement(refinement) || (refinement && !gear[id]?.refine))return 0
     if(rarity!==undefined && !isRarity(rarity))return 0
@@ -282,7 +311,7 @@ export class Inventory {
       const quantity= equip ? 1 : Math.min(left,stackLimit)
       const slot:Slot={id,quantity,locked:false}
       if(equip){
-        slot.sockets=readSockets(Array(socketCount).fill(null))
+        slot.sockets=readSockets(Array(socketCount??rollSockets(this.random)).fill(null))
         slot.grade=grade
         if(refinement)slot.refinement=refinement
         slot.instance=instanceId()

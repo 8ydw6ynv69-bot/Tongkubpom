@@ -28,13 +28,15 @@ test('drop rolls finish before rarity, pickup retries preserve tiers',()=>{
   v.hp=0
   let calls=0
   g.drop(v,()=>++calls<=7?0:.999)
-  assert.equal(calls,11)
+  assert.equal(calls,15)
   const pile=g.piles.get(1)
   g.bag.add('small_hp',40*999)
   g.collect(pile,p)
   assert.equal(pile.drops.at(-1).rarity,'Divine')
+  assert.equal(pile.drops.at(-1).socketCount,3)
   const other=new Ground()
   other.piles.set(1,pile)
   other.collect(pile,p)
   assert.deepEqual(other.bag.slots.filter(s=>s.instance).map(s=>s.rarity),Array(3).fill('Divine'))
+  assert.deepEqual(other.bag.slots.filter(s=>s.instance).map(s=>s.sockets.length),[3,3,3])
 })

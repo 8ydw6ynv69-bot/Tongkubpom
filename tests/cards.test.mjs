@@ -16,7 +16,8 @@ test('legacy gear, invalid grants and malformed saves cannot add bonuses',()=>{
   data.slots[1].sockets=['constructor','small_hp',null]
   data.slots[2].sockets=Array(4).fill('wolf_card')
   assert.deepEqual(Inventory.restore(data).slots.map(s=>s.sockets),[[],[null,null,null],[]])
-  for(const table of Object.values(tables))assert.ok(table.rolls.every(([id])=>!isCard(id)))
+  assert.deepEqual(Object.values(tables).map(t=>t.rolls.filter(([id])=>isCard(id))),[
+    [['slime_card',.005]],[['rabbit_card',.003]],[['wolf_card',.002]]])
 })
 
 test('only one paid insertion commits, rejected or abandoned plans change nothing',()=>{
@@ -75,4 +76,61 @@ test('worn bonuses apply once, never heal and survive swaps, warehouse and reloa
   bag.toggle(item)
   assert.ok(bag.planTransfer(item,1,false,'silverhaven').commit())
   assert.deepEqual(Inventory.restore(bag.snapshot()).warehouse,[item])
+})
+
+test('new gear rolls sockets once per instance independently of tier',()=>{
+  for(const tier of ['Common','Divine']){
+    for(const [roll,count] of [[0,0],[.49999,0],[.5,1],[.85,2],[.97,3]]){
+      const bag=new Inventory(()=>roll)
+      bag.add('silver_ring',2,tier)
+      bag.add('silver_ring',1,tier,0,'Normal',0)
+      assert.deepEqual(Inventory.restore(bag.snapshot()).slots.map(s=>s.sockets.length),[count,count,0])
+    }
+  }
+})
+
+test('smith removal stages payment, card and worn stats together',()=>{
+  const bag=new Inventory(()=>0)
+  bag.add('leather_armor',1,'Rare',5,'XG',2)
+  const [item]=bag.slots
+  item.pity=6
+  bag.add('slime_card',2)
+  for(const i of [0,1])bag.planInsertion(item,i,bag.slots[1]).commit()
+  const session=new Session(10,initial,bag)
+  session.equipment(10,'chest',item,false,true)
+  const hp=session.stats.maxHp
+  const remove=()=>session.planRemoval(item,0,'silverhaven',false)
+  bag.deposit(4999)
+  assert.equal(remove(),undefined)
+  bag.deposit(1)
+  assert.equal(session.planRemoval(item,0,'greenleaf_meadow',false),undefined)
+  const before=bag.snapshot(),plan=remove()
+  assert.deepEqual(bag.snapshot(),before)
+  assert.ok(plan.commit())
+  assert.equal(plan.commit(),false)
+  assert.deepEqual(bag.snapshot(),plan.data)
+  assert.deepEqual(item,{...before.equipped.chest,sockets:[null,'slime_card']})
+  assert.equal(bag.gold,0)
+  assert.equal(bag.slots[0].quantity,1)
+  assert.ok(session.stats.maxHp<hp)
+})
+
+test('full bag requires stack space and stale removals cannot charge',()=>{
+  const bag=new Inventory()
+  bag.add('silver_ring',1,'Rare',0,'G',1)
+  bag.add('wolf_card')
+  const [item,card]=bag.slots
+  bag.planInsertion(item,0,card).commit()
+  bag.deposit(5000)
+  const stale=bag.planRemoval(item,0)
+  bag.add('small_sp',39*999)
+  assert.equal(stale.commit(),false)
+  assert.equal(bag.planRemoval(item,0),undefined)
+  assert.equal(bag.gold,5000)
+  assert.deepEqual(item.sockets,['wolf_card'])
+  const data=bag.snapshot()
+  data.slots[1]={id:'wolf_card',quantity:998,locked:false}
+  const full=Inventory.restore(data)
+  assert.ok(full.planRemoval(full.slots[0],0).commit())
+  assert.equal(full.slots[1].quantity,999)
 })
