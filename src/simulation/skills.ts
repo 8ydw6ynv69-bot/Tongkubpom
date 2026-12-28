@@ -1,3 +1,4 @@
+import {classes,type ClassId} from "./classes.ts"
 // The runtime admits only the supported subset. Future definitions can add
 // delivery and outcome handlers without branching on an actor's class.
 export interface SkillDefinition {
@@ -17,6 +18,8 @@ export interface SkillDefinition {
     equipment?: readonly string[]
     prerequisites?: readonly {id:string; level:number}[]
   }
+  radius?:number
+  boost?:'guard'|'power'
   multiplier: number
   cost: number
   cooldown: number
@@ -50,8 +53,8 @@ export function skillBook(definitions: readonly SkillDefinition[]) {
     const c = s?.combo
     if (!s || s.version!==1 || !id(s.id) || book.has(s.id) || !localized(s.name) ||
         !localized(s.description) || !id(s.icon) || !id(s.animation) || !id(s.effect) ||
-        s.category!=='active' || s.delivery!=='melee' || s.damageType!=='physical' ||
-        s.target!=='hostile' || s.element!==undefined || (s.requirements!==undefined &&
+        s.category!=='active' || !supported(s) ||
+        s.element!==undefined || (s.requirements!==undefined &&
           (!s.requirements || Object.keys(s.requirements).some(k=>k!=='equipment') ||
            !Array.isArray(s.requirements.equipment) || !s.requirements.equipment.length ||
            !s.requirements.equipment.every(id))) ||
@@ -82,7 +85,7 @@ const melee = {
   range:36, interruptible:true,
 } as const
 const chain = 'novice_blade'
-export const prototypeSkills = skillBook([
+const blades = skillBook([
   {
     ...melee, id:'quick_slash', name:{th:'ฟันฉับไว',en:'Quick Slash'},
     description:{th:'ฟันศัตรูอย่างรวดเร็ว',en:'Strike one foe with a quick cut.'},
@@ -91,17 +94,61 @@ export const prototypeSkills = skillBook([
     combo:{chain,stage:1,window:3},
   },
   {
-    ...melee, id:'cross_blade', name:{th:'ดาบกากบาท',en:'Cross Blade'},
+    ...melee, level:3, id:'cross_blade', name:{th:'ดาบกากบาท',en:'Cross Blade'},
     description:{th:'ฟันไขว้ สร้างความเสียหายหนึ่งครั้ง',en:'Cross two blades for a single hit.'},
     icon:'azure_cross', animation:'cross', effect:'azure_cross',
     multiplier:1.8, cost:8, cooldown:4, windup:.18, impact:.18, recovery:.22,
     combo:{chain,stage:2,window:3},
   },
   {
-    ...melee, id:'rising_strike', name:{th:'ดาบทะยาน',en:'Rising Strike'},
+    ...melee, level:5, id:'rising_strike', name:{th:'ดาบทะยาน',en:'Rising Strike'},
     description:{th:'ตวัดดาบขึ้นอย่างรุนแรง',en:'Deliver a powerful upward slash.'},
     icon:'rising_flare', animation:'rise', effect:'rising_flare',
     multiplier:2.5, cost:12, cooldown:6, windup:.22, impact:.22, recovery:.35,
     combo:{chain,stage:3,window:3},
   },
 ])
+
+function supported(s:SkillDefinition){
+  if(s.target==='self')return s.delivery==='instant' && !s.combo && s.radius===undefined &&
+    (s.damageType==='healing' ? s.boost===undefined : s.damageType==='buff' && (s.boost==='guard'||s.boost==='power'))
+  return s.boost===undefined && (s.delivery==='melee'||s.delivery==='projectile') &&
+    (s.damageType==='physical'||(s.damageType==='magical' && s.delivery==='projectile')) &&
+    (s.target==='area' ? !s.combo && positive(s.radius!) : s.target==='hostile' && s.radius===undefined)
+}
+
+type Move=[id:string,th:string,kind:'hit'|'area'|'heal'|'guard'|'power']
+const moves:Record<Exclude<ClassId,'beginner'|'warrior'>,[Move,Move,Move]>={
+  knight:[['shield_bash','กระแทก','hit'],['iron_wall','กำแพงเหล็ก','guard'],['royal_sweep','กวาดดาบ','area']],
+  mage:[['ember','ลูกไฟ','hit'],['frost_burst','พายุน้ำแข็ง','area'],['meteor','อุกกาบาต','hit']],
+  priest:[['smite','แสงพิฆาต','hit'],['mend','รักษา','heal'],['halo','วงแสง','area']],
+  clown:[['trick_shot','ปากล','hit'],['encore','อังกอร์','power'],['fan_throw','โปรยอาวุธ','area']],
+  craftsman:[['hammer_drop','ทุบค้อน','hit'],['forge_heat','เร่งไฟ','power'],['quake','สะเทือน','area']],
+  hunter:[['aimed_shot','ยิงเล็ง','hit'],['volley','ฝนธนู','area'],['pierce','ยิงเจาะ','hit']],
+  cook:[['pan_slap','ตีกระทะ','hit'],['hot_soup','ซุปร้อน','heal'],['flambe','ผัดไฟ','area']],
+}
+export function title(id:string){
+  return id.split('_').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ')
+}
+export function activeIds(id:ClassId){
+  return id==='warrior'||id==='beginner' ? [...blades.keys()] : moves[id].map(m=>m[0])
+}
+const active=[...blades.values()]
+for(const {id:job,range,power} of classes){
+  if(job==='beginner'||job==='warrior')continue
+  moves[job].forEach(([id,th,kind],i)=>{
+    const {combo,...template}=[...blades.values()][i]!
+    const boost=kind==='guard'||kind==='power'?kind:undefined
+    const self=!!boost||kind==='heal'
+    const name={th,en:title(id)}
+    active.push({...template,id,name,level:1+2*i,range,
+      description:{en:name.en,th:th+({hit:' เป้าหมายเดียว',area:' รอบเป้าหมาย 72 px',heal:' ฟื้น HP',guard:' ลดความเสียหาย 6 วิ',power:' เพิ่มพลังโจมตี 6 วิ'})[kind]},
+      delivery:self?'instant':range>50?'projectile':'melee',
+      target:self?'self':kind==='area'?'area':'hostile',
+      damageType:boost?'buff':self?'healing':power==='matk'?'magical':'physical',
+      boost,radius:kind==='area'?72:undefined,
+      multiplier:boost?(boost==='guard'?.3:.2):self?2:kind==='area'?1.45:template.multiplier,
+      cooldown:boost?12:self?7:template.cooldown})
+  })
+}
+export const prototypeSkills=skillBook(active)

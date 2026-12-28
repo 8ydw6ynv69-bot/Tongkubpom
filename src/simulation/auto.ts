@@ -11,7 +11,7 @@ import { prototypeSkills, type Command } from './skills.ts'
 import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
-  supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()],
+  supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()].slice(0,3),
   radius:15, hp:30, types:Object.keys(monsters) as Species[],
 }
 type Preset=typeof defaults

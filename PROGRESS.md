@@ -306,3 +306,5 @@ Pending physical iPhone and iPad Safari playtests · Check Thai label fit and sc
 # Phase 06BC · First jobs
 
 1 · From main dce0115. Eight confirmed Hall choices at Base 10, v7 restoration, class rates, weapon eligibility and basic attack scaling. Provisional reach in pixels · Knight 40, Warrior 36, Mage 156, Priest 128, Clown 120, Craftsman 38, Hunter 180, Cook 36. Rates in status.ts. Strict typecheck and 29 targeted tests passed. Pending device checks for Hall scrolling and ranged pursuit.
+
+2 · After 3a42ea2. Added 21 active and 14 passive skills alongside Warrior's five. Same free opening rank and Job gates 1/3/5 and 2/4. Provisional area radius 72 px at 145%, healing 200% of 25 + MATK + healing, Guard 30% and Power 20% for six seconds. Existing icons and effects reused. Typecheck and 48 targeted tests passed after correcting Warrior level gates. Pending touch checks for self casts, cooldown feedback and group kills.

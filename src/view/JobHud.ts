@@ -1,4 +1,5 @@
-import { classes, effect, free, ids, maxRank, points, tree, validRanks, type Ranks } from '../simulation/jobs.ts'
+import { classes, effect, maxRank, points, tree, validRanks, type Ranks } from '../simulation/jobs.ts'
+import {prototypeSkills} from '../simulation/skills.ts'
 import type { Progression } from '../simulation/progression.ts'
 
 export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>boolean,train:(draft:Ranks|null)=>boolean) {
@@ -26,7 +27,7 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
   }
   function render(confirm=false) {
     busy=locked()
-    const left=points(job.level,draft)
+    const left=points(job.level,draft,job.kit)
     const progress=job.required ? job.exp+'/'+job.required : 'MAX LEVEL'
     root.innerHTML=`<header><strong>${job.profile.name} · Job Lv.${job.level}</strong>แต้มทักษะ ${left}</header>
       <div class="meter" style="--ratio:${job.required?job.exp/job.required:1}"><span>Job EXP · ${progress}</span></div>
@@ -35,18 +36,20 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
       <small>${busy?'ติดการต่อสู้ / AUTO':confirm?'คืนแต้มทั้งหมด?':'ขั้นละ 1 แต้ม'}</small>
       <button id="job-cancel">ยกเลิก</button>
       <button id="job-apply" ${confirm || busy || left===job.available?'disabled':''}>ใช้แต้ม</button></footer>`
-    for(const id of ids){
-      const rule=tree[id], rank=draft[id]
+    for(const id of job.kit.ids){
+      const rule=tree[id]!, rank=draft[id]!
       const row=document.createElement('div')
-      const value=(n:number)=>rule.stat ? '+'+effect(id,n)+'% '+rule.stat.toUpperCase() : effect(id,n)+'% ATK'
+      const skill=prototypeSkills.get(id)
+      const label=skill?.boost==='guard'?'ลด DMG':skill?.boost?'เพิ่ม DMG':skill?.damageType==='healing'?'รักษา':job.profile.id==='clown'?'อาวุธ':job.profile.power.toUpperCase()
+      const value=(n:number)=>rule.stat ? '+'+effect(id,n)+'% '+rule.stat.toUpperCase() : effect(id,n)+'% '+label
       const detail=rank ? value(rank)+(rank<maxRank?' → '+value(rank+1):'') : value(1)
-      const requirement=rule.requires?' · '+tree[rule.requires].name+' 1':free[id]?' · ขั้น 1 ฟรี':''
-      row.innerHTML=`<div><strong>${rule.name}</strong><small>Job Lv.${rule.level}${requirement}</small></div>
+      const requirement=rule.requires?' · '+tree[rule.requires]!.name+' 1':job.kit.free[id]?' · ขั้น 1 ฟรี':''
+      row.innerHTML=`<div><strong>${rule.name}</strong><small>Job Lv.${rule.level}${requirement}${skill?.radius?' · AoE':''}</small></div>
         <span>${detail}</span><button aria-label="ลด ${rule.name}">−</button>
         <b class="${rank!==job.ranks[id]?'preview':''}">${rank}/${maxRank}</b><button aria-label="เพิ่ม ${rule.name}">+</button>`
       for(const [i,button] of row.querySelectorAll('button').entries()){
         const next={...draft,[id]:rank+(i?1:-1)}
-        button.disabled=next[id]<job.ranks[id] || !validRanks(job.level,next)
+        button.disabled=next[id]!<job.ranks[id]! || !validRanks(job.level,next,job.kit)
         button.onclick=()=>{draft=next;render()}
       }
       root.querySelector('#tree')!.append(row)

@@ -1,5 +1,5 @@
 import { bonuses,gear,type Loadout } from './equipment.ts'
-import { effect, type Job } from './jobs.ts'
+import { tree,effect, type Job } from './jobs.ts'
 export const keys = ['STR','AGI','INT','VIT','WIS','LUK'] as const
 export type Attributes = Record<typeof keys[number],number>
 export const initial = Object.freeze({STR:1,AGI:1,INT:1,VIT:1,WIS:1,LUK:1})
@@ -76,9 +76,12 @@ export function derive(a:Attributes,job?:Job,worn:Loadout={}):Derived {
     for(const k of keys)value+=(a[k]-1+(attributes[k]??0))*(rates[k][key]??0)
     result[key]=Math.round(value*10000)/10000
   }
-  if(job?.warrior) {
-    result.atk=result.atk*(100+effect('sword_mastery',job.ranks.sword_mastery))/100
-    result.aspd=Math.round(result.aspd*1000)*(100+effect('battle_focus',job.ranks.battle_focus))/100000
+  if(job?.advanced)for(const id of job.kit.ids){
+    const stat=tree[id]!.stat
+    if(!stat)continue
+    const percent=100+effect(id,job.ranks[id]!)
+    result[stat]=stat==='aspd' ? Math.round(result.aspd*1000)*percent/100000 : result[stat]*percent/100
+    if(stat==='maxHp'||stat==='maxSp')result[stat]=Math.floor(result[stat])
   }
   if(hpPercent)result.maxHp=Math.floor(result.maxHp*(100+hpPercent)/100)
   if(speed)result.aspd=result.aspd*(100+speed)/100
