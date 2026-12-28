@@ -1,3 +1,43 @@
+# Shared character assets · 07B.4
+
+## What the renderer can reuse
+
+The owner-supplied Beginner PNG/JSON pairs remain unchanged. The 40 idle/walk cells and 32 punch cells include hair, hands and clothing. Use them as complete bodies. Their timing, foot convention and contact phases can guide other jobs. Recoloring a flattened coat cannot reveal a covered hand or replace armor. Stop Beginner production here.
+
+Rowan's original atlas still supplies articulated placeholders for jobs without HD packs, the development inspector and an independent sword with a grip pivot. The old starter definitions scaled that sword even for bows and staves. Only wooden and iron swords currently have compatible art. The bag and world use the same item lookup. Unsupported weapons and baked costume changes stay invisible on HD bodies. Stats and saves remain in the simulation.
+
+## Pack contract
+
+- Register a stable job ID in `bodies` and versioned texture key plus JSON in `sheets` in `src/character/renderer.ts`. Compatible jobs can reference one pack. Keep `BodyPack`, `Cell` and `Grip` in `assets.ts` as the source of truth. `beginner.ts` adapts the existing frame names once.
+- Export untrimmed transparent 256 × 256 sRGB cells at 1×, Y down, feet (128,244), world scale 0.218, with Phaser frame rectangles and matching meta size/image. Keep pages at most 2048². The older articulated atlas below uses its own foot and 2× density.
+- Index clips by motion, then S, SE, E, NE, N, NW, W, SW, then zero-based cell. Each cell names its sheet and frame. Idle uses one breathing pose, walk uses four cells across eight clock keys. Basic actions use four cells for preparation, extension, contact and recovery. Manual and Auto Farm share impact deadlines. Skill currently holds one pose. Damage never depends on playback.
+- Optional grip coordinates are absolute cell pixels. Angle is clockwise radians from the weapon's exported orientation. Choose front or back per cell. For symmetric poses call `mirror(row, footX)` once for the opposite row. This flips the image and weapon, reflects X and negates angle. Supply explicit rows for asymmetric gear, writing or handedness. Beginner already contains all eight rows.
+- Store an independent weapon in the parts atlas with a physical-pixel rectangle and local grip pivot. Set the item's `visual.part` and positive scale in `gear`. The existing weapon family selects the motion. Missing socket or art hides the layer. Missing motion uses facing idle, then south idle, then a same-facing punch stance. Loss of both HD pages uses the existing generic town pixel placeholder. Beginner never selects Rowan.
+- Shared reactions use the existing damage flash, a defeat fade during return travel, a windup ring and four pooled impact strokes. No separate reaction sheets, timers for combat, or new textures are required.
+
+## Production batches
+
+Minimum per distinct HD silhouette is eight idle cells, 32 walking cells and matching grip data. Five safe source directions reduce this to 25 painted cells. Add one four-cell attack per direction per incompatible grip for combat approval. A compatible advanced class can reuse all of this with zero additional body cells. Share timing and socket tracks only where hand positions match. A new flattened outfit needs its own painted poses.
+
+| Motion | Weapon artwork to supply | Reuse |
+| --- | --- | --- |
+| punch | Empty hands, existing contacts | Beginner |
+| slash | Separate sword or single dagger, grip and tip | Knight, Warrior and sword paths, Gambler dagger |
+| heavy | Hammer head or pan bowl with handle and contact point | Craftsman, Cook and their paths |
+| cast | Staff and wand with distinct lengths and spell origins | Mage, Priest and their paths |
+| throw | Throwing blade or card fan, separate released piece | Clown, throwing Assassin, card Gambler |
+| paired | Two dagger layers and independent grips | Dual dagger Assassin |
+| draw | Bow, string, arrow and support hand | Hunter, Archer |
+| fire | Gun, muzzle and support hand | Gunner |
+
+1. Review one first-job silhouette and its most demanding grip at gameplay zoom. Keep editable body, back arm, front hand, hair, armor, offhand, wings and weapon layers. Export only the body composite and independent weapon needed now.
+2. Mark feet, grips, occlusion and contacts on a common timeline. Test one sibling job and one advanced swap before multiplying costumes. Keep source, creator, license, versioned PNG and JSON together.
+3. Check bounds and pivots, all turns, contact frames, portrait, missing pages, interrupted skills, reload and sustained Auto Farm. Run tests, strict typecheck and both builds. Verify on iPhone and iPad before bulk export.
+
+Current limits include approximate Beginner grips, possible hand overlap, one rigid weapon with two depth positions and one shared parts page. Support hands, animated weapon pieces, tip-driven projectiles, armor coverage and distinct armed HD attacks still need production work. Unregistered jobs retain Rowan's existing strokes. The two HD pages cost 18 MiB decoded together before Rowan or GPU copies. Load by active outfit and release unused pages before adding volume. Do not preload every class.
+
+---
+
 # Silverhaven character pipeline · v0.0.3
 
 ## Scope and provenance

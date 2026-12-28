@@ -1,4 +1,4 @@
-import { hdAction } from '../character/beginner.ts'
+import { hdAction } from '../character/assets.ts'
 import { QuestBook } from '../simulation/quests.ts'
 import { guild,guildHud } from './GuildHud.ts'
 import {townPlan} from '../simulation/supply.ts'
@@ -270,12 +270,18 @@ export class TownScene extends Phaser.Scene {
     const overlay = document.querySelector<HTMLElement>('#travel')!
     overlay.textContent = (defeated?'พ่ายแพ้ · กลับสู่':'กำลังเดินทาง · ')+maps[to].title
     overlay.hidden = false
+    if(defeated){
+      // Fade during the existing return timer. No animation callback controls respawn.
+      overlay.animate([{opacity:0},{opacity:1}],300)
+      this.tweens.add({targets:this.player,alpha:0,duration:240})
+    }
     this.save.changed(landing,this.zoom,to)
     this.save.flush()
     this.time.delayedCall(defeated?2000:220, () => {
       this.controller.reset()
       this.area = to
       this.walker = createWalker(maps[to],landing)
+      this.player.alpha = 1
       this.walkingTime = 0
       this.armed = false
       this.drawMap()
@@ -387,6 +393,7 @@ export class TownScene extends Phaser.Scene {
     this.character = createCharacter(this,novice)
     if (this.character) {
       this.character.equip(this.session.equipped)
+      this.character.update(this.facing,'idle',0,'locomotion',this.progression.job.profile.id)
       this.player = this.character.root
     } else {
       for (const back of [false,true]) for (const step of [-1,0,1]) {
@@ -624,7 +631,7 @@ export class TownScene extends Phaser.Scene {
         pose.stroke('basic', basic?.impactAt == null ? 0 : 1-(basic.impactAt-now)/basic.stats.impact,0)
       }
       this.character.update(this.facing,walking ? 'walk' : 'idle',delta,
-        this.progression.job.profile.id==='beginner' ? hdAction(basic,now,!!skill) : undefined)
+        hdAction(basic,now,!!skill),this.progression.job.profile.id)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {
         this.facingBack = dy < -Math.abs(dx) * 0.414

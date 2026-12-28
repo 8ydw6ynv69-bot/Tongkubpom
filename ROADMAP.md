@@ -18,3 +18,7 @@ One small original town test map and one placeholder adventurer. 8-direction mov
 04A covers independent drops, timed pickups, a 40-slot inventory, wallet, manual potions and Auto Loot reporting. Equipment effects and further item systems remain outside this phase.
 
 04B adds ten equipment positions, comparison, transactional swaps and equipment stats for the four existing drops. Equipment upgrades, affixes and new content remain outside this phase.
+
+## Phase 07B.4 — Shared character and asset foundation
+
+07B.3 passed owner playtesting. Beginner remains a temporary Lv.1–10 class. The [shared pack and weapon workflow](docs/CHARACTERS.md) targets the eight first jobs and sixteen advanced paths. Review HD fallback, grip alignment, bag parity and sustained Auto Farm on mobile before authorizing further production. Stop at 07B.4.

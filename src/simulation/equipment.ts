@@ -26,7 +26,7 @@ export interface Gear {
 const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior','knight'],weapon:'sword',hands:1} as const
 function starter(job:CareerId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
   return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'?2:1,
-    refine,flat:refine==='atk'?{atk:10}:{matk:20},visual:{part:'sword',scale:.9}}
+    refine,flat:refine==='atk'?{atk:10}:{matk:20}}
 }
 function mail(level:number):Gear{
   return {refine:'def',slots:['chest'],level,flat:{def:level,maxHp:level*10},visual:{part:'coat',scale:1.08}}

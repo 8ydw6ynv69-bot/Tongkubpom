@@ -1,3 +1,7 @@
+## 07B.4 · Shared character and asset foundation
+
+Beginner keeps the HD body with gear and unsupported actions. Wooden and iron swords reuse independent art in the world and bag. Missing weapon art stays hidden. Added shared motion selection, mirrored grip metadata, per-frame depth, skill windup and defeat fades. No new art, gameplay content or save changes.
+
 ## 07B.3 · Beginner HD unarmed combat
 
 Added four punch frames per facing for manual and Auto Farm attacks. Bare HD Beginners retain directional HD idle for unsupported combat poses and missing punch frames.
