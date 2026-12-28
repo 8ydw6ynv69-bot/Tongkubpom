@@ -202,3 +202,13 @@ Rollback 4cf72fe2c2d73ba9aade65af418f21a9859596cf matched origin/main and passed
 A · 0f6905de846fcf2dafa92cfa35b7fb7d9bfa0f5b added slot pools, per-instance generation, v7 validation and centralized stats. Strict type checking and 34 focused tests passed. Legacy gear remains unchanged.
 
 B · Inventory, worn details and replacement comparisons show options. All 139 tests, strict type check and both builds passed with the existing chunk size warning. No lint script. Production assets exclude GM controls and the test database name. Chromium touch emulation at 844×390 and 1024×768 verified protected-build Divine ring grants, six options, comparison and equipped reload. Physical device checks pending. Stopped before 04D.1.
+
+# Phase 04D.1 · Refinement
+
+Rollback 9660b41e30412f19fca0b43d2c562bc09d6dee67 matched origin/main and passed 139 baseline tests.
+
+A · a2bd881988a276eaa3a5d2c190acc4577dc40159 added validated v7 refinement, atomic payment, injectable rolls and base-only ATK/DEF scaling. Existing gear defaults to +0. Independent Refinement Stone chances in the drop tables start at 3% slime, 5% rabbit and 8% wolf.
+
+B · Tap Blacksmith below Job Hall to refine bagged or worn swords and armor. Locked gear retains its lock. Locked stones are excluded. GM grants support +0 through +15. All 144 tests, strict type checking and production and protected preview builds passed with the existing chunk size warning. No lint script. Production assets exclude GM controls and test database. Chromium touch emulation at 844×390 and 1024×768 verified GM grants, a Divine Wooden Sword +2 → +3, payment, options and reload.
+
+Pending physical iPhone and iPad Safari playtests · Check touch targets and safe areas, collect stones manually and with Auto Loot, refine worn gear, verify both failure outcomes and reload after backgrounding. Stop before 04D.2.

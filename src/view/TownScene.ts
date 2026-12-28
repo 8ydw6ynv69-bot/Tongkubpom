@@ -1,3 +1,4 @@
+import { blacksmith,blacksmithHud } from './BlacksmithHud.ts'
 import { wearer } from '../simulation/equipment.ts'
 import { initial } from '../simulation/status.ts'
 import { Ground } from '../simulation/loot.ts'
@@ -164,7 +165,12 @@ export class TownScene extends Phaser.Scene {
     const hall=this.add.text(jobHall.x,jobHall.y-40,'Job Hall  ◆  ครูฝึก',{
       font:'bold 12px system-ui',color:'#fff2c4',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
     }).setOrigin(.5,1).setDepth(450)
-    this.mapObjects.push(mentor,hall)
+    const smith=this.add.image(blacksmith.x,blacksmith.y,novice.fallback)
+      .setDisplayOrigin(20,61).setFlipX(true).setDepth(blacksmith.y)
+    const forge=this.add.text(blacksmith.x,blacksmith.y-40,'Blacksmith · ตีบวก',{
+      font:'bold 12px system-ui',color:'#ffda86',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
+    }).setOrigin(.5,1).setDepth(450)
+    this.mapObjects.push(mentor,hall,smith,forge)
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
     const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
@@ -255,6 +261,7 @@ export class TownScene extends Phaser.Scene {
       return true
     }
     const locked=()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat)
+    const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings)
     this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
       this.character?.equip(this.session.equipped)
       saveSettings()
@@ -331,6 +338,12 @@ export class TownScene extends Phaser.Scene {
       tap: (screenX, screenY) => {
         if (this.loading) return
         const point = camera.getWorldPoint(screenX, screenY)
+        if(this.area==='silverhaven' && Math.abs(point.x-blacksmith.x)<(point.y<blacksmith.y-38?62:24)
+          && point.y>blacksmith.y-64 && point.y<blacksmith.y+6){
+          this.walker.cancel()
+          openSmith()
+          return
+        }
         if(this.area==='silverhaven' && Math.abs(point.x-jobHall.x)<(point.y<jobHall.y-38?58:24)
           && point.y>jobHall.y-64 && point.y<jobHall.y+6) {
           this.walker.cancel()

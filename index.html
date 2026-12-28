@@ -25,6 +25,13 @@
       <output id="reward"></output>
       <button id="bag-open" class="panel" aria-haspopup="dialog">กระเป๋า</button>
       <output id="pickup-note" hidden></output>
+      <dialog id="smith" aria-label="Blacksmith">
+        <header><strong>Blacksmith · ตีบวก</strong><button aria-label="ปิด">×</button></header>
+        <select aria-label="เลือกอุปกรณ์"></select>
+        <section></section>
+        <output aria-live="polite"></output>
+        <button id="refine">ตีบวก</button>
+      </dialog>
       <dialog id="bag" aria-label="กระเป๋า">
         <header><strong>กระเป๋า</strong><b id="wallet"></b><button id="sort">จัดเรียง</button><button id="bag-close" aria-label="ปิด">×</button></header>
         <nav id="filters"></nav>
