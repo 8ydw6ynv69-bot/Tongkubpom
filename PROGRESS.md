@@ -222,3 +222,13 @@ A · Registered Protection Scrolls and atomic payment. Missing or invalid pity l
 B · Checkpoint A 1c3086d. Blacksmith displays base, pity and final chance. Protection resets after each attempt or selection change. All 147 tests, strict type checking and both builds passed with the existing chunk size warning. No lint script. Production JS excludes GM controls and database name. Chromium touch component checks at 844×390 and 1024×768 verified a two-scroll GM grant, protected failure, one scroll spent, toggle reset and 50% → 52% preview.
 
 Pending physical iPhone and iPad Safari playtests · Check landscape safe areas and touch, protected success and failure, unprotected downgrade, worn and bagged item pity after backgrounding and reload. Stop before 04E.1.
+
+# Phase 04E.1 · NPC Shop
+
+Rollback cd911638b41945125fbd8d650c9bb21039273a52 matched origin/main and passed 147 baseline tests.
+
+A · Checkpoint 68a65c8. Four shop tests passed. Inventory validates whole orders and credits only owned, unlocked bag items. Shop data sets stack resale, gear bases, rarity multipliers and 25 Gold per refinement level.
+
+B · Tap Shop southeast of the fountain. HP and SP potions cost 50 and 80 Gold, Refinement Stones 300 and Protection Scrolls 5000. All 151 tests, strict type checking and production and GM builds passed with the existing chunk size warning. No lint script. Production JS excludes the GM database name and God Mode marker. Chromium touch emulation at 844×390 and 1024×768 verified purchases, rare sale cancellation and confirmation, partial stack sale and IndexedDB reload.
+
+Pending physical iPhone and iPad Safari playtests · Check landscape safe areas, numeric keyboard and item selection, full bag and low funds feedback, locked and worn exclusions, refined sale confirmation and background/reload after trades. Stop before 04E.2.
