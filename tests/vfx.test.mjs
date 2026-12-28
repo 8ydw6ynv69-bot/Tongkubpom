@@ -38,9 +38,17 @@ function fixture(low=false){
 test('flight follows the original actor until the attack deadline without applying hits',()=>{
   const {effects,calls,player,target}=fixture()
   effects.show({kind:'swing',time:1},player,target,'hunter','bow')
-  target.position.x=100
+  player.impactAt=1.4
+  calls.length=0
   effects.update(1.2,player,false,false)
-  assert.ok(Math.abs(calls.find(c=>c[0]==='translateCanvas')[1]-50)<1e-6)
+  assert.deepEqual(calls,[['clear']])
+  const release=1+.4*.58
+  effects.update(release,player,false,false,{x:11,y:-24},{x:1,y:2})
+  assert.deepEqual(calls.find(c=>c[0]==='translateCanvas'),['translateCanvas',12,0])
+  calls.length=0
+  target.position.x=100
+  effects.update((release+1.4)/2,player,false,false,{x:50,y:5})
+  assert.ok(Math.abs(calls.find(c=>c[0]==='translateCanvas')[1]-56)<1e-6)
   calls.length=0
   effects.update(1.41,player,false,false)
   assert.deepEqual(calls,[['clear']])
@@ -160,5 +168,21 @@ test('confirmed support follows the recipient and stays bounded at both quality 
     calls.length=0
     effects.update(1,player,false,false)
     assert.deepEqual(calls,[['clear']])
+  }
+})
+
+test('Hunter skills release at the bow and cancel cleanly before release',()=>{
+  for(const id of ['aimed_shot','volley','pierce']){
+    const {effects,calls,player,target}=fixture()
+    const {impact}=prototypeSkills.get(id)
+    const swing={kind:'swing',time:0,skill:id}
+    effects.show(swing,player,target,'hunter','bow')
+    effects.update(impact*.4,player,false,false)
+    calls.length=0
+    effects.update(impact*.7,player,false,true)
+    assert.deepEqual(calls,[['clear']])
+    effects.show({...swing,time:1},player,target,'hunter','bow')
+    effects.update(1+impact*.58,player,false,true,{x:-8,y:-25})
+    assert.ok(calls.some(([op,x,y])=>op==='translateCanvas' && x===-8 && y===-3))
   }
 })

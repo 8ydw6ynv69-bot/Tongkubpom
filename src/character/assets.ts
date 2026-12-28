@@ -145,9 +145,16 @@ export function bodyCell(pack:BodyPack, facing:Facing, state:State, frame:number
   const south=pack.clips.idle?.S?.[0]
   if(south && available(south))return south
   // Keep a same-body stance even if the entire locomotion page failed.
-  for(const motion of ['punch','walk','slash','cast'] as const){
+  for(const motion of ['punch','walk','slash','cast','heavy','draw'] as const){
     const stance=pack.clips[motion]?.[facing]?.[0]
     if(stance && available(stance))return stance
+  }
+  // Even if a whole side failed, prefer another facing of this HD body.
+  for(const clip of Object.values(pack.clips)){
+    for(const cells of Object.values(clip)){
+      const valid=cells.find(available)
+      if(valid)return valid
+    }
   }
 }
 

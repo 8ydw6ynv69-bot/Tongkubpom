@@ -46,3 +46,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07C.6 — Priest HD integration
 
 [Priest ART-012](docs/CHARACTERS.md#priest-male-lv10--art-012) is the fifth HD pack. Review hand changes, wand visibility, healing feedback and sustained Auto Farm on physical iPhone and iPad. Stop at 07C.6 for owner review.
+
+## Phase 07C.7 — Craftsman and Hunter HD
+
+[Craftsman ART-013 and Hunter ART-014](docs/CHARACTERS.md#craftsman-and-hunter-male-lv10--07c7) bring the total to seven HD packs including Beginner. Review hammer overlap, bow draw, mirrored accessories, frame pacing and sustained Auto Farm on physical iPhone and iPad Safari. Stop at 07C.7.

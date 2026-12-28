@@ -1,4 +1,4 @@
-import { castingProfile } from '../character/casting.ts'
+import { timedRecovery } from '../character/casting.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
 import { groundShadow } from './shadow.ts'
 import { gear } from '../simulation/equipment.ts'
@@ -147,7 +147,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
       const angle=effects.show(event,source,hit,fight.progression.job.profile.id,hand && gear[hand.id]?.weapon)
       if(event.kind!=='impact')continue
       // A lethal hit clears execution immediately. Keep only the visual recovery.
-      if(source===player && event.skill && castingProfile(fight.progression.job.profile.id)){
+      if(source===player && event.skill && timedRecovery(fight.progression.job.profile.id)){
         const skill=prototypeSkills.get(event.skill)
         if(skill)recovery={start:event.time-skill.impact,impact:event.time,end:event.time+skill.recovery}
       }

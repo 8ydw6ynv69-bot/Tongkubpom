@@ -1,4 +1,4 @@
-import { castingProfile } from '../character/casting.ts'
+import { releaseProfile, timedRecovery } from '../character/casting.ts'
 import { groundShadow } from './shadow.ts'
 import { hdAction } from '../character/assets.ts'
 import { QuestBook } from '../simulation/quests.ts'
@@ -649,10 +649,11 @@ export class TownScene extends Phaser.Scene {
         pose.stroke('basic', basic?.impactAt == null ? 0 : 1-(basic.impactAt-now)/basic.stats.impact,0)
       }
       const job=this.progression.job.profile.id
-      const casting=!!castingProfile(job)
-      const timing=skill ?? (casting && !walking && basic?.impactAt===null?this.battle?.recovery:undefined)
+      const releasing=!!releaseProfile(job)
+      const timed=timedRecovery(job)
+      const timing=skill ?? (timed && !walking && basic?.impactAt===null?this.battle?.recovery:undefined)
       this.character.update(this.facing,walking ? 'walk' : 'idle',delta,
-        hdAction(basic,now,!!timing,job==='warrior'||casting?timing:undefined,casting),job)
+        hdAction(basic,now,!!timing,job==='warrior'||timed?timing:undefined,releasing),job)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {
         this.facingBack = dy < -Math.abs(dx) * 0.414
