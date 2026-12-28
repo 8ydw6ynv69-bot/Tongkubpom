@@ -27,7 +27,7 @@ test('gold endpoints and independent rolls, including exact probability boundari
     for(const [id,chance] of table.rolls){
       let count=0
       const result=rollDrops(type,()=>{count++;return chance})
-      assert.equal(count,7)
+      assert.equal(count,table.rolls.length+1)
       assert.ok(!result.drops.includes(id))
       assert.ok(rollDrops(type,()=>chance-.000001).drops.includes(id))
     }
@@ -56,7 +56,7 @@ test('approach and repeated pickup commands deliver once, expired drops cannot b
   for(let i=0;i<2;i++)assert.ok(f.command({kind:'pickup',id:p.id}))
   f.update(.5)
   assert.equal(g.bag.gold,5)
-  assert.equal(g.bag.slots.length,6)
+  assert.equal(g.bag.slots.length,7)
   assert.equal(g.collect(p,f.player),undefined)
   assert.ok(!f.command({kind:'pickup',id:p.id}))
   const q=pileAt(g)
@@ -86,7 +86,7 @@ test('full bag leaves only rejected drops and never repeats wallet credit',()=>{
   g.bag.add('iron_sword',39)
   const p=pileAt(g)
   assert.deepEqual(g.collect(p,f.player),{gold:5,items:['slime_jelly'],full:true})
-  assert.equal(p.drops.length,5)
+  assert.equal(p.drops.length,6)
   assert.deepEqual(g.collect(p,f.player),{gold:0,items:[],full:true})
   assert.equal(g.bag.gold,5)
   assert.equal(g.bag.slots[0].quantity,2)
@@ -143,7 +143,7 @@ test('v5 migration preserves progression and v6 snapshots wallet, locks and gear
   const reload=new Ground(Inventory.restore(saved.inventory))
   assert.equal(reload.piles.size,0)
   assert.deepEqual(reload.bag.snapshot(),saved.inventory)
-  const gear=bag.slots.at(-1)
+  const gear=bag.slots.find(s=>s.instance)
   const bad={...saved,inventory:{gold:-2,slots:[gear,gear,{...gear,quantity:2},{id:'bad'},null]}}
   assert.deepEqual(validateSave(bad).inventory,{gold:0,slots:[gear],readyAt:0})
 })
@@ -152,7 +152,7 @@ test('auto loot obeys radius and stop threshold and reports only accepted items'
   const f=setup(), g=f.ground
   const outside=pileAt(g,{x:-150,y:13})
   let rolls=0
-  pileAt(g,{x:-185,y:13},()=>++rolls===10?.8:0)
+  pileAt(g,{x:-185,y:13},()=>++rolls===11?.8:0)
   assert.ok(f.auto.start(loot,0))
   f.update(.5)
   assert.equal(g.piles.size,1)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 04D.1 · Refinement
+
+- Silverhaven’s Blacksmith refines swords and armor up to +15 using Gold and Refinement Stones from meadow monsters. Preview base stats and failure risks before spending. Failed attempts never destroy equipment.
+- Bag and worn details show refinement. The isolated GM build supports fixed refinement levels.
+
 ## Phase 04C.2 · Random options
 
 - New equipment rolls up to six persistent bonuses by rarity and slot. Details and comparisons include options. Existing equipment keeps its previous stats.

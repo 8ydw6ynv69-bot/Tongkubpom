@@ -1,5 +1,5 @@
 import { tiers } from '../simulation/rarity.ts'
-import { gear,places,positions,rejection,type Position,type Loadout } from '../simulation/equipment.ts'
+import { baseStats,gear,places,positions,rejection,type Position,type Loadout } from '../simulation/equipment.ts'
 import { derive,type Derived } from '../simulation/status.ts'
 import { items,type Slot } from '../simulation/items.ts'
 import type { Session } from '../simulation/session.ts'
@@ -15,7 +15,10 @@ const label:Record<keyof Derived,string>={
   atk:'ATK',def:'DEF',maxHp:'MaxHP',maxSp:'MaxSP',crit:'CRIT',flee:'FLEE',
   matk:'MATK',hit:'HIT',aspd:'ASPD',mdef:'MDEF',regen:'SP regen',
 }
-function options(item:Slot) {
+export function itemName(item:Slot){
+  return items[item.id].name+(gear[item.id]?.refine?' +'+(item.refinement??0):'')
+}
+export function options(item:Slot) {
   return Object.entries(item.affixes??{}).map(([key,value])=>
     key+' +'+value+(key==='ASPD'?'%':key==='CRIT'?' จุดเปอร์เซ็นต์':'')
   ).join(' · ')
@@ -48,7 +51,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
     const info=document.createElement('div')
     const req=['Lv.'+rule.level,rule.classes?.map(c=>c[0]!.toUpperCase()+c.slice(1)).join(' / '),rule.weapon,
       rule.hands===1?'1H':rule.hands===2?'2H':'',...Object.entries(rule.requires??{}).map(([k,v])=>k+' '+v)]
-    const effects=Object.entries({...rule.flat,...rule.attributes}).map(([k,v])=>
+    const effects=Object.entries({...baseStats(item),...rule.attributes}).map(([k,v])=>
       (label[k as keyof Derived]??k)+' +'+v)
     info.className='gear-info'
     info.innerHTML=`<small>${req.filter(Boolean).join(' · ')}</small><b>${effects.join(' · ')}</b>`
@@ -64,7 +67,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const next=s.equipment(level,key,worn?null:item,control.locked())
       const row=document.createElement('section')
       const caption=document.createElement('small')
-      caption.textContent=positions[key]+' · '+(old?items[old.id].name+' · '+old.rarity:'ว่าง')
+      caption.textContent=positions[key]+' · '+(old?itemName(old)+' · '+old.rarity:'ว่าง')
       if(!worn && old && options(old))caption.textContent+=' · '+options(old)
       const diff=document.createElement('div')
       const proposed={...s.equipped}
@@ -96,12 +99,12 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const key=places[i]!,slot=worn[key]
       b.setAttribute('aria-pressed',String(place===key))
       b.style.borderColor=slot?.rarity?tiers[slot.rarity][1]:''
-      b.innerHTML=`${positions[key]}<small>${slot?items[slot.id].name:'—'}</small>`
+      b.innerHTML=`${positions[key]}<small>${slot?itemName(slot):'—'}</small>`
     })
     const item=worn[place]
     detail.textContent=positions[place]+' · ว่าง'
     if(item){
-      detail.innerHTML=`<strong>${item.locked?'◆ ':''}${items[item.id].name}</strong><small style="color:${tiers[item.rarity??'Common'][1]}">${item.rarity}</small>`
+      detail.innerHTML=`<strong>${item.locked?'◆ ':''}${itemName(item)}</strong><small style="color:${tiers[item.rarity??'Common'][1]}">${item.rarity}</small>`
       inspect(item,place)
     }
   }
