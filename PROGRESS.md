@@ -272,3 +272,13 @@ A · Checkpoint 6e3df11. Independent monster card rolls, one socket roll per new
 B · Checkpoint 5df5b0d. Blacksmith removal from unlocked bag or worn gear saves the returned card, socket and 5,000 Gold together. All 163 tests, typecheck and production and GM builds passed with the existing chunk warning. God Mode marker absent in production. Isolated Chromium touch checks at 844×390 and 1024×768 exercised ring removal with simulated write failure and retry.
 
 Pending physical iPhone and iPad Safari playtests · Check monster card pickup and full-bag retries, landscape smith scrolling, duplicate sockets, worn HP clamp, rapid taps, backgrounding during IndexedDB writes and reload with grade, affixes, locks, refinement and pity. Stop before 04F.4.
+
+# Phase 04F.4 · Grade crafting
+
+Rollback ff9a5caada99575bbd618daed17a843da80bc50f matched origin/main and passed 163 baseline tests.
+
+A · Checkpoint e1635e6. Grade Stone uses the shared GM registry and independent monster rolls. Staged upgrades consume unlocked stacks and Gold together and retain gear identity, sockets, cards, affixes, rarity, refinement and pity.
+
+B · Checkpoint 533076d. Blacksmith confirms one guaranteed grade step for unlocked bag or worn weapons and armor. Existing v7 save and stat calculations retained. All 165 tests, strict typecheck and production and GM builds passed with the existing chunk warning. Production excludes GM markers. Isolated Chromium touch emulation at 844×390 and 1024×768 checked simulated write failure, retry, each grade, final balances, XG cap and horizontal fit.
+
+Pending physical iPhone and iPad Safari playtests · Verify landscape scrolling, GM grants and monster pickups, locked stacks, worn stats, rapid taps and backgrounding during IndexedDB writes, reload and warehouse round trips with cards and pity. Stop before 05A.

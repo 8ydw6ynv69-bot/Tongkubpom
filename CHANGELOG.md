@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 04F.4 · Grade crafting
+
+- Upgrade unlocked weapons and armor at the Blacksmith with 100% success. Normal → G costs 10 Grade Stones and 10,000 Gold, G → DG costs 25 and 30,000, and DG → XG costs 50 and 100,000. Payment and the grade save together.
+- Slime, Rabbit and Wolf independently drop Grade Stones at 1%, 2% and 3%. GM grants use `grade_stone`.
+
 ## Phase 04F.3B · Card drops and Blacksmith removal
 
 - Slime, Rabbit and Wolf independently drop their cards at 0.5%, 0.3% and 0.2%. New gear rolls 0–3 sockets at 50%, 35%, 12% and 3% independently of rarity. Existing gear keeps its sockets.

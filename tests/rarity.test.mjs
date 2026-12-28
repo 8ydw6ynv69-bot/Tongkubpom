@@ -28,7 +28,7 @@ test('drop rolls finish before rarity, pickup retries preserve tiers',()=>{
   v.hp=0
   let calls=0
   g.drop(v,()=>++calls<=7?0:.999)
-  assert.equal(calls,15)
+  assert.equal(calls,16)
   const pile=g.piles.get(1)
   g.bag.add('small_hp',40*999)
   g.collect(pile,p)
