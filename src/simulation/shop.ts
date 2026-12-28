@@ -12,6 +12,7 @@ const resale:Record<ItemId,number>={
   slime_jelly:3,rabbit_horn:6,wolf_fang:10,
   starter_dual_daggers:30,starter_dagger:30,starter_gun:30,
   starter_staff:30,starter_wand:30,starter_throwing:30,starter_cards:30,starter_hammer:30,starter_bow:30,starter_pan:30,
+  night_bat_wings:150,spirit_fox_tail:200,shadow_ninja_necklace:250,
   bark_mail:100,quartz_mail:200,sun_mail:300,frost_mail:400,dragon_mail:500,
   wooden_sword:30,iron_sword:60,leather_armor:40,silver_ring:50,
 }

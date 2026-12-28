@@ -54,3 +54,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07D.1 — Pet System Part 1
 
 [Pet foundation](docs/PETS.md) covers eggs, active care, combat EXP, branching growth, Status bonuses, a temporary follower and Auto Feeding. Physical iPhone and iPad Safari review remains pending. Stop at 07D.1.
+
+## Phase 07D.2 — Accessory System Part 1
+
+[Shared Accessory slot and Art Studio specification](docs/ACCESSORIES.md) cover three drops, reusable anchors, temporary motion and visual hiding. Five further designs remain planned only. Physical iOS review is pending. Stop at 07D.2.

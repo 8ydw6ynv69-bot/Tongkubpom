@@ -6,7 +6,7 @@ import type { Attributes, Derived } from './status.ts'
 export const positions={
   head:'Head', chest:'Chest', gloves:'Gloves', boots:'Boots',
   mainHand:'Main Hand', offHand:'Off Hand', necklace:'Necklace',
-  ring1:'Ring 1', ring2:'Ring 2', wings:'Wings',
+  ring1:'Ring 1', ring2:'Ring 2', wings:'Accessory',
 }
 export type Position=keyof typeof positions
 export const places=Object.keys(positions) as Position[]
@@ -19,7 +19,8 @@ export interface Gear {
   hands?:1|2
   requires?:Partial<Attributes>
   attributes?:Partial<Attributes>
-  refine?:'atk'|'matk'|'def'
+  attachment?:'bat'|'fox'|'ninja'
+  refine?:'atk'|'matk'|'def'|'aspd'|'flee'
   flat?:Partial<Derived>
   visual?:{part:string, scale:number}
 }
@@ -50,6 +51,9 @@ export const gear:Partial<Record<ItemId,Gear>>={
   frost_mail:mail(40),
   dragon_mail:mail(50),
   leather_armor:{refine:'def',slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
+  night_bat_wings:{slots:['wings'],level:20,attachment:'bat',refine:'aspd',flat:{aspd:.04}},
+  spirit_fox_tail:{slots:['wings'],level:30,attachment:'fox',refine:'flee',flat:{flee:6,crit:.01}},
+  shadow_ninja_necklace:{slots:['wings'],level:40,attachment:'ninja',refine:'atk',flat:{atk:4,matk:4,aspd:.02}},
   silver_ring:{slots:['ring1','ring2'],level:1,attributes:{LUK:2}},
 }
 export const gradeBonus={Normal:0,G:10,DG:20,XG:35} as const
@@ -83,9 +87,9 @@ export function baseStats(item:Slot,level=item.refinement??0) {
   const rule=gear[item.id]!
   const flat={...rule.flat}
   const grade=isGrade(item.grade)?gradeBonus[item.grade]:0
-  for(const key of ['atk','matk','def'] as const){
+  for(const key of ['atk','matk','def','aspd','flee'] as const){
     const refine=rule.refine===key && validRefinement(level)?percentages[level]!:0
-    if(flat[key]!==undefined)flat[key]=flat[key]*(100+grade+refine)/100
+    if(flat[key]!==undefined)flat[key]=Number((flat[key]*(100+grade+refine)/100).toFixed(6))
   }
   return flat
 }

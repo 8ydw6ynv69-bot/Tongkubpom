@@ -8,6 +8,7 @@ import { knight, knightSheets } from './knight.ts'
 import { punch, punchKey, beginner, atlas, hdKey } from './beginner.ts'
 import { gear,type Loadout } from '../simulation/equipment.ts'
 import { packWeapon, placement, profiles, supportContact, bodyCell, weaponFor, type Attachment, type Cell, type BodyPack, type Action } from './assets.ts'
+import {accessory,paint,placementFor} from './accessories.ts'
 import Phaser from 'phaser'
 import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
@@ -123,7 +124,23 @@ class Character {
     this.appearance.dirty=true
   }
 
-  equip(worn:Loadout) {
+  private ornament:Phaser.GameObjects.Image
+  private style:ReturnType<typeof accessory>
+  private clock=0
+
+  equip(worn:Loadout,hidden=false) {
+    this.style=accessory(worn,hidden)
+    legacyLayers(this.appearance,worn,hidden)
+    this.ornament.visible=false
+    if(this.style){
+      const textures=this.root.scene.textures,key='accessory-'+this.style
+      if(!textures.exists(key)){
+        const page=textures.createCanvas(key,256,160)!
+        paint(page.context,this.style)
+        page.refresh()
+      }
+      this.ornament.setTexture(key)
+    }
     this.held=weaponFor(worn)
     const visual=this.held.visual
     if(visual && !usableFrame(this.manifest,visual.part))this.held.visual=undefined
@@ -146,7 +163,8 @@ class Character {
     }
     this.available=cell=>!!this.sheets.get(cell.sheet)?.has(cell.frame)
     this.hd = new Phaser.GameObjects.Image(scene,0,0,layered?m.atlas.key:m.fallback).setVisible(false)
-    this.root.add(this.hd)
+    this.ornament=new Phaser.GameObjects.Image(scene,0,0,this.hd.texture).setVisible(false)
+    this.root.add([this.hd,this.ornament])
     this.weapon=new Phaser.GameObjects.Image(scene,0,0,this.hd.texture).setVisible(false)
     this.shield=new Phaser.GameObjects.Image(scene,0,0,this.hd.texture).setVisible(false)
     this.root.add([this.weapon,this.shield])
@@ -171,6 +189,7 @@ class Character {
         scene.load.start()
       }
     }
+    this.clock=(this.clock+Math.min(delta,100))%6000
     const turned = facing !== this.pose.facing
     const changed=this.previousAction!==action
     this.previousAction=action
@@ -187,6 +206,11 @@ class Character {
       guide.clear().lineStyle(4,0x00ffff).strokeEllipse(0,0,36/m.scale,12/m.scale)
         .fillStyle(0x00ffff).fillCircle(0,0,6)
     }
+    const ornament=this.ornament
+    const motion=this.style && this.style!=='ninja' ? Math.sin(this.clock*Math.PI/(this.style==='fox'?1000:600))*this.quality.wingMotion:0
+    const mount=this.style && placementFor(this.style,facing,this.pose.idleLift,motion)
+    ornament.visible=!!mount?.visible
+    if(mount)ornament.setPosition(mount.x,mount.y).setRotation(mount.angle).setScale(mount.sx,mount.sy)
     const pack=bodies[job]
     if (pack || !this.layered) {
       if (!this.hd.visible) {
@@ -197,13 +221,21 @@ class Character {
       const cell=pack && bodyCell(pack,facing,state,this.pose.frame,action,pack.clips.cast?'cast':this.held.motion,this.available)
       this.weapon.visible=this.shield.visible=false
       if(!pack || !cell){
+        this.root.sendToBack(ornament)
         this.hd.setTexture(m.fallback).setFlipX(false).setOrigin(.5,61/72).setScale(1/m.scale)
         return
       }
       const [fx,fy]=pack.foot
       const breath = action==='locomotion' && state==='idle' ? 1 + this.pose.idleLift/fy : 1
       const layers=layout(m,pack,cell,this.held,this.layered,this.available)
-      for(const [index,layer] of layers.entries()){
+      // Insert in display order so a turn cannot shift an already sorted layer.
+      const surface=mount?.depth==='surface' && (this.style==='ninja' || layers[0]?.slot==='body')
+      let index=0
+      if(mount && !surface){
+        if(this.root.getIndex(ornament)!==0)this.root.sendToBack(ornament)
+        index++
+      }
+      for(const layer of layers){
         const image=layer.slot==='body'?this.hd:this[layer.slot]
         if(image.texture.key!==layer.sheet)image.setTexture(layer.sheet,layer.frame)
         else image.setFrame(layer.frame)
@@ -225,6 +257,11 @@ class Character {
           if(contact)guide.lineStyle(4,0xffffff).strokeCircle(contact.x-fx,image.y+contact.y-layer.y,10)
         }
         if(this.root.getIndex(image)!==index)this.root.moveTo(image,index)
+        index++
+        if(surface && layer.slot==='body'){
+          if(this.root.getIndex(ornament)!==index)this.root.moveTo(ornament,index)
+          index++
+        }
       }
       return
     }
@@ -237,11 +274,13 @@ class Character {
     this.hd.visible=false
     this.weapon.visible=this.shield.visible=false
     let index = 0
+    if(refresh || restore)this.root.sendToBack(ornament)
     for (const key of order) {
       const image = this.images.get(key)
       if (!image) continue
       const part = m.parts[key]!
       if (refresh || restore) {
+        if(mount && key===(mount.depth==='surface'?'collar':'tail'))this.root.moveTo(ornament,index++)
         this.root.moveTo(image,index++)
         const frame = this.appearance.frame(key,this.pose.view)
         image.visible = !!frame &&
@@ -261,6 +300,12 @@ class Character {
   }
 }
 
+// The older layered model includes decorative wings and a trailing scarf.
+function legacyLayers(appearance:Appearance,worn:Loadout,hidden:boolean){
+  for(const layer of ['rearWing','frontWing','rear'] as const)
+    appearance.visible(layer,!hidden && !worn.wings)
+}
+
 // Rowan's existing blade socket is named sword, regardless of the replacement frame.
 function applyWeapon(appearance:Appearance,held:ReturnType<typeof weaponFor>){
   const part=held.visual?.part
@@ -277,7 +322,7 @@ function visualScales(worn:Loadout){
 }
 
 // Draw only when the bag is inspected. Reuse the same idle pose, atlas and part anchors.
-export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,worn:Loadout,job:string){
+export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,worn:Loadout,job:string,hidden=false){
   // Lazy portrait inset keeps the live equipment preview visible.
   const inset=canvas.parentElement?.querySelector('img[data-portrait]')
   if(inset?.getAttribute('data-portrait')!==job)inset?.remove()
@@ -292,6 +337,19 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
   const ctx=canvas.getContext('2d')
   if(!ctx)return
   ctx.clearRect(0,0,canvas.width,canvas.height)
+  const style=accessory(worn,hidden)
+  const mount=style && placementFor(style,'S')
+  function draw(depth:'back'|'surface'){
+    if(!ctx || !style || !mount?.visible || mount.depth!==depth)return
+    ctx.save()
+    ctx.translate(m.foot[0]+mount.x,m.foot[1]+mount.y)
+    ctx.rotate(mount.angle)
+    ctx.scale(mount.sx,mount.sy)
+    ctx.translate(-128,-80)
+    paint(ctx,style)
+    ctx.restore()
+  }
+  draw('back')
   const pack=bodies[job]
   const held=weaponFor(worn)
   const parts=scene.textures.exists(m.atlas.key) && scene.textures.get(m.atlas.key).getSourceImage()
@@ -312,6 +370,7 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
         ctx.drawImage(texture.getSourceImage() as HTMLImageElement,frame.cutX,frame.cutY,
           frame.cutWidth,frame.cutHeight,-layer.pivot[0]!,-layer.pivot[1]!,frame.cutWidth,frame.cutHeight)
         ctx.restore()
+        if(layer.slot==='body')draw('surface')
       }
       return
     }
@@ -323,9 +382,11 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
   }
   const source=scene.textures.get(m.atlas.key).getSourceImage() as HTMLImageElement
   const pose=new Pose(m), appearance=new Appearance(m), scales=visualScales(worn)
+  legacyLayers(appearance,worn,hidden)
   applyWeapon(appearance,held)
   appearance.visible('offhand',!!worn.offHand)
   for(const key of m.clips.idle.order.S){
+    if(key==='collar')draw('surface')
     const part=m.parts[key]!
     const frame=appearance.frame(key,pose.view)
     if(!frame || part.layer==='aura')continue

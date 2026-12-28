@@ -14,7 +14,7 @@ const ring:readonly Kind[]=['STR','AGI','INT','VIT','WIS','LUK','HP','SP','ASPD'
 const pools:Partial<Record<Position,readonly Kind[]>>={
   mainHand:['STR','AGI','INT','LUK','ATK','ASPD','CRIT'],
   chest:['STR','AGI','INT','VIT','WIS','DEF','HP','SP'],
-  ring1:ring,ring2:ring,
+  wings:ring,ring1:ring,ring2:ring,
 }
 
 export function rollAffixes(slot:Position,rarity:Rarity,random=Math.random):Affixes {

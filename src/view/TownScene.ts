@@ -388,13 +388,13 @@ export class TownScene extends Phaser.Scene {
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
     const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings,{locked,writeInventory})
     this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
-      this.character?.equip(this.session.equipped)
+      this.character?.equip(this.session.equipped,this.ground.bag.hideAccessory)
       saveSettings()
     },{session:()=>this.session,progression:this.progression,locked,writeInventory,
        preview:(canvas,worn)=>{
-         portrait(this,novice,canvas,worn,this.progression.job.profile.id)
+         portrait(this,novice,canvas,worn,this.progression.job.profile.id,this.ground.bag.hideAccessory)
          if(this.load.isLoading())this.load.once('complete',()=>{
-           portrait(this,novice,canvas,this.session.equipped,this.progression.job.profile.id)
+           portrait(this,novice,canvas,this.session.equipped,this.progression.job.profile.id,this.ground.bag.hideAccessory)
          })
        }})
     this.career=jobHud(this.progression,locked,id=>{
@@ -403,7 +403,7 @@ export class TownScene extends Phaser.Scene {
       const job=this.progression.job
       this.ground.bag.issueStarter(wearer(this.progression.level,job.profile.id,this.session.attributes))
       this.session.bindJob(job)
-      this.character?.equip(this.session.equipped)
+      this.character?.equip(this.session.equipped,this.ground.bag.hideAccessory)
       if(job.first)Object.assign(this.preferences,classPreset(job,this.preferences))
       else if(!job.warrior){
         this.preferences.skills=job.kit.active.filter(key=>job.unlocked(key))
@@ -415,7 +415,7 @@ export class TownScene extends Phaser.Scene {
     this.character = createCharacter(this,novice)
     if (this.character) {
       this.character.quality.shadow=false
-      this.character.equip(this.session.equipped)
+      this.character.equip(this.session.equipped,this.ground.bag.hideAccessory)
       this.character.update(this.facing,'idle',0,'locomotion',this.progression.job.profile.id)
       this.player = this.character.root
     } else {
