@@ -42,7 +42,7 @@ export function warehouseHud(bag:Inventory,map:()=>MapId,save:(data:InventorySav
     withdraw.textContent='ถอน · คลัง '+bag.warehouse.length+'/'+warehouseCapacity
     choices=taking?bag.warehouse:bag.slots
     select.replaceChildren(...choices.map((s,i)=>new Option(
-      (i+1)+'. '+(s.locked?'🔒 ':'')+items[s.id].name+(s.instance?' +'+(s.refinement??0)+' · '+s.rarity:' ×'+s.quantity)
+      (i+1)+'. '+(s.locked?'🔒 ':'')+items[s.id].name+(s.instance?' +'+(s.refinement??0)+' · '+s.rarity+' · '+(s.grade??'Normal'):' ×'+s.quantity)
     )))
     select.hidden=!choices.length
     select.selectedIndex=index
