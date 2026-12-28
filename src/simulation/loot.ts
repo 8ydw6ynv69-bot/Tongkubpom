@@ -1,5 +1,6 @@
+import { rollRarity,type Rarity } from './rarity.ts'
 import { distance, type Actor } from './entities.ts'
-import { Inventory,rollDrops,type ItemId } from './items.ts'
+import { Inventory,items,rollDrops,type ItemId } from './items.ts'
 import { maps } from './maps.ts'
 import { canStand,type Point } from './movement.ts'
 import { clearSegment } from './navigation.ts'
@@ -9,10 +10,10 @@ export interface Pile {
   id:number
   position:Point
   gold:number
-  drops:ItemId[]
+  drops:{id:ItemId,rarity?:Rarity}[]
   expires:number
 }
-export interface Receipt {gold:number,items:ItemId[],full:boolean}
+export interface Receipt {gold:number,items:ItemId[],rare?:ItemId[],full:boolean}
 
 export class Ground {
   readonly piles=new Map<number,Pile>()
@@ -26,7 +27,10 @@ export class Ground {
     if(victim.alive || victim.type==='player' || !canStand(victim.position,maps.greenleaf_meadow))return
     const expires=this.clock+lifetime
     const id=++this.serial
-    this.piles.set(id,{id,position:{...victim.position},expires,...rollDrops(victim.type,random)})
+    const result=rollDrops(victim.type,random)
+    const drops=result.drops.map(id=>items[id].category==='equipment'
+      ? {id,rarity:rollRarity(random)} : {id})
+    this.piles.set(id,{id,position:{...victim.position},expires,gold:result.gold,drops})
     this.nextExpiry=Math.min(this.nextExpiry,expires)
   }
 
@@ -62,8 +66,9 @@ export class Ground {
       receipt.gold=p.gold
       p.gold=0
     }
-    p.drops=p.drops.filter(id=>{
-      if(!this.bag.add(id))return true
+    p.drops=p.drops.filter(({id,rarity})=>{
+      if(!this.bag.add(id,1,rarity))return true
+      if(rarity && rarity!=='Common' && rarity!=='Uncommon')(receipt.rare??=[]).push(id)
       receipt.items.push(id)
       return false
     })

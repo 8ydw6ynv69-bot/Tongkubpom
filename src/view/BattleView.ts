@@ -77,7 +77,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       drops.fillStyle(0xa14d29).fillRect(x-6,y-4,12,3).fillRect(x-6,y+1,12,4)
       drops.fillStyle(0x341d29).fillRect(x-2,y-1,4,4)
       drops.fillStyle(0xfff4bc).fillRect(x-1,y,2,2).fillRect(x-5,y-6,7,1)
-      if(pile.drops.includes('silver_ring'))drops.lineStyle(2,0xd7a2ff).strokeCircle(x,y,12)
+      if(pile.drops.some(d=>d.rarity && d.rarity!=='Common' && d.rarity!=='Uncommon'))drops.lineStyle(2,0xd7a2ff).strokeCircle(x,y,12)
     }
     marks.clear()
     ring.clear()

@@ -188,3 +188,7 @@ Owner approved Phase 04B. Rollback f8b8624853027684618bfa06245b4ac6199f6e25 matc
 A · Explicit build gate and separate test database, validated progression edits, equipment grants, bounded meadow spawns and switchable damage protection. All 25 focused GM, equipment and combat tests passed. Strict type check passed.
 
 B · Mobile test panel, committed reloads for validated edits, travel, refill, spawn rendering and confirmed clear/reset. All 132 tests passed including six GM tests. Strict type check and normal and GM builds passed with the existing chunk warning. No lint script configured. Normal assets exclude the GM panel and database name. Chromium touch emulation at 844×390 and 1024×768 checked grants, level changes, teleport, spawn, fill, clear and reset. A seeded normal save survived switching both builds on the same origin. Physical device checks pending.
+
+# Phase 04C.1 · Item rarity
+
+Rollback fdf0d227f1ab81f9af2f2a6d9a842e9409d42f8a matched origin/main. A · Weighted equipment generation, retained pile tiers, Rare+ receipts and backward-compatible v7 slot validation. All 24 focused tests and strict type checking passed.
