@@ -1,3 +1,4 @@
+import { groundShadow } from './shadow.ts'
 import { hdAction } from '../character/assets.ts'
 import { QuestBook } from '../simulation/quests.ts'
 import { guild,guildHud } from './GuildHud.ts'
@@ -50,6 +51,7 @@ class Scenery extends Phaser.GameObjects.Image {
 const walkCycle = [0, 1, 0, -1]
 
 export class TownScene extends Phaser.Scene {
+  private shadow!: Phaser.GameObjects.Image
   private player!: Phaser.GameObjects.Image | Phaser.GameObjects.Container
   private character: ReturnType<typeof createCharacter> = null
   private facing: Facing = 'S'
@@ -175,6 +177,9 @@ export class TownScene extends Phaser.Scene {
       this.battle = battleView(this,this.fight)
       return
     }
+    for(const npc of [jobHall,blacksmith,merchant,keeper,guild]){
+      this.mapObjects.push(groundShadow(this,30).setPosition(npc.x,npc.y))
+    }
     const mentor=this.add.image(jobHall.x,jobHall.y,novice.fallback).setDisplayOrigin(20,61).setDepth(jobHall.y)
     const hall=this.add.text(jobHall.x,jobHall.y-40,'Job Hall  ◆  ครูฝึก',{
       font:'bold 12px system-ui',color:'#fff2c4',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
@@ -272,7 +277,7 @@ export class TownScene extends Phaser.Scene {
     if(defeated){
       // Fade during the existing return timer. No animation callback controls respawn.
       overlay.animate([{opacity:0},{opacity:1}],300)
-      this.tweens.add({targets:this.player,alpha:0,duration:240})
+      this.tweens.add({targets:[this.player,this.shadow],alpha:0,duration:240})
     }
     this.save.changed(landing,this.zoom,to)
     this.save.flush()
@@ -280,7 +285,7 @@ export class TownScene extends Phaser.Scene {
       this.controller.reset()
       this.area = to
       this.walker = createWalker(maps[to],landing)
-      this.player.alpha = 1
+      this.shadow.alpha = this.player.alpha = 1
       this.walkingTime = 0
       this.armed = false
       this.drawMap()
@@ -395,20 +400,19 @@ export class TownScene extends Phaser.Scene {
       }
       return saveJob()
     },draft=>this.session.train(draft,locked()) && saveJob())
+    this.shadow=groundShadow(this)
     this.character = createCharacter(this,novice)
     if (this.character) {
+      this.character.quality.shadow=false
       this.character.equip(this.session.equipped)
       this.character.update(this.facing,'idle',0,'locomotion',this.progression.job.profile.id)
       this.player = this.character.root
     } else {
       for (const back of [false,true]) for (const step of [-1,0,1]) {
         if(this.textures.exists(`hero-${back}-${step}`))continue
-        this.texture(`hero-${back}-${step}`, 40, 72, p => {
-          p.oval(0,0,12,4,'#351d3566')
-          paintHero(p, back, step)
-        })
+        this.texture(`hero-${back}-${step}`,40,72,p=>paintHero(p,back,step),61)
       }
-      this.player = this.add.image(0,0,novice.fallback)
+      this.player = this.add.image(0,0,novice.fallback).setDisplayOrigin(20,61)
     }
     this.placePlayer(this.walker.position)
     const camera = this.cameras.main
@@ -653,6 +657,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   private placePlayer(next: Point) {
+    this.shadow.setPosition(next.x,next.y)
     this.player.setPosition(next.x, next.y)
     if (next.y !== this.player.depth) this.player.setDepth(next.y)
 

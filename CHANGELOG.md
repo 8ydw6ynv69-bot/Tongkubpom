@@ -1,3 +1,7 @@
+## 07C.2 · Shared visuals and equipment
+
+Players, town NPCs and monsters now have soft ground shadows that stay underfoot during attacks. HD packs can specify two hand contacts, grip offsets, rotation, scale and layer order. Added local alignment guides and cleanup for late class textures. No new art, gameplay changes or save migration.
+
 ## 07C.1 · Knight HD vertical slice
 
 Knight now uses ART-002 for eight-direction idle, walking and basic sword attacks in manual and Auto Farm combat. Equipped swords and a cosmetic shield share their placement with the bag portrait. Active-job loading and same-body fallbacks preserve the Beginner sheets and gameplay rules.

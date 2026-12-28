@@ -26,3 +26,7 @@ One small original town test map and one placeholder adventurer. 8-direction mov
 ## Phase 07C.1 — Knight HD vertical slice
 
 Integrated [ART-002 Knight](docs/CHARACTERS.md) as the first HD job after Beginner. Validate grip overlap, walking loops, memory and sustained Auto Farm on physical iPhone and iPad. Stop here for owner review. No additional HD jobs are authorized in this slice.
+
+## Phase 07C.2 — Shared visuals and equipment
+
+Added [ground shadows, HD weapon profiles and development guides](docs/CHARACTERS.md). Active-job texture cleanup handles late loads. Review alignment and sustained Auto Farm memory on physical iPhone and iPad. Two-handed placement still needs compatible artwork for visual acceptance. Stop at 07C.2.
