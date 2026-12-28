@@ -17,16 +17,41 @@ export interface Gear {
   hands?:1|2
   requires?:Partial<Attributes>
   attributes?:Partial<Attributes>
+  refine?:'atk'|'def'
   flat?:Partial<Derived>
   visual?:{part:string, scale:number}
 }
-const sword={slots:['mainHand'],classes:['beginner','warrior'],weapon:'sword',hands:1} as const
+const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior'],weapon:'sword',hands:1} as const
 export const gear:Partial<Record<ItemId,Gear>>={
   wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
   iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},
-  leather_armor:{slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
+  leather_armor:{refine:'def',slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
   silver_ring:{slots:['ring1','ring2'],level:1,attributes:{LUK:2}},
 }
+const rates=[100,100,100,90,80,70,60,50,40,30,25,20,15,10,5]
+const percentages=[0,3,6,9,13,18,24,31,39,48,60,73,87,102,120,150]
+export const maxRefinement=rates.length
+export function validRefinement(n:unknown):n is number {
+  return typeof n==='number' && Number.isInteger(n) && n>=0 && n<=maxRefinement
+}
+
+export function baseStats(item:Slot,level=item.refinement??0) {
+  const rule=gear[item.id]!
+  const flat={...rule.flat}
+  const key=rule.refine
+  if(key && validRefinement(level))flat[key]=flat[key]!*(100+percentages[level]!)/100
+  return flat
+}
+
+export function refinementPlan(item:Slot) {
+  const key=gear[item.id]?.refine, level=item.refinement??0
+  if(!key || !validRefinement(level) || level===maxRefinement)return
+  const target=level+1
+  return {key,level,target,chance:rates[level]!,failure:target>=8?level-1:level,
+    gold:target*1000,stones:1+Math.floor(level/3),
+    before:baseStats(item)[key]!,after:baseStats(item,target)[key]!}
+}
+
 export interface Wearer {
   level:number
   classId:string
@@ -80,8 +105,9 @@ export function bonuses(loadout:Loadout) {
     const rule=gear[item.id]!
     for(const k of Object.keys(rule.attributes??{}) as (keyof Attributes)[])
       attributes[k]=(attributes[k]??0)+rule.attributes![k]!
-    for(const k of Object.keys(rule.flat??{}) as (keyof Derived)[])
-      flat[k]=(flat[k]??0)+rule.flat![k]!
+    const base=baseStats(item)
+    for(const k of Object.keys(base) as (keyof Derived)[])
+      flat[k]=(flat[k]??0)+base[k]!
     const options=item.affixes
     if(!options)continue
     for(const key of ['STR','AGI','INT','VIT','WIS','LUK'] as const)

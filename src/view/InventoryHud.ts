@@ -1,11 +1,11 @@
 import { tiers } from '../simulation/rarity.ts'
-import { equipmentHud,type GearControls } from './EquipmentHud.ts'
+import { itemName,equipmentHud,type GearControls } from './EquipmentHud.ts'
 import { capacity,items,type Inventory,type ItemId,type Slot } from '../simulation/items.ts'
 import type { Actor } from '../simulation/entities.ts'
 import type { Receipt } from '../simulation/loot.ts'
 
 const icons:Record<ItemId,string>={
-  small_hp:'HP',small_sp:'SP',slime_jelly:'SJ',wolf_fang:'WF',rabbit_horn:'RH',
+  refinement_stone:'RS',small_hp:'HP',small_sp:'SP',slime_jelly:'SJ',wolf_fang:'WF',rabbit_horn:'RH',
   iron_sword:'IS',wooden_sword:'WS',silver_ring:'SR',leather_armor:'LA',
 }
 const categories={all:'ทั้งหมด',equipment:'อุปกรณ์',consumable:'ยา',material:'วัตถุดิบ'}
@@ -63,7 +63,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
       const def=items[s.id]
       const button=document.createElement('button')
       const rarity=s.rarity??def.rarity
-      button.title=def.name+' · '+rarity
+      button.title=itemName(s)+' · '+rarity
       if(s.rarity){
         button.style.borderColor=tiers[rarity][1]
         button.style.color=tiers[rarity][1]
@@ -71,7 +71,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
       button.setAttribute('aria-label',button.title+' × '+s.quantity)
       button.setAttribute('aria-pressed',String(s===selected))
       button.className=rarity+' '+s.id
-      button.innerHTML=`${filter==='equipment'?def.name:icons[s.id]}<small style="color:inherit">${s.locked?'◆ ':''}${filter==='equipment'?rarity:s.quantity}</small>`
+      button.innerHTML=`${filter==='equipment'?itemName(s):icons[s.id]}<small style="color:inherit">${s.locked?'◆ ':''}${filter==='equipment'?rarity:s.quantity}</small>`
       button.onclick=()=>{selected=s;render()}
       grid.append(button)
     }
@@ -80,7 +80,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
     const slot=selected
     if(!slot)return
     const def=items[slot.id], r=def.recovery
-    detail.innerHTML=`<strong>${def.name} × ${slot.quantity}</strong>
+    detail.innerHTML=`<strong>${itemName(slot)} × ${slot.quantity}</strong>
       <small style="color:${tiers[slot.rarity??def.rarity][1]}">${categories[def.category]} · ${slot.rarity??def.rarity}</small>
       <div>${r?'+'+r.amount+' '+r.resource.toUpperCase()+' · 3s':''}</div>
       <button id="item-lock">${slot.locked?'ปลดล็อก':'ล็อก'}</button>`
