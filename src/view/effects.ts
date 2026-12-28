@@ -1,5 +1,6 @@
+import { castingProfile } from '../character/casting.ts'
 import type Phaser from 'phaser'
-import { contact, projectile, vfx, type Profile } from './vfx.ts'
+import { magicEffects, contact, projectile, vfx, type Profile } from './vfx.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
 import type { CombatEvent } from '../simulation/combat.ts'
 import type { Actor } from '../simulation/entities.ts'
@@ -28,7 +29,7 @@ function strokeTexture(scene:Phaser.Scene, key:string, edge:string, core:string)
 }
 
 function slot(){
-  return {profile:vfx.punch,start:0,duration:0,x:0,y:0,angle:0,target:undefined as Actor|undefined}
+  return {socket:false,skill:false,profile:vfx.punch,start:0,duration:0,x:0,y:0,angle:0,target:undefined as Actor|undefined}
 }
 type Slot=ReturnType<typeof slot>
 
@@ -44,6 +45,7 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
   let cursor=0,stroke=0,lastDust=-Infinity
   function emit(p:Profile,start:number,at:Point,angle=0,duration=p.duration,target?:Actor) {
     const s=p.shape==='arc'?strokes[stroke++%strokes.length]!:pool[cursor++%pool.length]!
+    s.socket=s.skill=false
     s.profile=p
     s.start=start
     s.duration=duration
@@ -51,6 +53,7 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
     s.y=at.y-(p.origin==='feet'||p.origin==='caster'?0:p.origin==='launch'?22:17)
     s.angle=angle+p.direction
     s.target=target
+    return s
   }
 
   function show(event:CombatEvent,source:Actor,target:Actor,job:string,weapon?:string) {
@@ -61,7 +64,15 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
       if(source.type!=='player')return
       if(skill)emit(vfx.cast,event.time,at,0,skill.windup,source)
       const shot=projectile(job,weapon,skill)
-      if(shot)emit(shot,event.time,at,angle,skill?.impact??source.stats.impact,target)
+      const profile=castingProfile(job)
+      const duration=skill?.impact??source.stats.impact
+      if(profile && shot){
+        const delay=duration*profile.release
+        const charge=emit(magicEffects(skill).charge,event.time,at,0,delay)
+        const bolt=emit(shot,event.time+delay,at,angle,duration-delay,target)
+        charge.socket=bolt.socket=true
+        charge.skill=bolt.skill=!!skill
+      }else if(shot)emit(shot,event.time,at,angle,duration,target)
     }else if(event.kind==='impact' && (event.support || event.amount)){
       const p=contact(source.type==='player'?weapon:undefined,skill,event.support)
       emit(p,event.time,to,angle)
@@ -71,7 +82,7 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
     return angle
   }
 
-  function update(now:number,player:Actor,walking:boolean,casting:boolean) {
+  function update(now:number,player:Actor,walking:boolean,casting:boolean,origin?:Point,recoil?:Point) {
     if(!low && walking && now-lastDust>.18){
       emit(vfx.dust,now,player.position)
       lastDust=now
@@ -90,10 +101,18 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
     for(const s of pool){
       if(!s.duration)continue
       const t=(now-s.start)/s.duration
-      if(t>=1 || (s.profile===vfx.cast && !casting) || s.target?.alive===false){
+      const interrupted=s.socket && (s.skill?!casting:player.impactAt===null)
+      if(interrupted || t>=1 || (s.profile===vfx.cast && !casting) || s.target?.alive===false){
         s.duration=0
         s.target=undefined
-      }else if(t>=0)draw(paint,s,t,low)
+      }else if(t>=0){
+        if(s.socket){
+          s.x=player.position.x+(recoil?.x??0)+(origin?.x??0)
+          s.y=player.position.y+(recoil?.y??0)+(origin?.y??-22)
+          if(s.profile.origin==='launch')s.socket=false
+        }
+        draw(paint,s,t,low)
+      }
     }
   }
   return {show,update,reduce(){low=true;pool.length=6},destroy(){paint.destroy();for(const s of strokes)s.image.destroy()}}
@@ -102,7 +121,7 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
 function draw(g:Phaser.GameObjects.Graphics,s:Slot,t:number,low:boolean){
   const p=s.profile
   const flight=p.origin==='launch'
-  const alpha=p.opacity*(flight?1:1-t*t)
+  const alpha=p.opacity*(flight || p.shape==='charge'?1:1-t*t)
   let {x,y,angle}=s
   if(s.target){
     const end=s.target.position
@@ -114,6 +133,15 @@ function draw(g:Phaser.GameObjects.Graphics,s:Slot,t:number,low:boolean){
   g.save().translateCanvas(x,y).scaleCanvas(p.scale,p.scale).rotateCanvas(angle)
   g.fillStyle(p.color,alpha).lineStyle(2,p.color,alpha)
   switch(p.shape){
+    case 'charge': {
+      g.fillCircle(0,0,2+3*t)
+      if(!low)for(let i=0;i<4;i++){
+        const a=i*Math.PI/2+t*2,r=13-9*t
+        g.fillCircle(r*Math.cos(a),r*Math.sin(a),1.5)
+      }
+      g.fillStyle(0xffffff,alpha).fillCircle(0,0,1+2*t)
+      break
+    }
     case 'burst': {
       const r=8+9*t
       for(let i=0;i<4;i++){

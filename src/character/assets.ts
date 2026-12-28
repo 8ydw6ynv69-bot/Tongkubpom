@@ -1,3 +1,4 @@
+import { castFrame } from './casting.ts'
 import type { Actor } from '../simulation/entities.ts'
 import { gear, type Loadout } from '../simulation/equipment.ts'
 import type { Facing, State } from './manifest.ts'
@@ -41,6 +42,9 @@ export interface Attachment extends Grip {
   frame:string
   pivot:readonly number[]
   supportPivot?:Point // second contact in unmirrored weapon pixels
+  scale?:number
+  tip?:readonly number[]
+  orb?:readonly number[]
   mirror?:boolean
 }
 export interface Cell {
@@ -98,11 +102,20 @@ export function placement(part:Attachment,profile:Profile,itemScale=1) {
     }
   }
   return {...part,x,y,angle:angle+sign*(profile.rotation??0),depth:profile.depth??part.depth,
-    scale:itemScale*(profile.scale??1)}
+    scale:(part.scale??1)*itemScale*(profile.scale??1)}
 }
 
 export function supportContact(layer:ReturnType<typeof placement>){
-  const p=layer.supportPivot
+  return attachmentPoint(layer,layer.supportPivot)
+}
+
+export function spellOrigin(layer:ReturnType<typeof placement>){
+  const xy=layer.orb??layer.tip
+  if(!xy || !Number.isFinite(xy[0]) || !Number.isFinite(xy[1]))return
+  return attachmentPoint(layer,{x:xy[0]!,y:xy[1]!})
+}
+
+function attachmentPoint(layer:ReturnType<typeof placement>,p?:Point){
   if(!p)return
   const dx=(p.x-layer.pivot[0]!)*layer.scale*(layer.mirror?-1:1)
   const dy=(p.y-layer.pivot[1]!)*layer.scale
@@ -132,24 +145,26 @@ export function bodyCell(pack:BodyPack, facing:Facing, state:State, frame:number
   const south=pack.clips.idle?.S?.[0]
   if(south && available(south))return south
   // Keep a same-body stance even if the entire locomotion page failed.
-  for(const motion of ['punch','walk','slash'] as const){
+  for(const motion of ['punch','walk','slash','cast'] as const){
     const stance=pack.clips[motion]?.[facing]?.[0]
     if(stance && available(stance))return stance
   }
 }
 
 // Both manual and AUTO set the same impact and next-swing deadlines (seconds).
-export function hdAction(player:Actor|undefined, now:number, skill:boolean, slash?:{start:number,impact:number,end:number}):Action {
+export function hdAction(player:Actor|undefined, now:number, skill:boolean, execution?:{start:number,impact:number,end:number}, casting=false):Action {
   if (!player) return 'locomotion'
   if (!player.alive) return 'idle'
-  if (skill && slash) {
-    const {start,impact,end}=slash
+  if (skill && execution) {
+    const {start,impact,end}=execution
+    if(casting)return castFrame(now-start,impact-start,end-impact)
     if(now<impact)return now-start < (impact-start)*.45 ? 0 : 1
     return now-impact < (end-impact)*.35 ? 2 : 3
   }
   if (skill) return 'skill'
   const {impactAt,readyAt,stats} = player
   if (impactAt !== null) {
+    if(casting)return castFrame(stats.impact+now-impactAt,stats.impact,.15)
     const remaining = (impactAt-now)/stats.impact
     return remaining > .6 ? 0 : remaining > .2 ? 1 : 2
   }

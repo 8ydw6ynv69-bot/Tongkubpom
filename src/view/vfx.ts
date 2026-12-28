@@ -1,6 +1,7 @@
+import { castingProfile } from '../character/casting.ts'
 import type { SkillDefinition } from '../simulation/skills.ts'
 
-type Shape = 'burst'|'ring'|'shield'|'dust'|'arrow'|'bullet'|'knife'|'card'|'bolt'|'arc'
+type Shape = 'charge'|'burst'|'ring'|'shield'|'dust'|'arrow'|'bullet'|'knife'|'card'|'bolt'|'arc'
 export interface Profile {
   shape:Shape
   color:number
@@ -33,20 +34,29 @@ export const vfx = {
   bullet:profile('bullet',0xffae40,.12,1,'launch'),
   knife:profile('knife',0xacfaff,.2,1,'launch'),
   card:profile('card',0xba2549,.2,1,'launch'),
+  charge:profile('charge',0x91efff,.12,1,'caster'),
   bolt:profile('bolt',0x79caff,.2,1,'launch'),
+}
+// Version 1 accepts no elemental tags. Never infer them from translated names.
+const elements=new Map(Object.entries({fire:0xff7636,ice:0x85ecff,water:0x5eaaff,
+  wind:0x78ffd3,earth:0xce985f,light:0xffed91,dark:0xb678ff}).map(([name,color])=>
+  [name,{bolt:{...vfx.bolt,color},magic:{...vfx.magic,color},charge:{...vfx.charge,color}}]))
+export function magicEffects(skill?:SkillDefinition){
+  return elements.get(skill?.element??'')??vfx
 }
 const shots:Partial<Record<string,Profile>> = {
   bow:vfx.arrow, gun:vfx.bullet, throwing:vfx.knife, cards:vfx.card, staff:vfx.bolt, wand:vfx.bolt,
 }
 export function projectile(job:string,weapon?:string,skill?:SkillDefinition) {
   if(skill && skill.delivery!=='projectile')return
+  if(castingProfile(job) && skill?.damageType==='magical')return magicEffects(skill).bolt
   if(job==='gambler')return vfx.card
   return weapon ? shots[weapon] : undefined
 }
 export function contact(weapon?:string,skill?:SkillDefinition,support?:string) {
   if(support)return support==='HP'?vfx.heal:support==='Guard'?vfx.guard:vfx.buff
   if(weapon==='hammer'||weapon==='pan')return vfx.heavy
-  if(weapon==='cards'||weapon==='staff'||weapon==='wand'||skill?.damageType==='magical')return vfx.magic
+  if(weapon==='cards'||weapon==='staff'||weapon==='wand'||skill?.damageType==='magical')return magicEffects(skill).magic
   if(skill?.delivery==='projectile')return vfx.punch
   if(skill?.effect==='azure_cross')return vfx.cross
   if(skill?.effect==='rising_flare')return vfx.rise

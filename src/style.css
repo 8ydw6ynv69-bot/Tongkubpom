@@ -570,3 +570,4 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #objective { font: bold 11px system-ui; color:#9debd6; }
 #guild button:disabled { opacity:.65; }
 #guild section { white-space:pre-line; }
+#worn [data-portrait] { grid-area:1 / 2; width:27%; border:1px solid #e3bc6c; border-radius:50%; align-self:start; z-index:1; }

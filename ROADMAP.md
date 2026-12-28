@@ -38,3 +38,7 @@ Added [shared combat profiles and reduced quality](docs/CHARACTERS.md#combat-eff
 ## Phase 07C.4 — Warrior HD integration
 
 Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as the third HD character. Review reflected armor, hand overlap, movement and sustained Auto Farm on physical iPhone and iPad. Stop at 07C.4 for owner review.
+
+## Phase 07C.5 — Mage HD integration
+
+[Mage ART-011](docs/CHARACTERS.md#mage-male-lv10--art-011) is the fourth HD pack. Review staff overlap, mirrored accessories, spell visibility and sustained Auto Farm on iPhone and iPad. Stop at 07C.5 for owner review.

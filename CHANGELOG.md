@@ -1,3 +1,7 @@
+## 07C.5 · Mage HD
+
+Mage now walks and casts in eight directions. The Apprentice Staff follows the glove, and magical charge and projectiles follow the orb. The equipment panel shows the supplied portrait and current gear. Manual play and Auto Farm share the same poses and confirmed impact feedback. Combat, gear stats, skill definitions and saves are unchanged.
+
 ## 07C.4 · Warrior HD
 
 Warrior now has eight HD facings, an equipment portrait and a separate two-handed sword for walking, attacks and all three blade skills. Manual play and Auto Farm share the existing combat effects. Gear rules, stats, skill timing and saves are unchanged.
