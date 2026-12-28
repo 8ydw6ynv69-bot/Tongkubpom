@@ -1,3 +1,7 @@
+## 07C.7 · Craftsman and Hunter HD
+
+Craftsman now swings a separate hammer and Hunter draws a bow in eight directions. Arrows launch from the equipped bow. Both jobs have a portrait and live equipment preview. Manual combat and Auto Farm share the same poses. Existing saves, stats, skills and progression are unchanged.
+
 ## 07C.6 · Priest HD
 
 Priest now walks and casts in eight directions with a separate holy wand and a portrait in the equipment panel. Smite and Halo show white and gold impacts. Mend shows the HP restored in green. Shared shield and buff effects follow their recipients. Manual and Auto Farm use the same presentation. Skill behavior, stats and saves are unchanged.

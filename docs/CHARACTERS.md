@@ -1,4 +1,4 @@
-# Shared character assets · 07C.6
+# Shared character assets · 07C.7
 
 ## Combat effects
 
@@ -14,7 +14,7 @@ The world uses one 96 × 32 radial gradient (12 KiB RGBA) for player, NPC and mo
 
 The audit found that 07C.1 already queued HD images by active job. The renderer now limits frame lookup to the active pages too. On a job change it detaches all three HD sprites before removing inactive textures. Loader completion checks the current job again to discard late arrivals. This assumes one active world player. Add ownership tracking before sharing these pages with concurrent actors. Browser caches and decoder lifetime remain browser-controlled.
 
-Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or 18.75 MiB for Warrior, Mage or Priest, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
+Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or Hunter, and 18.75 MiB for Warrior, Mage, Priest or Craftsman, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
 
 ## HD weapon setup
 
@@ -23,6 +23,29 @@ Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or 18.75 MiB 
 - Supply anatomical `hands.right` and `hands.left` in body cell pixels, or use attachment x/y and optional `secondary` directly. Hand coordinates take precedence. Use `supportPivot` for the second contact in local weapon pixels. Greatsword and gun aim from the right hand toward the left when both contacts are available. Bow keeps the authored angle with the left hand on the grip and right hand drawing. Explicit hand rows are safest for asymmetric poses.
 - Configure `profiles` in assets.ts. Offset is in cell pixels, rotation adds radians, scale multiplies the item visual scale, depth overrides the cell. Mirroring reverses horizontal offsets and rotation while retaining hand names. Missing or coincident support points retain the authored angle. A mismatch in spacing stays visible. The renderer never stretches a body or weapon to close it.
 - In local Vite gameplay open `?anchors=1`. Cyan marks the foot and expected shadow bounds, yellow the primary pivot, pink the shield or support hand, and a white ring the projected second weapon contact when supplied. Compare the ring with the hand during movement and attacks. Rowan shows the two hand joints. The overlay is excluded from both builds.
+
+## Craftsman and Hunter Male Lv.10 · 07C.7
+
+The owner supplied both prototype packages. SHA-256 values for the original archives follow.
+
+- ART-013_Craftsman_Male_Lv10_Asset_Package.zip `ddccd6097be51bce8679f465c694481605688f6d8d3caecbdeeaf136f36a2c84`
+- ART-014_Hunter_Male_Lv10_Asset_Package.zip `0fb2efc0429f5eb0e41d77c4c9881c338dc9112348b3a87415d5e13da435ab35`
+
+Decoded all PNGs and compared the 155 transparent RGBA exports byte for byte with their decoded atlas rectangles. Each pack has 8 idle, 32 walk and 32 attack cells. All 144 body cells end at y=244. The shared foot (128,244), 0.218 scale, idle breath and ground shadow match the earlier HD jobs. S, SW, W, NW and N use the original pages. SE, E and NE use the supplied reflected pages once. This reverses asymmetrical bags, quivers and hand roles. Some walking steps look similar.
+
+Only the seven unchanged runtime atlas PNGs per job, a lazy 512² portrait and compact metadata from metadata/frames.json ship. The shared directionalPack reader indexes these and the existing caster packs. Missing equipment hides the weapon. Unarmed actions use HD idle. A missing stance can use another available pose of the same job. Each pack uses the existing active-job texture cleanup. The portrait adds 1 MiB decoded while displayed. Browser caches and GPU copies are extra.
+
+### Craftsman · ART-013
+
+craftsman.ts maps the starter hammer to face, oblique and edge views at 1.15×. Carry angles lean away from the head. Ready angles in craftsman.json clear the face and the north strike angles left toward the visible fist. The primary pivot slides up the shaft with projected grip spacing, capped at 34 local pixels. The head keeps its proportions. Some gloves are hidden or do not meet the rigid handle, especially overhead. A single rear layer for N, NW and NE can hide part of the weapon. Other directions draw in front.
+
+Basic swings follow the shared melee clock. Hammer Drop, Forge Heat and Quake reuse the heavy poses with the existing skill impact and recovery deadlines. Forge Heat keeps its self buff. No separate buff pose is supplied.
+
+### Hunter · ART-014
+
+hunter.ts selects relaxed and drawn bows in three views. The primary hand holds the grip. The nock turns toward the drawing glove during full draw. East and south reverse the bow to put the string on the hand side. Rear views use back depth. The 1.15× rigid bow cannot cover every hand separation, particularly S and N. Several gestures have open palms and the drawing hand can miss the string. A split hand layer and revised draw art would improve overlap.
+
+Basic shots, Aimed Shot, Volley and Pierce use the shared release clock. Draw starts at 26% of the time to impact. At 58% the existing arrow effect samples the transformed rest four cell pixels above the grip, including recoil, and tracks the original target until impact. An interruption before release cancels the pending arrow. The two downward arrow images remain on the equipment page. No additional projectile texture or simulation event is needed.
 
 ## Priest Male Lv.10 · ART-012
 

@@ -1,4 +1,4 @@
-import { castingProfile } from '../character/casting.ts'
+import { castingProfile, releaseProfile } from '../character/casting.ts'
 import type Phaser from 'phaser'
 import { magicEffects, contact, projectile, vfx, type Profile } from './vfx.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
@@ -65,13 +65,15 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
       const magic=magicEffects(skill,job)
       if(skill)emit(magic.cast,event.time,at,0,skill.windup,source)
       const shot=projectile(job,weapon,skill)
-      const profile=castingProfile(job)
+      const profile=releaseProfile(job)
       const duration=skill?.impact??source.stats.impact
       if(profile && (shot || skill?.target==='self')){
         const delay=duration*profile.release
-        const charge=emit(magic.charge,event.time,at,0,delay)
-        charge.socket=true
-        charge.skill=!!skill
+        if(castingProfile(job)){
+          const charge=emit(magic.charge,event.time,at,0,delay)
+          charge.socket=true
+          charge.skill=!!skill
+        }
         if(shot){
           const bolt=emit(shot,event.time+delay,at,angle,duration-delay,target)
           bolt.socket=true

@@ -1,3 +1,5 @@
+import { craftsman, craftsmanSheets } from './craftsman.ts'
+import { hunter, hunterSheets } from './hunter.ts'
 import { priest, priestSheets } from './priest.ts'
 import { mage, mageSheets } from './mage.ts'
 import { spellOrigin } from './assets.ts'
@@ -11,10 +13,12 @@ import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
 import { Pose, standard, type Quality } from './pose.ts'
 
-const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior,mage,priest}
+const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior,mage,priest,craftsman,hunter}
 const beginnerSheets = [[hdKey,atlas],[punchKey,punch]] as const
-const sheets=[...beginnerSheets,...knightSheets,...warriorSheets,...mageSheets,...priestSheets]
+const sheets=[...beginnerSheets,...knightSheets,...warriorSheets,...mageSheets,...priestSheets,...craftsmanSheets,...hunterSheets]
 function outfit(job:string){
+  if(job==='craftsman')return craftsmanSheets
+  if(job==='hunter')return hunterSheets
   if(job==='priest')return priestSheets
   if(job==='mage')return mageSheets
   if(job==='warrior')return warriorSheets
@@ -277,10 +281,10 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
   // Lazy portrait inset keeps the live equipment preview visible.
   const inset=canvas.parentElement?.querySelector('img[data-portrait]')
   if(inset?.getAttribute('data-portrait')!==job)inset?.remove()
-  if((job==='mage'||job==='priest') && !inset?.isConnected && canvas.parentElement){
+  if((['mage','priest','craftsman','hunter'].includes(job)) && !inset?.isConnected && canvas.parentElement){
     const img=new Image()
     img.dataset.portrait=job
-    img.alt=job==='mage'?'Mage':'Priest'
+    img.alt=job.charAt(0).toUpperCase()+job.slice(1)
     img.onerror=()=>img.remove()
     img.src='/characters/'+job+'-v1/portrait.png'
     canvas.after(img)
