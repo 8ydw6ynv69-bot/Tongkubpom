@@ -15,9 +15,9 @@ test('budget comes from level, exact keys and integer costs',()=>{
     assert.equal(validAllocation(2,value),false)
 })
 test('all formulas at baseline and with two points per attribute',()=>{
-  assert.deepEqual(derive(initial),{atk:30,matk:20,aspd:1.2,hit:100,maxHp:300,def:10,maxSp:100,mdef:10,regen:1,crit:.05,flee:0})
+  assert.deepEqual(derive(initial),{atk:30,matk:20,aspd:1.2,hit:100,maxHp:300,def:10,maxSp:100,mdef:10,regen:1,crit:.05,flee:0,healing:0})
   assert.deepEqual(derive({STR:3,AGI:3,INT:3,VIT:3,WIS:3,LUK:3}),
-    {atk:36,matk:26,aspd:1.25,hit:104,maxHp:350,def:12,maxSp:116,mdef:12,regen:1.04,crit:.056,flee:4})
+    {atk:36.8,matk:26.8,aspd:1.25,hit:104,maxHp:354,def:12,maxSp:118,mdef:12.4,regen:1.04,crit:.057,flee:5,healing:2})
 })
 test('apply and full reset never refill resources or allow partial refunds',()=>{
   const s=new Session(), p=s.player
@@ -61,7 +61,7 @@ test('manual and auto use derived attack speed, damage, crit and resource limits
     f.update(.4)
     const hit=f.events.find(e=>e.kind==='impact')
     assert.ok(hit.critical)
-    assert.equal(hit.amount,damage(45,5,1,1.5))
+    assert.equal(hit.amount,damage(47.2,5,1,1.5))
     assert.equal(f.player.readyAt,1/60+1/1.3)
     assert.equal(f.player.stats.def,14)
     if(auto){
@@ -91,7 +91,7 @@ test('v3 migration grants retroactive budget exactly once and saves committed st
     const restored=new Session(saved.progression.level,saved.attributes)
     assert.equal(remaining(p.level,restored.attributes),1)
     assert.equal(restored.player.stats.atk,45)
-    assert.equal(restored.player.stats.maxHp,375)
+    assert.equal(restored.player.stats.maxHp,385)
   }
   p.grant(180)
   assert.equal(remaining(p.level,s.attributes),4)
@@ -112,4 +112,60 @@ test('defense mitigates incoming damage and monster pursuit locks allocation',()
   for(let i=0;i<6;i++)f.update(.5)
   const hit=f.events.find(e=>e.kind==='impact' && e.target==='player')
   assert.equal(hit.amount,damage(25,37))
+})
+
+import { Job, free, jobMaximum } from '../src/simulation/jobs.ts'
+import { gear, wearer } from '../src/simulation/equipment.ts'
+import { Inventory } from '../src/simulation/items.ts'
+
+test('each point changes only its listed stats, including fractional crit',()=>{
+  const changes={
+    STR:{atk:33,maxHp:302},
+    AGI:{aspd:1.225,hit:102,atk:30.3,crit:.0505,flee:.5},
+    INT:{matk:23,healing:1,maxSp:101},
+    VIT:{maxHp:325,def:11,mdef:10.2},
+    WIS:{maxSp:108,regen:1.02,mdef:11,matk:20.3},
+    LUK:{crit:.053,flee:2,atk:30.1,matk:20.1},
+  }
+  for(const [key,values] of Object.entries(changes))
+    assert.deepEqual(derive({...initial,[key]:2}),{...derive(initial),...values})
+})
+
+test('level ten caster, tank and agile Warrior preserve the full allocation',()=>{
+  const caster=derive({...initial,INT:16,WIS:13})
+  assert.deepEqual([caster.matk,caster.healing,caster.maxSp,caster.regen],[68.6,15,211,1.24])
+  const tank=derive({...initial,STR:8,VIT:21})
+  assert.deepEqual([tank.maxHp,tank.def,tank.mdef],[814,30,14])
+  const build={...initial,AGI:21,LUK:8}
+  const s=new Session(10,build)
+  const job=Job.restore(10,{classId:'warrior',total:jobMaximum,ranks:{...free,sword_mastery:5}})
+  assert.equal(s.stats.atk,36.7)
+  s.player.hp=14
+  s.player.sp=3
+  for(let i=0;i<3;i++){
+    s.bindJob(job)
+    assert.equal(s.stats.atk,44.505)
+    assert.deepEqual(s.attributes,build)
+    assert.equal(remaining(10,s.attributes),0)
+    assert.deepEqual([s.player.hp,s.player.sp],[14,3])
+  }
+})
+
+test('future weapon profiles replace rates once and select normal attack power',()=>{
+  const original=gear.wooden_sword
+  try {
+    for(const [weapon,atk,matk] of [['throwing',51,41],['dual_daggers',56,41],['cards',44,51]]){
+      gear.wooden_sword={...original,weapon}
+      const bag=new Inventory(()=>0)
+      bag.add('wooden_sword',1,'Common')
+      bag.change('mainHand',bag.slots[0],{...wearer(10,false,initial),weapons:[weapon]},false,true)
+      const session=new Session(10,{...initial,STR:3,AGI:11,INT:8},bag)
+      assert.deepEqual([session.stats.atk,session.stats.matk],[atk,matk])
+      const f=createCombat(createWalker(maps.greenleaf_meadow,{x:-219,y:13}),{session,random:()=>.9})
+      f.command({kind:'select',id:f.slots[1].unit.id})
+      f.command({kind:'attack'})
+      f.update(.4)
+      assert.equal(f.events.find(e=>e.kind==='impact').amount,damage(weapon==='cards'?matk:atk,5))
+    }
+  } finally {gear.wooden_sword=original}
 })

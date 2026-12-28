@@ -76,10 +76,10 @@ test('passives compose with attributes without resource refill, combat blocks re
   s.player.sp=8
   s.bindJob(p.job)
   assert.ok(s.train({...free,sword_mastery:5,battle_focus:4},false))
-  assert.deepEqual([s.player.stats.atk,s.player.stats.aspd],[69,1.404])
+  assert.deepEqual([s.player.stats.atk,s.player.stats.aspd],[70.84,1.404])
   assert.ok(!s.train(null,true))
   assert.ok(s.train(null,false))
-  assert.deepEqual([p.job.available,s.player.stats.atk,s.player.stats.aspd,s.player.hp,s.player.sp],[9,60,1.3,40,8])
+  assert.deepEqual([p.job.available,s.player.stats.atk,s.player.stats.aspd,s.player.hp,s.player.sp],[9,61.6,1.3,40,8])
   assert.deepEqual(p.job.ranks,free)
 })
 test('locked manual and smart casts never spend SP, ranked skills retain costs and timing',()=>{

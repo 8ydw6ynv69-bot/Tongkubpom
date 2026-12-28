@@ -46,19 +46,19 @@ test('fixed grants persist independently and duplicate instance cannot double st
   assert.notDeepEqual(ring1.affixes,ring2.affixes)
   assert.deepEqual(derive(initial,undefined,{ring1,ring2:ring1}),derive(initial,undefined,{ring1}))
   const stats=session.stats
-  assert.equal(stats.atk,33)
-  assert.equal(stats.matk,23)
-  assert.equal(stats.crit,.11)
+  assert.equal(stats.atk,34.3)
+  assert.equal(stats.matk,25.8)
+  assert.equal(stats.crit,.1105)
   assert.equal(stats.aspd,1.28625)
-  assert.equal(stats.maxHp,375)
-  assert.equal(stats.maxSp,168)
+  assert.equal(stats.maxHp,377)
+  assert.equal(stats.maxSp,169)
   assert.deepEqual(stats,derive(initial,undefined,restored.equipped))
   session.player.hp=370
   session.player.sp=160
   for(let i=0;i<3;i++){
     session.equipment(10,'ring2',null,false,true)
     session.equipment(10,'ring2',bag.slots[0],false,true)
-    assert.deepEqual([session.player.hp,session.player.sp],[325,108])
+    assert.deepEqual([session.player.hp,session.player.sp],[327,109])
     assert.deepEqual(session.stats,stats)
   }
 })
@@ -68,6 +68,6 @@ test('weapon and armor options add to inherent bonuses',()=>{
   bag.add('wooden_sword',1,'Divine')
   bag.add('leather_armor',1,'Divine')
   const stats=derive(initial,undefined,{mainHand:bag.slots[0],chest:bag.slots[1]})
-  assert.equal(stats.atk,43)
+  assert.equal(stats.atk,45)
   assert.equal(stats.def,25)
 })

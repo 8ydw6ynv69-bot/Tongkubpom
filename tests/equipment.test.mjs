@@ -142,7 +142,7 @@ test('v6 begins empty, v7 round trip preserves ownership, locks, class, wallet a
   s.bindJob(p.job)
   assert.equal(restored.gold,51)
   assert.equal(restored.equipped.mainHand.instance,blade.instance)
-  assert.equal(s.stats.atk,75.9)
+  assert.equal(s.stats.atk,76.13)
   assert.equal(s.stats.crit,.056)
   assert.equal(p.job.ranks.sword_mastery,5)
 })
