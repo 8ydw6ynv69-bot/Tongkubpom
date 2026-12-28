@@ -1,3 +1,4 @@
+import { warrior, warriorSheets } from './warrior.ts'
 import { knight, knightSheets } from './knight.ts'
 import { punch, punchKey, beginner, atlas, hdKey } from './beginner.ts'
 import { gear,type Loadout } from '../simulation/equipment.ts'
@@ -7,10 +8,11 @@ import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
 import { Pose, standard, type Quality } from './pose.ts'
 
-const bodies:Partial<Record<string,BodyPack>>={beginner,knight}
+const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior}
 const beginnerSheets = [[hdKey,atlas],[punchKey,punch]] as const
-const sheets=[...beginnerSheets,...knightSheets]
+const sheets=[...beginnerSheets,...knightSheets,...warriorSheets]
 function outfit(job:string){
+  if(job==='warrior')return warriorSheets
   return job==='knight'?knightSheets:job==='beginner'?beginnerSheets:[]
 }
 export function queueAtlas(scene: Phaser.Scene, manifest: Manifest,job='') {

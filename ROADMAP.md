@@ -34,3 +34,7 @@ Added [ground shadows, HD weapon profiles and development guides](docs/CHARACTER
 ## Phase 07C.3 — Shared combat visual effects
 
 Added [shared combat profiles and reduced quality](docs/CHARACTERS.md#combat-effects) for current and future jobs. Review impact readability, recoil and sustained Auto Farm performance on physical iPhone and iPad. Block and miss feedback await explicit combat outcomes. Stop at 07C.3 for owner review.
+
+## Phase 07C.4 — Warrior HD integration
+
+Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as the third HD character. Review reflected armor, hand overlap, movement and sustained Auto Farm on physical iPhone and iPad. Stop at 07C.4 for owner review.

@@ -1,4 +1,4 @@
-# Shared character assets · 07C.3
+# Shared character assets · 07C.4
 
 ## Combat effects
 
@@ -14,17 +14,24 @@ The world uses one 96 × 32 radial gradient (12 KiB RGBA) for player, NPC and mo
 
 The audit found that 07C.1 already queued HD images by active job. The renderer now limits frame lookup to the active pages too. On a job change it detaches all three HD sprites before removing inactive textures. Loader completion checks the current job again to discard late arrivals. This assumes one active world player. Add ownership tracking before sharing these pages with concurrent actors. Browser caches and decoder lifetime remain browser-controlled.
 
-Decoded pixel estimates are 18 MiB for Beginner or 20 MiB for Knight, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
+Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or 18.75 MiB for Warrior, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
 
 ## HD weapon setup
 
 - The existing Knight right-hand blade and left-hand cosmetic shield keep their explicit per-cell pivots, angles and depth. Beginner keeps its approximate grip. Both paths use the same layout in the world and bag.
-- For a new pack, give a cell a `weapon` attachment with a matching `profile`, sheet, frame, local primary pivot, x/y, clockwise angle in radians and front/back depth. Register the sheet in the outfit. The profile defaults to the equipped weapon family. A future Warrior pack can set `weapons: {sword:'greatsword'}` without changing the one-handed item rules. No Warrior assets are registered.
+- For a new pack, give a cell a `weapon` attachment with a matching `profile`, sheet, frame, local primary pivot, x/y, clockwise angle in radians and front/back depth. Register the sheet in the outfit. The profile defaults to the equipped weapon family. Warrior sets `weapons: {sword:'greatsword'}` without changing the one-handed item rules.
 - Supply anatomical `hands.right` and `hands.left` in body cell pixels, or use attachment x/y and optional `secondary` directly. Hand coordinates take precedence. Use `supportPivot` for the second contact in local weapon pixels. Greatsword and gun aim from the right hand toward the left when both contacts are available. Bow keeps the authored angle with the left hand on the grip and right hand drawing. Explicit hand rows are safest for asymmetric poses.
 - Configure `profiles` in assets.ts. Offset is in cell pixels, rotation adds radians, scale multiplies the item visual scale, depth overrides the cell. Mirroring reverses horizontal offsets and rotation while retaining hand names. Missing or coincident support points retain the authored angle. A mismatch in spacing stays visible. The renderer never stretches a body or weapon to close it.
 - In local Vite gameplay open `?anchors=1`. Cyan marks the foot and expected shadow bounds, yellow the primary pivot, pink the shield or support hand, and a white ring the projected second weapon contact when supplied. Compare the ring with the hand during movement and attacks. Rowan shows the two hand joints. The overlay is excluded from both builds.
 
-Two-hand geometry has synthetic coverage only. Real grip fit, occlusion, draw and recoil timing, bow string motion and muzzle alignment require future artwork. No new animations or weapon items ship here.
+## Warrior Male Lv.10 · ART-010
+
+The supplied `ART-010_Warrior_Male_Lv10_Asset_Package.zip` has SHA-256 `071f069ea880ffaa782b95353f91cd28c6aba46a911d339f552a6c653cc81df5`. Only the seven unchanged atlas PNGs are in `public/characters/warrior-v1/`. All 75 decoded rectangles matched the individual exports. The compact `warrior.json` retains the names, rectangles and visual grip pairs from frames.json. Each page is at most 1280 pixels per side.
+
+- `warrior.ts` indexes one idle, four walking and four attack poses per direction. S, SW, W, NW and N use 45 original cells. SE, E and NE use 27 pre-reflected cells directly. Their asymmetric shoulder armor and anatomical handedness switch sides. Do not flip these sprites or their grip coordinates again. The south idle pose doubles as the bag portrait.
+- The greatsword uses face and oblique views for attacks and adds the narrow edge view for rear locomotion. Draw behind for N, NE and NW and in front otherwise. Anchor the guard at the visual primary grip and aim the 19 px grip axis toward the support hand. Wooden and iron swords retain scales 0.88 and 1.10 and their original one-handed gameplay rules. Unequipping hides the sword.
+- For hidden north grips use (128,145). Below 13 px separation the projected hand vector is too short for reliable aiming. Use a fixed angle for those poses and the listed idle and wind-up corrections, including the obscured northern extension. Keep the body rigid. The hilt may overlap gloves, the second hand can miss the handle and rear blades may be partly obscured. Similar S/W/NW steps, silhouette shifts and occasional foot slide remain visible despite the common (128,244) anchor.
+- Basic attacks use the shared clock. Quick Slash, Cross Blade and Rising Strike split wind-up at 45% and switch from contact to return after 35% of recovery. Only the existing combat events drive damage numbers and effects. Unarmed and unsupported motions hold HD idle. A missing weapon page hides the sword. The generic loading placeholder remains possible before usable body pages arrive or if loading fails.
 
 ## Knight Male Lv.10 · ART-002
 
@@ -48,7 +55,7 @@ Rowan's original atlas still supplies articulated placeholders for jobs without 
 
 - Register a stable job ID in `bodies`, select pages in `outfit` and include versioned texture keys plus JSON in `sheets` in `src/character/renderer.ts`. Compatible jobs can reference one pack. Keep `BodyPack`, `Cell` and `Grip` in `assets.ts` as the source of truth. `beginner.ts` adapts the existing frame names once.
 - Export untrimmed transparent 256 × 256 sRGB cells at 1×, Y down, feet (128,244), world scale 0.218, with Phaser frame rectangles and matching meta size/image. Keep pages at most 2048². The older articulated atlas below uses its own foot and 2× density.
-- Index clips by motion, then S, SE, E, NE, N, NW, W, SW, then zero-based cell. Each cell names its sheet and frame. Idle uses one breathing pose, walk uses four cells across eight clock keys. Basic actions use four cells for preparation, extension, contact and recovery. Manual and Auto Farm share impact deadlines. Skill currently holds one pose. Damage never depends on playback.
+- Index clips by motion, then S, SE, E, NE, N, NW, W, SW, then zero-based cell. Each cell names its sheet and frame. Idle uses one breathing pose, walk uses four cells across eight clock keys. Basic actions use four cells for preparation, extension, contact and recovery. Manual and Auto Farm share impact deadlines. Warrior uses the slash sequence for sword skills. Other HD skill poses hold idle. Damage never depends on playback.
 - Optional grip coordinates are absolute cell pixels. Angle is clockwise radians from the weapon's exported orientation. Choose front or back per cell. For symmetric poses call `mirror(row, footX)` once for the opposite row. This flips the image and weapon, reflects X and negates angle. Supply explicit rows for asymmetric gear, writing or handedness. Beginner already contains all eight rows.
 - Store an independent weapon in the parts atlas with a physical-pixel rectangle and local grip pivot. Set the item's `visual.part` and positive scale in `gear`. The existing weapon family selects the motion. Missing socket or art hides the layer. Missing motion uses facing idle, then south idle, then a same-facing punch stance. Loss of both HD pages uses the existing generic town pixel placeholder. Beginner never selects Rowan.
 - Shared reactions use the combat effects above and retain the defeat fade during return travel. No separate reaction sheets, timers for combat, or new textures are required.

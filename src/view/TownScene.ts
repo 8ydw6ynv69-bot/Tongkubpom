@@ -647,8 +647,9 @@ export class TownScene extends Phaser.Scene {
       } else {
         pose.stroke('basic', basic?.impactAt == null ? 0 : 1-(basic.impactAt-now)/basic.stats.impact,0)
       }
+      const job=this.progression.job.profile.id
       this.character.update(this.facing,walking ? 'walk' : 'idle',delta,
-        hdAction(basic,now,!!skill),this.progression.job.profile.id)
+        hdAction(basic,now,!!skill,job==='warrior'?skill:undefined),job)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {
         this.facingBack = dy < -Math.abs(dx) * 0.414

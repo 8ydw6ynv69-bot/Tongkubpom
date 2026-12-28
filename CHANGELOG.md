@@ -1,3 +1,7 @@
+## 07C.4 · Warrior HD
+
+Warrior now has eight HD facings, an equipment portrait and a separate two-handed sword for walking, attacks and all three blade skills. Manual play and Auto Farm share the existing combat effects. Gear rules, stats, skill timing and saves are unchanged.
+
 ## 07C.3 · Shared combat visual effects
 
 Added directional slashes, punch, heavy and critical impacts, casting, healing, buffs, defensive cues and five projectile styles. Heroes and monsters flash and recoil on damage. Reduced quality skips dust, particles and recoil. Combat timing, damage, equipment and saves are unchanged.

@@ -1,0 +1,91 @@
+{
+  "idle": [
+    {"name":"idle_S_00","rect":[0,0,256,256],"primary":[148,147],"support":[134,163]},
+    {"name":"idle_SW_00","rect":[256,0,256,256],"primary":[114,159],"support":[122,161]},
+    {"name":"idle_W_00","rect":[512,0,256,256],"primary":[106,138],"support":[106,156]},
+    {"name":"idle_NW_00","rect":[768,0,256,256],"primary":[100,124],"support":[99,140]},
+    {"name":"idle_N_00","rect":[1024,0,256,256],"primary":null,"support":null}
+  ],
+  "walk": [
+    {"name":"walk_S_00","rect":[0,0,256,256],"primary":[157,149],"support":[141,161]},
+    {"name":"walk_S_01","rect":[256,0,256,256],"primary":[154,151],"support":[138,163]},
+    {"name":"walk_S_02","rect":[512,0,256,256],"primary":[148,149],"support":[131,160]},
+    {"name":"walk_S_03","rect":[768,0,256,256],"primary":[152,151],"support":[138,162]},
+    {"name":"walk_SW_00","rect":[0,256,256,256],"primary":[121,148],"support":[133,156]},
+    {"name":"walk_SW_01","rect":[256,256,256,256],"primary":[113,152],"support":[125,160]},
+    {"name":"walk_SW_02","rect":[512,256,256,256],"primary":[126,147],"support":[137,156]},
+    {"name":"walk_SW_03","rect":[768,256,256,256],"primary":[113,149],"support":[124,158]},
+    {"name":"walk_W_00","rect":[0,512,256,256],"primary":[96,152],"support":[108,163]},
+    {"name":"walk_W_01","rect":[256,512,256,256],"primary":[101,150],"support":[111,161]},
+    {"name":"walk_W_02","rect":[512,512,256,256],"primary":[98,151],"support":[109,163]},
+    {"name":"walk_W_03","rect":[768,512,256,256],"primary":[99,149],"support":[110,160]},
+    {"name":"walk_NW_00","rect":[0,768,256,256],"primary":[89,143],"support":[95,151]},
+    {"name":"walk_NW_01","rect":[256,768,256,256],"primary":[89,147],"support":[96,155]},
+    {"name":"walk_NW_02","rect":[512,768,256,256],"primary":[91,146],"support":[99,155]},
+    {"name":"walk_NW_03","rect":[768,768,256,256],"primary":[91,145],"support":[98,155]},
+    {"name":"walk_N_00","rect":[0,1024,256,256],"primary":null,"support":null},
+    {"name":"walk_N_01","rect":[256,1024,256,256],"primary":null,"support":null},
+    {"name":"walk_N_02","rect":[512,1024,256,256],"primary":null,"support":null},
+    {"name":"walk_N_03","rect":[768,1024,256,256],"primary":null,"support":null}
+  ],
+  "attack": [
+    {"name":"attack_S_00","rect":[0,0,256,256],"primary":[167,111],"support":[158,130]},
+    {"name":"attack_S_01","rect":[256,0,256,256],"primary":[168,128],"support":[156,142]},
+    {"name":"attack_S_02","rect":[512,0,256,256],"primary":[177,153],"support":[161,161]},
+    {"name":"attack_S_03","rect":[768,0,256,256],"primary":[148,172],"support":[127,174]},
+    {"name":"attack_SW_00","rect":[0,256,256,256],"primary":[154,108],"support":[146,122]},
+    {"name":"attack_SW_01","rect":[256,256,256,256],"primary":[98,140],"support":[115,146]},
+    {"name":"attack_SW_02","rect":[512,256,256,256],"primary":[81,157],"support":[96,161]},
+    {"name":"attack_SW_03","rect":[768,256,256,256],"primary":[111,171],"support":[125,175]},
+    {"name":"attack_W_00","rect":[0,512,256,256],"primary":[94,108],"support":[86,123]},
+    {"name":"attack_W_01","rect":[256,512,256,256],"primary":[72,131],"support":[78,145]},
+    {"name":"attack_W_02","rect":[512,512,256,256],"primary":[56,137],"support":[65,148]},
+    {"name":"attack_W_03","rect":[768,512,256,256],"primary":[83,170],"support":[96,171]},
+    {"name":"attack_NW_00","rect":[0,768,256,256],"primary":[86,99],"support":[78,116]},
+    {"name":"attack_NW_01","rect":[256,768,256,256],"primary":[71,109],"support":[69,127]},
+    {"name":"attack_NW_02","rect":[512,768,256,256],"primary":[53,109],"support":[59,123]},
+    {"name":"attack_NW_03","rect":[768,768,256,256],"primary":[80,153],"support":[89,161]},
+    {"name":"attack_N_00","rect":[0,1024,256,256],"primary":[162,107],"support":[177,100]},
+    {"name":"attack_N_01","rect":[256,1024,256,256],"primary":[101,109],"support":[90,120]},
+    {"name":"attack_N_02","rect":[512,1024,256,256],"primary":[67,84],"support":[78,97]},
+    {"name":"attack_N_03","rect":[768,1024,256,256],"primary":[92,146],"support":null}
+  ],
+  "derived_idle": [
+    {"name":"idle_SE_00","rect":[0,0,256,256],"primary":[142,159],"support":[134,161]},
+    {"name":"idle_E_00","rect":[256,0,256,256],"primary":[150,138],"support":[150,156]},
+    {"name":"idle_NE_00","rect":[512,0,256,256],"primary":[156,124],"support":[157,140]}
+  ],
+  "derived_walk": [
+    {"name":"walk_SE_00","rect":[0,0,256,256],"primary":[135,148],"support":[123,156]},
+    {"name":"walk_SE_01","rect":[256,0,256,256],"primary":[143,152],"support":[131,160]},
+    {"name":"walk_SE_02","rect":[512,0,256,256],"primary":[130,147],"support":[119,156]},
+    {"name":"walk_SE_03","rect":[768,0,256,256],"primary":[143,149],"support":[132,158]},
+    {"name":"walk_E_00","rect":[0,256,256,256],"primary":[160,152],"support":[148,163]},
+    {"name":"walk_E_01","rect":[256,256,256,256],"primary":[155,150],"support":[145,161]},
+    {"name":"walk_E_02","rect":[512,256,256,256],"primary":[158,151],"support":[147,163]},
+    {"name":"walk_E_03","rect":[768,256,256,256],"primary":[157,149],"support":[146,160]},
+    {"name":"walk_NE_00","rect":[0,512,256,256],"primary":[167,143],"support":[161,151]},
+    {"name":"walk_NE_01","rect":[256,512,256,256],"primary":[167,147],"support":[160,155]},
+    {"name":"walk_NE_02","rect":[512,512,256,256],"primary":[165,146],"support":[157,155]},
+    {"name":"walk_NE_03","rect":[768,512,256,256],"primary":[165,145],"support":[158,155]}
+  ],
+  "derived_attack": [
+    {"name":"attack_SE_00","rect":[0,0,256,256],"primary":[102,108],"support":[110,122]},
+    {"name":"attack_SE_01","rect":[256,0,256,256],"primary":[158,140],"support":[141,146]},
+    {"name":"attack_SE_02","rect":[512,0,256,256],"primary":[175,157],"support":[160,161]},
+    {"name":"attack_SE_03","rect":[768,0,256,256],"primary":[145,171],"support":[131,175]},
+    {"name":"attack_E_00","rect":[0,256,256,256],"primary":[162,108],"support":[170,123]},
+    {"name":"attack_E_01","rect":[256,256,256,256],"primary":[184,131],"support":[178,145]},
+    {"name":"attack_E_02","rect":[512,256,256,256],"primary":[200,137],"support":[191,148]},
+    {"name":"attack_E_03","rect":[768,256,256,256],"primary":[173,170],"support":[160,171]},
+    {"name":"attack_NE_00","rect":[0,512,256,256],"primary":[170,99],"support":[178,116]},
+    {"name":"attack_NE_01","rect":[256,512,256,256],"primary":[185,109],"support":[187,127]},
+    {"name":"attack_NE_02","rect":[512,512,256,256],"primary":[203,109],"support":[197,123]},
+    {"name":"attack_NE_03","rect":[768,512,256,256],"primary":[176,153],"support":[167,161]}
+  ],
+  "equipment": [
+    {"name":"greatsword_face","rect":[0,0,256,256],"primary":[128,166],"support":[128,185]},
+    {"name":"greatsword_oblique","rect":[256,0,256,256],"primary":[127,166],"support":[127,185]},
+    {"name":"greatsword_edge","rect":[512,0,256,256],"primary":[128,157],"support":[128,176]}
+  ]
+}
