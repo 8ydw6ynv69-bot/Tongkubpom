@@ -262,3 +262,13 @@ A · Checkpoint f4489c7. Three card tests passed. Optional v7 sockets retain ord
 B · Confirm permanent insertion from unlocked bag or worn gear. One IndexedDB character write precedes consumption and stat refresh. GM grants allow cards and 0–3 sockets. No natural drops of cards or socketed gear, removal or new art. All 160 tests, strict type checking and both builds passed with the existing chunk size warning. Production JS excludes the GM database and God Mode markers. Chromium touch emulation at 844×390 and 1024×768 verified XG grants, aborted insertion, retry, bag and worn insertion, consumption and reload.
 
 Pending physical iPhone and iPad Safari playtests · Check landscape scrolling and confirmations, rapid taps and backgrounding during writes, duplicate cards, HP after gear swaps, locked warehouse transfers and refinement with pity after reload. Stop before 04F.3B.
+
+# Phase 04F.3B · Card drops and sockets
+
+Rollback fe60a2a865c3ef1e564b12f652085f65992571df matched origin/main and passed 160 tests.
+
+A · Checkpoint 6e3df11. Independent monster card rolls, one socket roll per new equipment instance, stable pickup retries and staged removal. Existing saves and explicit GM counts preserved.
+
+B · Checkpoint 5df5b0d. Blacksmith removal from unlocked bag or worn gear saves the returned card, socket and 5,000 Gold together. All 163 tests, typecheck and production and GM builds passed with the existing chunk warning. God Mode marker absent in production. Isolated Chromium touch checks at 844×390 and 1024×768 exercised ring removal with simulated write failure and retry.
+
+Pending physical iPhone and iPad Safari playtests · Check monster card pickup and full-bag retries, landscape smith scrolling, duplicate sockets, worn HP clamp, rapid taps, backgrounding during IndexedDB writes and reload with grade, affixes, locks, refinement and pity. Stop before 04F.4.
