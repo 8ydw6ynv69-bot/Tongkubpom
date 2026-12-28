@@ -548,3 +548,5 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 :is(#shop,#warehouse) [aria-pressed=true],#shop #trade,#warehouse #move { background:#235b60; border-color:#9debd6; }
 :is(#shop,#warehouse) input { min-height:44px; width:8em; font:16px system-ui; }
 :is(#shop,#warehouse) button:disabled { opacity:.6; }
+#preferences input[type=number] { width:6em; margin-left:auto; font-size:16px; padding:6px; }
+#preferences fieldset { min-width:0; border:1px solid #466074; margin:6px 0; }

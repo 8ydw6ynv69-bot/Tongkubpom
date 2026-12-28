@@ -1,7 +1,9 @@
+import {choose} from './farm.ts'
+import {gear} from './equipment.ts'
 import { Ground,type Pile,type Receipt } from './loot.ts'
 import { Progression } from './progression.ts'
 import { controller, type Config, type newReport } from './auto.ts'
-import { damage, monsters, type Actor } from './entities.ts'
+import { distance,damage, monsters, type Actor } from './entities.ts'
 import type { Point } from './movement.ts'
 import type { createWalker } from './navigation.ts'
 import { createSpawns, pursue, reachable, step, stop, type Fighter } from './spawns.ts'
@@ -32,6 +34,7 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  clock?:()=>number
   invulnerable?:()=>boolean
   ground?:Ground
   dropRandom?:()=>number
@@ -91,6 +94,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if (!target?.alive || target.id!==player.target) return 'target'
     if (target.faction===player.faction) return 'hostility'
     if (skill) {
+      const required=skill.requirements?.equipment
+      const hand=session.equipped.mainHand
+      if(required?.length && (!hand || !required.includes(gear[hand.id]?.weapon??'')))return 'locked'
       if (!progression.job.unlocked(skill.id)) return 'locked'
       if (session.cooldowns.remaining(skill.id,now)>0) return 'cooldown'
       if (!Number.isFinite(player.sp) || player.sp+epsilon<skill.cost || (auto.running && player.sp-skill.cost<auto.floor)) return 'sp'
@@ -149,11 +155,18 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       const skill=skills.get(id)
       return skill && !validate(target,skill) && reachable(player,target,skill.range)
     }
+    if(config.farm.conditions.length){
+      const count=spawns.slots.filter(({unit})=>unit.alive && distance(unit.position,player.position)<=72).length
+      const remaining=Math.max(0,(combo.current?.until??0)-now)
+      const id=choose(config.farm.conditions,player,target,count,remaining,key=>config.skills.includes(key)&&!!available(key))
+      if(id)dispatch({kind:'cast',skill:id})
+      return
+    }
     const id=preferred && config.skills.includes(preferred) && available(preferred)
       ? preferred : config.skills.find(available)
     if(id)dispatch({kind:'cast',skill:id})
   }
-  const auto = controller(hero,spawns.slots,dispatch,smart,progression,ground,options.report)
+  const auto = controller(hero,spawns.slots,dispatch,smart,progression,ground,options.report,options.clock)
   function command(c: Command) {
     if (active) {
       // Keep the current selection available for a manual skill or attack.

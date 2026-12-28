@@ -1,3 +1,5 @@
+import {farmDefaults,validFarm,score} from './farm.ts'
+import {reachable} from './spawns.ts'
 import { type ItemId } from './items.ts'
 import type { Ground,Pile,Receipt } from './loot.ts'
 import type { Progression } from './progression.ts'
@@ -8,7 +10,7 @@ import { prototypeSkills, type Command } from './skills.ts'
 import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
-  loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()],
+  farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()],
   radius:15, hp:30, types:Object.keys(monsters) as Species[],
 }
 export type Config = typeof defaults
@@ -20,16 +22,16 @@ export const reasons = {
 }
 export type Reason = keyof typeof reasons
 export function newReport() {
-  return {gold:0,quantities:{} as Partial<Record<ItemId,number>>,rare:[] as ItemId[],
+  return {hpUsed:0,spUsed:0,gold:0,quantities:{} as Partial<Record<ItemId,number>>,rare:[] as ItemId[],
     jobExp:0,jobLevels:0,kills:0, seconds:0, exp:0, startLevel:1, level:1,
     get expPerHour(){return this.seconds ? Math.round(this.exp*3600/this.seconds) : 0},
     get levels(){return this.level-this.startLevel}, reason:'off' as Reason}
 }
-export function copyConfig({loot=false,mode,reserve,combo,skills,radius,hp,types}:Config):Config {
-  return {loot,mode,reserve,combo,skills:[...skills],radius,hp,types:[...types]}
+export function copyConfig({farm=farmDefaults,loot=false,mode,reserve,combo,skills,radius,hp,types}:Config):Config {
+  return {farm:structuredClone(farm),loot,mode,reserve,combo,skills:[...skills],radius,hp,types:[...types]}
 }
 export function validConfig(c:Config) {
-  return !!c && (c.loot===undefined || typeof c.loot==='boolean') && (c.mode==='basic'||c.mode==='smart') && typeof c.combo==='boolean' &&
+  return !!c && (c.farm===undefined || validFarm(c.farm)) && (c.loot===undefined || typeof c.loot==='boolean') && (c.mode==='basic'||c.mode==='smart') && typeof c.combo==='boolean' &&
     Number.isInteger(c.reserve) && c.reserve>=0 && c.reserve<=100 &&
     Array.isArray(c.skills) && c.skills.length<=prototypeSkills.size &&
     new Set(c.skills).size===c.skills.length && c.skills.every(id=>prototypeSkills.has(id)) &&
@@ -40,9 +42,10 @@ export function validConfig(c:Config) {
 }
 
 export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boolean,
-  smart:(config:Config,target:Actor)=>void, progression:Progression, ground:Ground, report=newReport()) {
+  smart:(config:Config,target:Actor)=>void, progression:Progression, ground:Ground, report=newReport(),clock=Date.now) {
   const p=hero.unit
   let running=false, anchor:Point=p.position, config=defaults
+  let waypoint=0,gatherUntil=0
   let startJob=0,startJobExp=0
   let started=0, next=0, deadline=0, failures=0
   let target:Actor|undefined
@@ -54,7 +57,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!config.loot || !ground.piles.size || threatened())return false
     let best=Infinity, choice:Pile|undefined
     for(const pile of ground.piles.values()) {
-      if(!inside(pile.position) || (blocked.get(pile)??0)>now)continue
+      if((config.farm.area==='still' && !ground.reachable(pile,p)) || !inside(pile.position) || (blocked.get(pile)??0)>now)continue
       if(full.has(pile) && !pile.drops.some(({id})=>ground.bag.fits(id)))continue
       const d=distance(p.position,pile.position)
       if(d<best){best=d;choice=pile}
@@ -83,9 +86,11 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(result.full)full.add(pile)
   }
   const skipped=new Map<string,number>()
-  const inside=(q:Point)=>q.x>safeEdge && distance(q,anchor)<=config.radius*rules.pixelsPerMeter
+  const inside=(q:Point)=>q.x>safeEdge && (config.farm.area!=='radius' ||
+    distance(q,anchor)<=config.radius*rules.pixelsPerMeter)
   const eligible=(a:Actor)=>a.alive && a.type!=='player' && a.faction!==p.faction &&
-    config.types.includes(a.type) && inside(a.position)
+    config.types.includes(a.type) && !config.farm.exclude.includes(a.type) &&
+    (config.farm.area!=='still' || reachable(p,a)) && inside(a.position)
   function stop(why:Reason) {
     if (!running) return
     running=false
@@ -98,7 +103,8 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
   function start(settings:Config,now:number) {
     if(running)return false
     running=true
-    if(!validConfig(settings) || !settings.types.length)stop('config')
+    if(!validConfig(settings) || !settings.types.some(t=>!settings.farm?.exclude.includes(t)) ||
+       (settings.farm?.area==='route' && !settings.farm.points.length))stop('config')
     else if(!p.alive)stop('dead')
     else if(p.hp*100<=settings.hp*p.stats.maxHp)stop('low')
     else if(p.position.x<=safeEdge)stop('unsafe')
@@ -106,6 +112,9 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!send({kind:'cancel'})){stop('map');return false}
     config=copyConfig(settings)
     config.skills=config.skills.filter(id=>progression.job.unlocked(id))
+    waypoint=0
+    gatherUntil=0
+    report.hpUsed=report.spUsed=0
     started=now
     startJob=progression.job.level
     startJobExp=progression.job.total
@@ -116,7 +125,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     report.kills=report.seconds=report.exp=0
     report.startLevel=report.level=progression.level
     anchor={...p.position}
-    hero.walker.limit(inside)
+    hero.walker.limit(config.farm.area==='still'?()=>false:inside)
     skipped.clear()
     failures=0
     next=now
@@ -144,29 +153,67 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
       send({kind:'cancel'})
     }
   }
+  function recover(){
+    const f=config.farm,bag=ground.bag,time=clock()
+    if(bag.cooldown(time))return
+    for(const resource of ['hp','sp'] as const){
+      const hp=resource==='hp'
+      if(!(hp?f.useHp:f.useSp) || p[resource]*100>(hp?f.hpAt*p.stats.maxHp:f.spAt*p.stats.maxSp))continue
+      const slot=bag.slots.find(s=>!s.locked && s.id==='small_'+resource)
+      if(slot && bag.use(slot,p,time)){
+        if(hp)report.hpUsed++
+        else report.spUsed++
+        return
+      }
+    }
+  }
+  // Pull only aggressive mobs by entering their normal detection range.
+  function gather(now:number){
+    const f=config.farm
+    if(f.gather<2 || f.area==='still' || p.hp*100<=Math.max(config.hp,60)*p.stats.maxHp)return false
+    const engaged=slots.filter(s=>s.unit.alive && s.unit.target===p.id).length
+    if(engaged>=f.gather || (gatherUntil && now>=gatherUntil))return false
+    const mob=slots.map(s=>s.unit).filter(a=>eligible(a) && !a.target && a.type==='meadow_wolf' &&
+      !skipped.has(a.id) && distance(a.position,p.position)<=180)
+      .sort((a,b)=>score('near',a,p)-score('near',b,p))[0]
+    if(!mob)return false
+    if(!gatherUntil)gatherUntil=now+3
+    if(send({kind:'walk',point:mob.position}))return true
+    skipped.set(mob.id,now+rules.exclude)
+    return false
+  }
   function update(now:number) {
     if(running)report.seconds=now-started
     guard(now)
     if(!running || now<next)return
     next=now+rules.interval
+    recover()
     if(target) {
       if(config.mode==='smart')smart(config,target)
       return
     }
     if(collecting || tryLoot(now))return
     for(const [id,end] of skipped)if(now>=end)skipped.delete(id)
+    if(gather(now))return
+    if(gatherUntil){send({kind:'cancel'});gatherUntil=0}
     let best=Infinity
     for(const {unit} of slots) {
       if(!eligible(unit)||skipped.has(unit.id))continue
-      const d=distance(unit.position,p.position)
+      const d=score(config.farm.priority,unit,p)
       if(d<best){best=d; target=unit}
     }
     if(target) {
       deadline=now+rules.timeout
       if(!send({kind:'select',id:target.id}) || !send({kind:'attack'}))fail(now)
       else if(config.mode==='smart')smart(config,target)
-    } else if(!hero.walker.destination && distance(p.position,anchor)>.1) {
-      if(!send({kind:'walk',point:anchor}))fail(now)
+    } else if(!hero.walker.destination && config.farm.area!=='still') {
+      const {area,points}=config.farm
+      if(area==='route' && distance(p.position,points[waypoint]!)<1)waypoint=(waypoint+1)%points.length
+      const goal=area==='route'?points[waypoint]!:anchor
+      if(distance(p.position,goal)>.1 && !send({kind:'walk',point:goal})){
+        if(area==='route')waypoint=(waypoint+1)%points.length
+        fail(now)
+      }
     }
   }
   function killed(victim:Actor, credited:number) {
