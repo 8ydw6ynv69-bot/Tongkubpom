@@ -43,7 +43,7 @@ export function rollDrops(type:Species,random:()=>number) {
   return {gold,drops}
 }
 
-export const capacity=40, stackLimit=999
+export const capacity=40, warehouseCapacity=100, stackLimit=999
 export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes, refinement?:number, pity?:number }
 export interface InventorySave {
   gold:number
@@ -51,6 +51,7 @@ export interface InventorySave {
   slots:Slot[]
   equipped?:Loadout
   recovery?:Slot[]
+  warehouse?:Slot[]
 }
 function instanceId(){return crypto.getRandomValues(new Uint32Array(4)).join('-')}
 const validInstance=(id:unknown):id is string=>typeof id==='string' && /^\d{1,10}(-\d{1,10}){3}$/.test(id)
@@ -59,6 +60,8 @@ export class Inventory {
   private readonly random:()=>number
   constructor(random=Math.random){this.random=random}
   private content:Slot[]=[]
+  private stored:Slot[]=[]
+  get warehouse():readonly Readonly<Slot>[] {return this.stored}
   private recovery:Slot[]=[]
   get pending(){return this.recovery.length}
   private recover(){
@@ -115,6 +118,7 @@ export class Inventory {
     const data:InventorySave={gold:this.wallet,slots:this.content.map(s=>({...s})),readyAt:this.readyAt}
     if(Object.keys(this.worn).length)
       data.equipped=Object.fromEntries(Object.entries(this.worn).map(([k,s])=>[k,{...s}]))
+    if(this.stored.length)data.warehouse=this.stored.map(s=>({...s}))
     if(this.recovery.length)data.recovery=this.recovery.map(s=>({...s}))
     return data
   }
@@ -164,12 +168,53 @@ export class Inventory {
       const entry=read(raw)
       if(entry)bag.recovery.push(entry)
     }
+    if(Array.isArray(data.warehouse))for(const raw of data.warehouse){
+      const entry=read(raw)
+      if(!entry)continue
+      if(bag.stored.length<warehouseCapacity)bag.stored.push(entry)
+      else bag.recovery.push(entry)
+    }
     bag.worn=Object.freeze(worn)
     bag.recover()
     return bag
   }
   get gold(){return this.wallet}
   get slots():readonly Readonly<Slot>[] {return this.content}
+
+  // Stage both containers together. Only publish after the character write succeeds.
+  planTransfer(item:Slot,count:number,withdraw:boolean,map:string){
+    const index=(withdraw?this.stored:this.content).indexOf(item)
+    if(map!=='silverhaven' || index<0 || !Number.isSafeInteger(count) ||
+       count<1 || count>item.quantity || Object.values(this.worn).includes(item))return 'invalid'
+    const revision=this.revision
+    const data=this.snapshot()
+    const storage=data.warehouse??=[]
+    const source=withdraw?storage:data.slots
+    const target=withdraw?data.slots:storage
+    let left=count
+    if(!item.instance)for(const slot of target){
+      if(slot.id!==item.id || slot.locked!==item.locked)continue
+      const moved=Math.min(stackLimit-slot.quantity,left)
+      slot.quantity+=moved
+      left-=moved
+      if(!left)break
+    }
+    if(left){
+      if(target.length>=(withdraw?capacity:warehouseCapacity))return 'full'
+      target.push({...item,quantity:left})
+    }
+    if(count===item.quantity)source.splice(index,1)
+    else source[index]!.quantity-=count
+    if(data.recovery?.length && data.slots.length<capacity)data.slots.push(data.recovery.shift()!)
+    return {data,commit:()=>{
+      if(this.revision!==revision)return false
+      this.content=data.slots
+      this.stored=storage
+      this.recovery=data.recovery??[]
+      this.revision++
+      return true
+    }}
+  }
 
   deposit(amount:number) {
     if(!Number.isSafeInteger(amount) || amount<=0 || !Number.isSafeInteger(this.wallet+amount))return false
