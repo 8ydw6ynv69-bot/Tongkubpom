@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 04F.3A · Cards and sockets
+
+- Select bag or worn gear to fill its first empty socket permanently with an unlocked card. Slime adds 5% MaxHP, Rabbit adds 5% ASPD and Wolf adds 5 percentage points of CRIT. Only worn gear applies bonuses.
+- GM grants include cards and 0–3 sockets. Existing equipment and normal drops have zero sockets.
+
 ## Phase 04F.1 · Equipment grades
 
 - Normal, G, DG and XG add 0%, 10%, 20% and 35% to base ATK and DEF alongside refinement. Affixes stay unchanged. Existing gear defaults to Normal. Inspect grades in item details or choose one in GM item grants.

@@ -1,5 +1,6 @@
 import { tiers } from '../simulation/rarity.ts'
-import { itemName,equipmentHud,type GearControls } from './EquipmentHud.ts'
+import { isCard } from '../simulation/cards.ts'
+import { cardEffect,itemName,equipmentHud,type GearControls } from './EquipmentHud.ts'
 import { capacity,items,type Inventory,type ItemId,type Slot } from '../simulation/items.ts'
 import type { Actor } from '../simulation/entities.ts'
 import type { Receipt } from '../simulation/loot.ts'
@@ -22,7 +23,20 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
   let timer:ReturnType<typeof setTimeout>|undefined
   let use:HTMLButtonElement|undefined
   let wasLocked=false
-  const equipment=equipmentHud(control,detail,changed)
+  const equipment=equipmentHud(control,detail,changed,insert,()=>bag.slots)
+  panel.oncancel=e=>{if(panel.inert)e.preventDefault()}
+  function insert(item:Slot,index:number,card:Slot){
+    if(panel.inert || !window.confirm('ใส่ '+itemName(card)+' ใน '+itemName(item)+' ช่อง '+(index+1)+' ถาวร? ถอดไม่ได้'))return
+    const plan=control.session().planInsertion(item,index,card,control.locked())
+    if(!plan){render();return}
+    panel.inert=true
+    control.writeInventory(plan.data,ok=>{
+      panel.inert=false
+      const success=ok && plan.commit()
+      render()
+      if(!success)detail.prepend('บันทึกไม่สำเร็จ · ไม่ได้ใส่การ์ด')
+    })
+  }
   function notify(message:string) {
     note.textContent=message
     note.hidden=false
@@ -86,6 +100,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
       <div>${r?'+'+r.amount+' '+r.resource.toUpperCase()+' · 3s':''}</div>
       <button id="item-lock">${slot.locked?'ปลดล็อก':'ล็อก'}</button>`
     detail.querySelector('button')!.onclick=()=>{bag.toggle(slot);changed()}
+    if(isCard(slot.id))detail.querySelector('div')!.textContent=cardEffect(slot.id)+' · เลือกอุปกรณ์ที่มีช่องว่างเพื่อใส่การ์ด'
     if(def.category==='equipment'){
       const lock=detail.querySelector('button')!
       equipment.inspect(slot)
