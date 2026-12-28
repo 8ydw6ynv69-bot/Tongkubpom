@@ -151,7 +151,17 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       if (!image.visible) continue
       const bob = Math.sin(i+now*(u.state==='idle'?3:11))
       const lunge = u.impactAt===null ? 0 : Math.sin(Math.PI*(u.impactAt-now)/u.stats.impact)
-      image.setPosition(x,y-lunge*4).setScale(1/3,(1+bob*.04+lunge*.09)/3)
+      if(u.type==='player')continue
+      const {rank}=monsters[u.type]
+      const scale=(rank==='boss'?1.55:rank==='normal'?1:1.2)/3
+      image.setTint(({boss:0xff7064,elite:0xffc953,rare:0x93abff,normal:0xffffff})[rank])
+      image.setPosition(x,y-lunge*4).setScale(scale,(1+bob*.04+lunge*.09)*scale)
+      if(rank==='boss' && u.impactAt!==null){
+        const r=u.stats.range
+        marks.fillStyle(0xff432d,.2).fillCircle(x,y,r)
+        marks.lineStyle(2,0xff5533).strokeCircle(x,y,r)
+        marks.lineStyle(2,0xffdf8b).strokeCircle(x,y,r*(1-(u.impactAt-now)/u.stats.impact))
+      }
       if (image.depth!==y) image.setDepth(y)
       if (u.facing.includes('W')) image.flipX = true
       else if (u.facing.includes('E')) image.flipX = false

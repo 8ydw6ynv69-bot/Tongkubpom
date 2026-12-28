@@ -23,7 +23,7 @@ function pileAt(g,point=start,random=()=>0){
 test('gold endpoints and independent rolls, including exact probability boundaries',()=>{
   for(const [type,table] of Object.entries(tables)){
     assert.deepEqual(rollDrops(type,()=>0),{gold:table.gold[0],drops:table.rolls.map(([id])=>id)})
-    assert.deepEqual(rollDrops(type,()=>.999999),{gold:table.gold[1],drops:[]})
+    assert.deepEqual(rollDrops(type,()=>.999999),{gold:table.gold[1],drops:table.rolls.filter(([,chance])=>chance===1).map(([id])=>id)})
     for(const [id,chance] of table.rolls){
       let count=0
       const result=rollDrops(type,()=>{count++;return chance})

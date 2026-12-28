@@ -2,7 +2,8 @@ import { actor, distance, monsters, type Actor, type Species } from './entities.
 import { canStand, type Point, type World } from './movement.ts'
 import { clearSegment, createPlanner, createWalker } from './navigation.ts'
 import { facingFor } from './facing.ts'
-import { maps, safeEdge } from './maps.ts'
+import { roster } from './bestiary.ts'
+import { maps, safeEdge,type Field } from './maps.ts'
 
 export const zones = [
   { type:'greenleaf_slime', x:-166, y:22, radius:68, count:3 },
@@ -75,7 +76,7 @@ export function pursue(f: Fighter, target: Actor, now: number, range=f.unit.stat
 }
 
 let generation = 0
-export function createSpawns(start=0) {
+export function createSpawns(start=0,field:Field='greenleaf_meadow') {
   const prefix = ++generation
   const slots: Slot[] = []
   const plan = createPlanner(habitat)
@@ -93,7 +94,14 @@ export function createSpawns(start=0) {
         thinkAt:now, wanderAt:now+2+serial%5, respawnAt:0, planAt:0 }
     }
   }
-  for (const zone of zones) for (let i=0;i<zone.count;i++) {
+  const ids=roster[field]
+  const local:Zone[]=zones.map((z,i)=>({...z,type:ids[Math.floor(i/2)]!}))
+  local.push(
+    {type:ids[3],x:70,y:210,radius:32,count:1},
+    {type:ids[4],x:-110,y:220,radius:32,count:1},
+    {type:ids[5],x:260,y:-195,radius:30,count:1},
+  )
+  for (const zone of local) for (let i=0;i<zone.count;i++) {
     const slot = spawn(zone,i,start)
     if (slot) slots.push(slot)
   }

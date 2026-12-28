@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import type { Species } from '../simulation/entities.ts'
+import { monsters,type Species } from '../simulation/entities.ts'
 
 // Original vector miniatures, painted just once per species at 3x density.
 export function monsterTexture(scene: Phaser.Scene, kind: Species) {
@@ -44,7 +44,7 @@ export function monsterTexture(scene: Phaser.Scene, kind: Species) {
     }
   }
   oval(0,0,17,4,'#26312d52')
-  if (kind === 'greenleaf_slime') {
+  if (monsters[kind].shape === 'greenleaf_slime') {
     shape('M-1 -22 Q-10 -23 -11 -32 Q0 -32 1 -25 Q4 -36 13 -34 Q10 -23 1 -22Z','#387e42')
     shape('M0 -24 Q-6 -30 -10 -31 Q-2 -33 0 -24 M2 -25 Q5 -34 12 -33Z','#cbef54',0)
     shape('M0 -25 C10 -25 19 -15 18 -7 C17 4 -17 4 -18 -7 C-19 -15 -10 -25 0 -25Z',
@@ -54,7 +54,7 @@ export function monsterTexture(scene: Phaser.Scene, kind: Species) {
     eyes(-11,6)
     shape('M-2 -9 Q0 -8 2 -9 Q0 -3 -2 -9','#f16067',1.9)
     oval(12,-7,1.4,1.3,'#aaff96')
-  } else if (kind === 'horn_rabbit') {
+  } else if (monsters[kind].shape === 'horn_rabbit') {
     const fur=tint('#fffde9','#ffe6c5','#bb7967')
     oval(-14,-9,6,6,white,2.8)
     oval(-3,-9,12,9,fur,3)

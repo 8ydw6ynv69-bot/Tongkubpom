@@ -3,6 +3,7 @@ import { offer,stock,type Product } from './shop.ts'
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
 import { checkLoadout, gear, gradePlan, isGrade, type Grade, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
+import { armor,profiles } from './bestiary.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
@@ -11,7 +12,7 @@ interface Definition {
   rarity:'Common'|'Uncommon'|'Rare'
   recovery?:{resource:'hp'|'sp',amount:number}
 }
-export type ItemId = CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
+export type ItemId = typeof armor[number]| CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
   'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
@@ -35,12 +36,27 @@ export const items:Record<ItemId,Definition>={
   starter_pan:{name:'Iron Pan',category:'equipment',rarity:'Common'},
   wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
   iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Common'},
+  bark_mail:{name:'Bark Mail',category:'equipment',rarity:'Common'},
+  quartz_mail:{name:'Quartz Mail',category:'equipment',rarity:'Common'},
+  sun_mail:{name:'Sun Mail',category:'equipment',rarity:'Common'},
+  frost_mail:{name:'Frost Mail',category:'equipment',rarity:'Common'},
+  dragon_mail:{name:'Dragon Mail',category:'equipment',rarity:'Common'},
   leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Common'},
   silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Common'},
 }
 
 type Table={gold:[number,number],rolls:[ItemId,number][]}
+function fieldDrops(id:Species):Table {
+  const {tier,level,rank,shape}=profiles[id]
+  const rate={normal:.04,elite:.2,rare:.4,boss:1}[rank]
+  const material={greenleaf_slime:'slime_jelly',horn_rabbit:'rabbit_horn',meadow_wolf:'wolf_fang'} as const
+  return {gold:[level*3,level*5],rolls:[[material[shape],.6],['small_hp',.2],['small_sp',.12],
+    [armor[tier]!,rate],['refinement_stone',Math.max(.08,rate)],['grade_stone',rate/2]]}
+}
+const expanded={} as Record<Species,Table>
+for(const id of Object.keys(profiles) as Species[])expanded[id]=fieldDrops(id)
 export const tables:Record<Species,Table>={
+  ...expanded,
   greenleaf_slime:{gold:[5,10],rolls:[['slime_jelly',.65],['small_hp',.12],['small_sp',.08],
     ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03],['grade_stone',.01],['slime_card',.005]]},
   horn_rabbit:{gold:[10,20],rolls:[['rabbit_horn',.60],['small_hp',.15],['small_sp',.10],

@@ -13,7 +13,7 @@ import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
   supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:activeIds('beginner'),
-  radius:15, hp:30, types:Object.keys(monsters) as Species[],
+  radius:15, hp:30, types:(Object.keys(monsters) as Species[]).filter(t=>monsters[t].rank!=='boss'),
 }
 type Preset=typeof defaults
 export interface Profile {name:string,settings:Preset}
@@ -84,8 +84,8 @@ export function validConfig(c:Config) {
     new Set(c.skills).size===c.skills.length && c.skills.every(id=>prototypeSkills.has(id)) &&
     Number.isInteger(c.radius) && c.radius>=5 && c.radius<=50 &&
     Number.isInteger(c.hp) && c.hp>=0 && c.hp<=100 &&
-    Array.isArray(c.types) && c.types.length<=defaults.types.length &&
-    new Set(c.types).size===c.types.length && c.types.every(t=>defaults.types.includes(t))
+    Array.isArray(c.types) && c.types.length<=Object.keys(monsters).length &&
+    new Set(c.types).size===c.types.length && c.types.every(t=>typeof t==='string' && Object.hasOwn(monsters,t))
 }
 
 export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boolean,
@@ -233,7 +233,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(f.gather<2 || f.area==='still' || p.hp*100<=Math.max(config.hp,60)*p.stats.maxHp)return false
     const engaged=slots.filter(s=>s.unit.alive && s.unit.target===p.id).length
     if(engaged>=f.gather || (gatherUntil && now>=gatherUntil))return false
-    const mob=slots.map(s=>s.unit).filter(a=>eligible(a) && !a.target && a.type==='meadow_wolf' &&
+    const mob=slots.map(s=>s.unit).filter(a=>eligible(a) && !a.target && a.type!=='player' && monsters[a.type].behavior==='aggressive' &&
       !skipped.has(a.id) && distance(a.position,p.position)<=180)
       .sort((a,b)=>score('near',a,p)-score('near',b,p))[0]
     if(!mob)return false

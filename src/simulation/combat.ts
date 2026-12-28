@@ -36,6 +36,7 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  field?:import('./maps.ts').Field
   clock?:()=>number
   invulnerable?:()=>boolean
   ground?:Ground
@@ -62,7 +63,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   session.bindJob(progression.job)
   const skills = options.skills ?? prototypeSkills
   const combo = new Combo(skills)
-  const spawns = createSpawns(session.time)
+  const spawns = createSpawns(session.time,options.field)
   const player = session.player
   player.position = walker.position
   const hero: Fighter = {unit:player,walker,planAt:0}

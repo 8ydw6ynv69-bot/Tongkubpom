@@ -138,3 +138,4 @@
 
 ## 06DEF
 - Five connected fields and configurable Base 60 / Job 40 curves.
+- Added six field populations, boss warnings, AUTO filters, GM spawns and five armor tiers.

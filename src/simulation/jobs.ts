@@ -1,4 +1,4 @@
-import type { Species } from './entities.ts'
+import { profiles,type Species } from './bestiary.ts'
 import type { MapId } from './maps.ts'
 import { activeIds,title,prototypeSkills } from './skills.ts'
 
@@ -9,7 +9,7 @@ import { jobCurve } from './curves.ts'
 export const jobCosts=jobCurve
 export const jobCap=jobCosts.length+1
 export const jobMaximum=jobCosts.reduce((a,b)=>a+b,0)
-const rewards:Record<Species,number>={greenleaf_slime:15,horn_rabbit:25,meadow_wolf:45}
+const rewards:Partial<Record<Species,number>>={greenleaf_slime:15,horn_rabbit:25,meadow_wolf:45}
 export const maxRank=5
 export type Ranks=Record<string,number>
 type Passive='atk'|'matk'|'def'|'maxHp'|'regen'|'aspd'|'maxSp'
@@ -113,7 +113,7 @@ export class Job {
 
   credit(type:Species) {
     if(!this.advanced || !this.required)return
-    this.earned=Math.min(jobMaximum,this.earned+rewards[type])
+    this.earned=Math.min(jobMaximum,this.earned+(rewards[type]??profiles[type].jobExp))
     this.updateLevel()
   }
 

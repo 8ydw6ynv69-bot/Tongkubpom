@@ -158,8 +158,8 @@ export class TownScene extends Phaser.Scene {
       }).setOrigin(.5,1).setDepth(450)
       this.mapObjects.push(portal,label)
     }
-    if (!town) {
-      this.fight = createCombat(this.walker,{
+    if (area.id!=='silverhaven') {
+      this.fight = createCombat(this.walker,{field:area.id,
         ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
         ground:this.ground,session:this.session,report:this.report,progression:this.progression})
       this.battle = battleView(this,this.fight)

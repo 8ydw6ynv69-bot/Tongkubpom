@@ -5,7 +5,7 @@ export {baseCurve as requirements} from './curves.ts'
 import {baseCurve as requirements} from './curves.ts'
 export const levelCap = requirements.length+1
 export const maxTotal = requirements.reduce((sum,n)=>sum+n,0)
-export const rewards:Record<Species,number> = {
+export const rewards:Partial<Record<Species,number>> = {
   greenleaf_slime:25, horn_rabbit:45, meadow_wolf:80,
 }
 
@@ -60,6 +60,6 @@ export class Progression {
     this.rewarded.add(victim)
     onKill?.(victim)
     this.job.credit(victim.type)
-    return this.grant(adjustedExp(rewards[victim.type],monsters[victim.type].level-this.level))
+    return this.grant(adjustedExp(rewards[victim.type]??monsters[victim.type].exp,monsters[victim.type].level-this.level))
   }
 }

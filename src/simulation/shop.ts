@@ -11,6 +11,7 @@ const resale:Record<ItemId,number>={
   small_hp:25,small_sp:40,refinement_stone:150,protection_scroll:2500,
   slime_jelly:3,rabbit_horn:6,wolf_fang:10,
   starter_staff:30,starter_wand:30,starter_throwing:30,starter_cards:30,starter_hammer:30,starter_bow:30,starter_pan:30,
+  bark_mail:100,quartz_mail:200,sun_mail:300,frost_mail:400,dragon_mail:500,
   wooden_sword:30,iron_sword:60,leather_armor:40,silver_ring:50,
 }
 const multiplier:Record<Rarity,number>={

@@ -28,6 +28,9 @@ function starter(job:ClassId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
   return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'?2:1,
     refine,flat:refine==='atk'?{atk:10}:{matk:20},visual:{part:'sword',scale:.9}}
 }
+function mail(level:number):Gear{
+  return {refine:'def',slots:['chest'],level,flat:{def:level,maxHp:level*10},visual:{part:'coat',scale:1.08}}
+}
 export const gear:Partial<Record<ItemId,Gear>>={
   starter_staff:starter('mage','staff', 'matk'),
   starter_wand:starter('priest','wand', 'matk'),
@@ -38,6 +41,11 @@ export const gear:Partial<Record<ItemId,Gear>>={
   starter_pan:starter('cook','pan'),
   wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
   iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},
+  bark_mail:mail(10),
+  quartz_mail:mail(20),
+  sun_mail:mail(30),
+  frost_mail:mail(40),
+  dragon_mail:mail(50),
   leather_armor:{refine:'def',slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
   silver_ring:{slots:['ring1','ring2'],level:1,attributes:{LUK:2}},
 }
