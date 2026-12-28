@@ -71,14 +71,27 @@ export function checkLoadout(loadout:Loadout,who:Wearer):GearError|undefined {
 
 export function bonuses(loadout:Loadout) {
   const attributes:Partial<Attributes>={}, flat:Partial<Derived>={}
+  let speed=0
+  const seen=new Set<string>()
   for(const place of places) {
     const item=loadout[place]
-    if(!item)continue
+    if(!item?.instance || seen.has(item.instance))continue
+    seen.add(item.instance)
     const rule=gear[item.id]!
     for(const k of Object.keys(rule.attributes??{}) as (keyof Attributes)[])
       attributes[k]=(attributes[k]??0)+rule.attributes![k]!
     for(const k of Object.keys(rule.flat??{}) as (keyof Derived)[])
       flat[k]=(flat[k]??0)+rule.flat![k]!
+    const options=item.affixes
+    if(!options)continue
+    for(const key of ['STR','AGI','INT','VIT','WIS','LUK'] as const)
+      if(options[key])attributes[key]=(attributes[key]??0)+options[key]
+    flat.atk=(flat.atk??0)+(options.ATK??0)
+    flat.def=(flat.def??0)+(options.DEF??0)
+    flat.maxHp=(flat.maxHp??0)+(options.HP??0)
+    flat.maxSp=(flat.maxSp??0)+(options.SP??0)
+    flat.crit=(flat.crit??0)+(options.CRIT??0)/100
+    speed+=options.ASPD??0
   }
-  return {attributes,flat}
+  return {attributes,flat,speed}
 }

@@ -15,6 +15,11 @@ const label:Record<keyof Derived,string>={
   atk:'ATK',def:'DEF',maxHp:'MaxHP',maxSp:'MaxSP',crit:'CRIT',flee:'FLEE',
   matk:'MATK',hit:'HIT',aspd:'ASPD',mdef:'MDEF',regen:'SP regen',
 }
+function options(item:Slot) {
+  return Object.entries(item.affixes??{}).map(([key,value])=>
+    key+' +'+value+(key==='ASPD'?'%':key==='CRIT'?' จุดเปอร์เซ็นต์':'')
+  ).join(' · ')
+}
 function difference(before:Derived,after:Derived) {
   const changes:string[]=[]
   for(const key of Object.keys(before) as (keyof Derived)[]){
@@ -47,6 +52,12 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       (label[k as keyof Derived]??k)+' +'+v)
     info.className='gear-info'
     info.innerHTML=`<small>${req.filter(Boolean).join(' · ')}</small><b>${effects.join(' · ')}</b>`
+    const rolls=options(item)
+    if(rolls){
+      const line=document.createElement('small')
+      line.textContent='ออปชัน · '+rolls
+      info.append(line)
+    }
     const level=control.progression.level
     for(const key of worn?[worn]:rule.slots){
       const old=s.equipped[key]
@@ -54,6 +65,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const row=document.createElement('section')
       const caption=document.createElement('small')
       caption.textContent=positions[key]+' · '+(old?items[old.id].name+' · '+old.rarity:'ว่าง')
+      if(!worn && old && options(old))caption.textContent+=' · '+options(old)
       const diff=document.createElement('div')
       const proposed={...s.equipped}
       if(worn)delete proposed[key]
