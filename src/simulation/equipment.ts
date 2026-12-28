@@ -32,6 +32,9 @@ function mail(level:number):Gear{
   return {refine:'def',slots:['chest'],level,flat:{def:level,maxHp:level*10},visual:{part:'coat',scale:1.08}}
 }
 export const gear:Partial<Record<ItemId,Gear>>={
+  starter_dual_daggers:{...starter('assassin','dual_daggers'),level:50,hands:2,flat:{atk:24}},
+  starter_dagger:{...starter('gambler','dagger','matk'),level:50,flat:{matk:30}},
+  starter_gun:{...starter('gunner','gun'),level:50,hands:2,flat:{atk:24}},
   starter_staff:starter('mage','staff', 'matk'),
   starter_wand:starter('priest','wand', 'matk'),
   starter_throwing:starter('clown','throwing'),

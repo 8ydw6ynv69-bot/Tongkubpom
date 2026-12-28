@@ -13,7 +13,7 @@ interface Definition {
   recovery?:{resource:'hp'|'sp',amount:number}
 }
 export type ItemId = typeof armor[number]| CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
-  'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
+  'starter_dual_daggers'|'starter_dagger'|'starter_gun'|'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
   slime_card:{name:cards.slime_card.name,category:'card',rarity:'Rare'},
@@ -27,6 +27,9 @@ export const items:Record<ItemId,Definition>={
   wolf_fang:{name:'Wolf Fang',category:'material',rarity:'Common'},
   small_hp:{name:'Small HP Potion',category:'consumable',rarity:'Common',recovery:{resource:'hp',amount:100}},
   small_sp:{name:'Small SP Potion',category:'consumable',rarity:'Common',recovery:{resource:'sp',amount:30}},
+  starter_dual_daggers:{name:'Twin Daggers',category:'equipment',rarity:'Common'},
+  starter_dagger:{name:'Dealer Dagger',category:'equipment',rarity:'Common'},
+  starter_gun:{name:'Field Musket',category:'equipment',rarity:'Common'},
   starter_staff:{name:'Apprentice Staff',category:'equipment',rarity:'Common'},
   starter_wand:{name:'Dawn Wand',category:'equipment',rarity:'Common'},
   starter_throwing:{name:'Throwing Knives',category:'equipment',rarity:'Common'},

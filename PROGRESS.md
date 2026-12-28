@@ -328,3 +328,5 @@ Final regression after 099295b and 494d578 · Isolated loose loot by field, kept
 # Phase 06G · Advanced classes
 
 1 · From main cdacdd5. Confirmed Silverhaven advancement for 16 paths at Base 50. Gambler supersedes Jester per 06G. Optional second record in v7 preserves the first tree, EXP and points. Provisional advanced curve extends the original costs by 70 per level through 50. Strict typecheck and 24 targeted tests passed. Pending combat kits, equipment, AUTO, GM and touch checks.
+
+2 · After 5a55666. All 48 actives and 32 passives, weapon checks, class rates, dual daggers, dagger and gun definitions, existing effects and optional Swordmaster/Gambler chains. Provisional 110/115/120% of template attack or heal, 115% of template buffs. Assassin STR/AGI ATK rates 3.2/2.4 throwing and 4.1/1.5 dual. Gambler INT/AGI MATK 4/1.6. Strict typecheck and 62 targeted tests passed with seeded equipment rolls. Pending sustained combat, combo timing and weapon swap playtests.

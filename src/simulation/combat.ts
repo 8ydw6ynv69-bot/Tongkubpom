@@ -129,6 +129,15 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     return null
   }
 
+  function equippedSkill(id:string){
+    const skill=skills.get(id)
+    if(skill && progression.job.profile.id==='assassin' && player.stats.range===36 &&
+       (id==='shadow_edge'||progression.job.first?.unlocked(id)) && skill.target!=='self'){
+      return {...skill,range:36,delivery:'melee' as const}
+    }
+    return skill
+  }
+
   function request(skill:SkillDefinition) {
     const target = skill.target==='self' ? player : selected()?.unit
     const error = validate(target,skill)
@@ -178,7 +187,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if(approach || buffered || execution || player.impactAt!==null || now<session.unlockAt)return !!execution
     const preferred=config.combo ? combo.current?.next.id : undefined
     function available(id:string) {
-      const skill=skills.get(id)
+      const skill=equippedSkill(id)
       if(!skill || validate(target,skill))return false
       if(skill.damageType==='healing')return player.hp<player.stats.maxHp &&
         (config.farm.conditions.length>0 || player.hp<=player.stats.maxHp*.7)
@@ -245,7 +254,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         return true
       }
       case 'cast': {
-        const skill = skills.get(c.skill)
+        const skill=equippedSkill(c.skill)
         return skill ? request(skill) : reject('unknownSkill')
       }
       default: return reject('invalid')
@@ -268,7 +277,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function hit(a:Actor, b:Actor, skill?:SkillDefinition,secondary=false) {
     const critical = a===player && criticalHit(session.stats.crit,random)
     const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
-    const byWeapon=!skill || progression.job.profile.id==='clown'
+    const byWeapon=!skill || progression.job.profile.id==='clown' || progression.job.profile.id==='gambler'
     const magical=a===player && (byWeapon ?
       (attackProfile(session.equipped)?.attack??progression.job.profile.power)==='matk' :
       skill.damageType==='magical')

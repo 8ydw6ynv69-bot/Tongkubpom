@@ -2,7 +2,7 @@ import { profiles,type Species } from './bestiary.ts'
 import type { MapId } from './maps.ts'
 import { activeIds,title,prototypeSkills } from './skills.ts'
 
-import { classes, paths, careers, firstJob,type ClassId } from './classes.ts'
+import { classes, paths, careers, firstJob,type CareerId } from './classes.ts'
 export { classes }
 export const jobHall={x:-127,y:15}
 import { advancedCurve, jobCurve } from './curves.ts'
@@ -15,7 +15,23 @@ export const maxRank=5
 export type Ranks=Record<string,number>
 type Passive='atk'|'matk'|'def'|'maxHp'|'regen'|'aspd'|'maxSp'
 type Bonus=[string,Passive,number]
-const passives:Record<Exclude<ClassId,'beginner'>,[Bonus,Bonus]>={
+const passives:Record<Exclude<CareerId,'beginner'>,[Bonus,Bonus]>={
+  defender:[['steel_wall','def',7],['endurance','maxHp',6]],
+  renegade:[['outlaw_grit','atk',5],['restless','aspd',3]],
+  swordmaster:[['blade_flow','aspd',4],['keen_edge','atk',4]],
+  berserker:[['rage','atk',6],['thick_hide','maxHp',4]],
+  fire_wizard:[['combustion','matk',6],['kindling','maxSp',4]],
+  ice_wizard:[['permafrost','def',6],['cold_focus','matk',4]],
+  apostle:[['grace','regen',8],['devotion','maxSp',6]],
+  templar:[['holy_armor','def',6],['zeal','maxHp',5]],
+  assassin:[['sleight','aspd',5],['lethality','atk',4]],
+  gambler:[['card_sharp','matk',5],['fast_deal','aspd',4]],
+  artisan:[['steel_frame','def',5],['fine_tools','atk',4]],
+  demolitionist:[['explosives','atk',5],['deep_pockets','maxSp',6]],
+  archer:[['bowcraft','atk',4],['rapid_draw','aspd',4]],
+  gunner:[['ballistics','atk',6],['reload','aspd',2]],
+  chef:[['balanced_diet','maxHp',5],['refreshment','regen',7]],
+  food_fighter:[['big_appetite','maxHp',6],['pan_mastery','atk',4]],
   warrior:[['sword_mastery','atk',3],['battle_focus','aspd',2]],
   knight:[['fortitude','maxHp',4],['plate_training','def',6]],
   mage:[['arcana','matk',4],['mana_pool','maxSp',5]],
@@ -31,14 +47,14 @@ function build(id:keyof typeof passives){
   const active=activeIds(id)
   active.forEach((key,i)=>{
     const skill=prototypeSkills.get(key)!
-    tree[key]={name:skill.name.en,level:skill.level,step:skill.boost?4:15+i*5,requires:active[i-1]}
+    tree[key]={name:skill.name.en,level:skill.level,step:skill.boost?4:15+i*5,requires:id==='assassin' && i===2?active[0]:active[i-1]}
   })
   passives[id].forEach(([key,stat,step],i)=>tree[key]={name:title(key),level:2+i*2,step,stat})
   const ids=[...active,...passives[id].map(([key])=>key)]
   const free=Object.freeze(Object.fromEntries(ids.map((key,i)=>[key,i?0:1])))
-  return {ids,free,active,cap:jobCap}
+  return {ids,free,active,cap:paths.some(p=>p.id===id)?advancedCurve.length+1:jobCap}
 }
-const kits=new Map(classes.map(c=>[c.id,build(c.id==='beginner'?'warrior':c.id)]))
+const kits=new Map(careers.map(c=>[c.id,build(c.id==='beginner'?'warrior':c.id)]))
 const warrior=kits.get('warrior')!
 export const {ids,free}=warrior
 export function points(level:number,ranks:Ranks,kit=warrior) {
@@ -79,7 +95,7 @@ export class Job {
   get exp(){return this.total-this.costs.slice(0,Math.max(0,this.level-1)).reduce((a,b)=>a+b,0)}
   private selected:typeof careers[number]=classes[0]
   get kit(){
-    return 'parent' in this.selected ? {ids:[] as string[],active:[] as string[],free:{} as Ranks,cap:50} : kits.get(this.selected.id)!
+    return kits.get(this.selected.id)!
   }
   get profile(){return this.selected}
   get warrior(){return this.profile.id==='warrior'}

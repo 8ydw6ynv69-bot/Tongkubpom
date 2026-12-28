@@ -1,4 +1,4 @@
-import { checkLoadout,wearer,type Position } from './equipment.ts'
+import { gear,checkLoadout,wearer,type Position } from './equipment.ts'
 import type { Inventory,Slot } from './items.ts'
 import type { Job, Ranks } from './jobs.ts'
 import { derive, initial, keys, validAllocation, type Attributes } from './status.ts'
@@ -123,7 +123,9 @@ export class Session {
     this.allocation=Object.freeze({...values})
     this.derived=derive(values,this.job,this.equipped)
     const p=this.player
-    p.stats={...p.stats,...this.derived,range:this.job?.profile.range??36}
+    const hand=this.equipped.mainHand
+    const range=hand && gear[hand.id]?.weapon==='dual_daggers'?36:this.job?.profile.range??36
+    p.stats={...p.stats,...this.derived,range}
     p.hp=Math.min(p.hp,p.stats.maxHp)
     p.sp=Math.min(p.sp,p.stats.maxSp)
   }

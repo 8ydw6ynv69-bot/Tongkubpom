@@ -34,6 +34,22 @@ const beginner:Rates = {
 }
 const classes = {
   beginner,
+  defender:{...beginner,VIT:{...beginner.VIT,maxHp:36,def:1.6}},
+  renegade:{...beginner,STR:{atk:3.6,maxHp:4}},
+  swordmaster:{...beginner,AGI:{...beginner.AGI,atk:1.6,aspd:.032}},
+  berserker:{...beginner,STR:{atk:4.2,maxHp:3}},
+  fire_wizard:{...beginner,INT:{...beginner.INT,matk:4.3,maxSp:2}},
+  ice_wizard:{...beginner,INT:{...beginner.INT,matk:3.8,def:.4,maxSp:3}},
+  apostle:{...beginner,WIS:{...beginner.WIS,matk:1.4,healing:2,regen:.04}},
+  templar:{...beginner,VIT:{...beginner.VIT,matk:1,maxHp:32}},
+  assassin:{...beginner,AGI:{...beginner.AGI,aspd:.034}},
+  gambler:{...beginner,INT:{...beginner.INT,matk:4},AGI:{...beginner.AGI,matk:1.6,aspd:.032}},
+  artisan:{...beginner,STR:{atk:3.7,maxHp:5,def:.4}},
+  demolitionist:{...beginner,STR:{atk:4,maxHp:2},INT:{...beginner.INT,atk:1}},
+  archer:{...beginner,AGI:{...beginner.AGI,atk:2.5,hit:3}},
+  gunner:{...beginner,STR:{atk:3.9,maxHp:2},AGI:{...beginner.AGI,atk:1.5}},
+  chef:{...beginner,VIT:{...beginner.VIT,atk:1,healing:1,maxHp:30}},
+  food_fighter:{...beginner,VIT:{...beginner.VIT,atk:1.7,maxHp:32}},
   knight:{...beginner,VIT:{...beginner.VIT,maxHp:30,def:1.3}},
   mage:{...beginner,INT:{...beginner.INT,matk:3.6,maxSp:2}},
   priest:{...beginner,WIS:{...beginner.WIS,matk:1,regen:.03},INT:{...beginner.INT,healing:2}},
@@ -59,7 +75,13 @@ export function attackProfile(worn:Loadout):WeaponProfile|undefined {
 
 export function scaling(job?:Job,worn:Loadout={}) {
   const id=job?.profile.id??'beginner'
-  const rates:Rates={...classes[job && 'parent' in job.profile ? job.profile.parent : job?.profile.id as keyof typeof classes ?? 'beginner']}
+  const rates:Rates={...classes[id]}
+  if(id==='assassin'){
+    const dual=worn.mainHand && gear[worn.mainHand.id]?.weapon==='dual_daggers'
+    rates.STR={...rates.STR,atk:dual?4.1:3.2}
+    rates.AGI={...rates.AGI,atk:dual?1.5:2.4}
+    return {id,rates}
+  }
   const profile=attackProfile(worn)
   if(profile)for(const key of keys) {
     if(profile.rates[key])rates[key]={...rates[key],...profile.rates[key]}
