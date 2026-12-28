@@ -36,6 +36,7 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  quests?:import('./quests.ts').QuestBook
   field?:import('./maps.ts').Field
   clock?:()=>number
   invulnerable?:()=>boolean
@@ -54,7 +55,10 @@ export const bufferSeconds = .4
 
 export function createCombat(walker: ReturnType<typeof createWalker>, options:Options = {}) {
   const ground=options.ground ?? new Ground()
-  const spawnLoot=(victim:Actor)=>ground.drop(victim,options.dropRandom ?? Math.random)
+  const spawnLoot=(victim:Actor)=>{
+    if(victim.type!=='player')options.quests?.killed(options.field??'greenleaf_meadow',victim.type)
+    ground.drop(victim,options.dropRandom ?? Math.random)
+  }
   const receipts:Receipt[]=[]
   let pickup:Pile|undefined
   const session = options.session ?? new Session()

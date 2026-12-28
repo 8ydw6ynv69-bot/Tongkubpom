@@ -471,7 +471,7 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   color:#ffe9a7; background:#142636ed; padding:5px 10px; text-align:center; border-radius:6px;
   font:bold 13px system-ui; pointer-events:none;
 }
-:is(#smith,#shop,#warehouse),#bag {
+:is(#guild,#smith,#shop,#warehouse),#bag {
   pointer-events:auto; color:#fff1c7; border:2px solid #ebbf74; border-radius:12px;
   background:linear-gradient(#223249,#111c2a); padding:8px 12px 12px;
   width:min(676px,calc(100% - var(--left) - env(safe-area-inset-right,0px) - var(--gap)));
@@ -479,11 +479,11 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   font:14px system-ui; touch-action:pan-y;
 }
 #bag[open] { display:flex; flex-direction:column; gap:6px; }
-:is(#smith,#shop,#warehouse)::backdrop,#bag::backdrop { background:#06101c80; }
+:is(#guild,#smith,#shop,#warehouse)::backdrop,#bag::backdrop { background:#06101c80; }
 #bag header,#filters { display:flex; align-items:center; gap:5px; }
 #bag header strong { font-size:17px; margin-right:auto; }
 #wallet { color:#ffda86; margin-right:6px; }
-:is(#smith,#shop,#warehouse) button,#bag button {
+:is(#guild,#smith,#shop,#warehouse) button,#bag button {
   min-height:44px; min-width:44px; border:1px solid #637891; border-radius:7px;
   color:#ffedc1; background:#263c54; font:bold 14px system-ui; cursor:pointer;
 }
@@ -532,18 +532,18 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   #detail { padding:6px; }
 }
 
-:is(#smith,#shop,#warehouse) { width:min(430px,86vw); height:fit-content; overflow:auto; max-height:90dvh; }
-:is(#smith,#shop,#warehouse)[open] { display:grid; gap:6px; grid-template-columns:minmax(0,1fr); }
-:is(#smith,#shop,#warehouse) header { display:flex; align-items:center; justify-content:space-between; font-size:17px; }
-:is(#smith,#shop,#warehouse) select { width:100%; min-height:44px; background:#263c54; color:#fff1c7; font:16px system-ui; }
-:is(#smith,#shop,#warehouse) section { line-height:1.55; }
+:is(#guild,#smith,#shop,#warehouse) { width:min(430px,86vw); height:fit-content; overflow:auto; max-height:90dvh; }
+:is(#guild,#smith,#shop,#warehouse)[open] { display:grid; gap:6px; grid-template-columns:minmax(0,1fr); }
+:is(#guild,#smith,#shop,#warehouse) header { display:flex; align-items:center; justify-content:space-between; font-size:17px; }
+:is(#guild,#smith,#shop,#warehouse) select { width:100%; min-height:44px; background:#263c54; color:#fff1c7; font:16px system-ui; }
+:is(#guild,#smith,#shop,#warehouse) section { line-height:1.55; }
 #smith small { display:block; color:#bad3e5; }
-:is(#smith,#shop,#warehouse) output { color:#ffda86; min-height:1.5em; }
+:is(#guild,#smith,#shop,#warehouse) output { color:#ffda86; min-height:1.5em; }
 #smith #refine { background:#235b60; border-color:#9debd6; }
 #smith #refine:disabled { opacity:.6; }
-:is(#smith,#shop,#warehouse) label { min-height:44px; align-content:center; cursor:pointer; }
+:is(#guild,#smith,#shop,#warehouse) label { min-height:44px; align-content:center; cursor:pointer; }
 #smith input { width:20px; height:20px; vertical-align:middle; }
-:is(#smith,#shop,#warehouse) output:empty { display:none; }
+:is(#guild,#smith,#shop,#warehouse) output:empty { display:none; }
 
 :is(#shop,#warehouse) nav { display:flex; gap:6px; }
 :is(#shop,#warehouse) nav button { flex:1; }
@@ -561,3 +561,6 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #preferences form input { font-size:16px; padding:6px; min-width:0; flex:1; }
 #profiles button:first-child { overflow-wrap:anywhere; text-align:left; color:#91eddf; }
 #report { white-space:pre-line; }
+#objective { font: bold 11px system-ui; color:#9debd6; }
+#guild button:disabled { opacity:.65; }
+#guild section { white-space:pre-line; }

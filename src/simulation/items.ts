@@ -384,6 +384,22 @@ export class Inventory {
     }}
   }
 
+  turnIn(id:ItemId,quantity:number){
+    if(items[id]?.category!=='material'||!Number.isSafeInteger(quantity)||quantity<1)return false
+    const stacks=this.content.filter(s=>s.id===id&&!s.locked)
+    if(stacks.reduce((n,s)=>n+s.quantity,0)<quantity)return false
+    for(const stack of stacks){
+      const used=Math.min(quantity,stack.quantity)
+      stack.quantity-=used
+      quantity-=used
+      if(!quantity)break
+    }
+    this.content=this.content.filter(s=>s.quantity>0)
+    this.recover()
+    this.revision++
+    return true
+  }
+
   deposit(amount:number) {
     if(!Number.isSafeInteger(amount) || amount<=0 || !Number.isSafeInteger(this.wallet+amount))return false
     this.wallet+=amount
