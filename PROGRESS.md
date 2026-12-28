@@ -194,3 +194,11 @@ B · Mobile test panel, committed reloads for validated edits, travel, refill, s
 Rollback fdf0d227f1ab81f9af2f2a6d9a842e9409d42f8a matched origin/main. A · Weighted equipment generation, retained pile tiers, Rare+ receipts and backward-compatible v7 slot validation. All 24 focused tests and strict type checking passed.
 
 B · Colored ground labels, inventory and equipped details, GM Random or fixed tier selector. All 135 tests, strict type check and production and protected preview builds passed with existing chunk warning. No lint script. Chromium touch emulation at 844×390 confirmed a GM Divine Silver Ring retained its tier and LUK +2 after reload. Normal assets exclude GM controls and test database. Physical testing pending.
+
+# Phase 04C.2 · Random options
+
+Rollback 4cf72fe2c2d73ba9aade65af418f21a9859596cf matched origin/main and passed 135 baseline tests.
+
+A · 0f6905de846fcf2dafa92cfa35b7fb7d9bfa0f5b added slot pools, per-instance generation, v7 validation and centralized stats. Strict type checking and 34 focused tests passed. Legacy gear remains unchanged.
+
+B · Inventory, worn details and replacement comparisons show options. All 139 tests, strict type check and both builds passed with the existing chunk size warning. No lint script. Production assets exclude GM controls and the test database name. Chromium touch emulation at 844×390 and 1024×768 verified protected-build Divine ring grants, six options, comparison and equipped reload. Physical device checks pending. Stopped before 04D.1.
