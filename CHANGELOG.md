@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 07A · Visual foundation preparation
+
+- Added the [renderer audit and HD asset production plan](ART_DIRECTION.md), proposed mobile budgets and pending device checks. Documentation only.
+
 ## Phase 06G · Advanced classes
 
 - Confirm a permanent second job at Silverhaven Job Hall from Base Lv.50. All 16 paths retain first-job skills and use a separate Lv.1–50 tree in v7 saves.
