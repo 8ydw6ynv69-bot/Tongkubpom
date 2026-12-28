@@ -1,3 +1,4 @@
+import {Pets,type PetSave} from "./simulation/pets.ts"
 import { QuestBook,type Journal } from './simulation/quests.ts'
 import { wearer } from './simulation/equipment.ts'
 import { Inventory } from './simulation/items.ts'
@@ -13,7 +14,7 @@ export const minZoom = 0.8
 export const maxZoom = 2
 export const clampZoom = (value: number) => Math.max(minZoom, Math.min(maxZoom, value))
 const defaults = { version: 1, position: spawn, zoom: 1 }
-type Save = typeof defaults & { journal?:Journal, map?: MapId, inventory?:ReturnType<Inventory['snapshot']>, job?:JobSave, characterId?:string, auto?:Config, attributes?:Attributes, progression?:ReturnType<Progression['snapshot']> }
+type Save = typeof defaults & { pets?:PetSave, journal?:Journal, map?: MapId, inventory?:ReturnType<Inventory['snapshot']>, job?:JobSave, characterId?:string, auto?:Config, attributes?:Attributes, progression?:ReturnType<Progression['snapshot']> }
 export interface Settings {
   saved: Save
   write(value: Save, done?:(ok:boolean)=>void): void
@@ -39,6 +40,7 @@ export function validateSave(value: unknown): Save {
   }
   const {characterId,job,journal}=value as Save
   if(version===7&&journal)saved.journal=new QuestBook(journal).snapshot()
+  if(version===7 && (value as Save).pets!==undefined)saved.pets=new Pets((value as Save).pets).snapshot()
   if(typeof characterId==='string' && characterId.length>0)saved.characterId=characterId
   if(version>=2 && auto && validConfig(auto))saved.auto=copyConfig(auto)
   if(version>=5 && saved.progression) {

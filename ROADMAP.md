@@ -50,3 +50,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07C.7 — Craftsman and Hunter HD
 
 [Craftsman ART-013 and Hunter ART-014](docs/CHARACTERS.md#craftsman-and-hunter-male-lv10--07c7) bring the total to seven HD packs including Beginner. Review hammer overlap, bow draw, mirrored accessories, frame pacing and sustained Auto Farm on physical iPhone and iPad Safari. Stop at 07C.7.
+
+## Phase 07D.1 — Pet System Part 1
+
+[Pet foundation](docs/PETS.md) covers eggs, active care, combat EXP, branching growth, Status bonuses, a temporary follower and Auto Feeding. Physical iPhone and iPad Safari review remains pending. Stop at 07D.1.

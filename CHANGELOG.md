@@ -1,3 +1,7 @@
+## 07D.1 · Pet System Part 1
+
+Open **กระเป๋า → สัตว์เลี้ยง** to hatch two Mist eggs, switch companions, feed them and preview branching evolutions. Active companions earn combat EXP and grant a small bonus while fed. Auto Farm can feed from unlocked materials above a reserve and report consumption. Earlier saves receive the same eggs as new characters.
+
 ## 07C.7 · Craftsman and Hunter HD
 
 Craftsman now swings a separate hammer and Hunter draws a bow in eight directions. Arrows launch from the equipped bow. Both jobs have a portrait and live equipment preview. Manual combat and Auto Farm share the same poses. Existing saves, stats, skills and progression are unchanged.

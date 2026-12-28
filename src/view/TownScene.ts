@@ -1,3 +1,5 @@
+import {petHud} from './PetHud.ts'
+import {petView} from './PetView.ts'
 import { releaseProfile, timedRecovery } from '../character/casting.ts'
 import { groundShadow } from './shadow.ts'
 import { hdAction } from '../character/assets.ts'
@@ -64,6 +66,8 @@ export class TownScene extends Phaser.Scene {
   private progression:Progression
   private grounds=new Map<MapId,Ground>()
   private ground:Ground
+  private companion!:ReturnType<typeof petView>
+  private pets!:ReturnType<typeof petHud>
   private bagHud!:ReturnType<typeof inventoryHud>
   private session:Session
   private career!:ReturnType<typeof jobHud>
@@ -103,10 +107,10 @@ export class TownScene extends Phaser.Scene {
     this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
     const owner=wearer(this.progression.level,this.progression.job.profile.id,settings.saved.attributes??initial)
     this.ground=new Ground(Inventory.restore(settings.saved.inventory,Date.now(),owner))
-    this.session=new Session(this.progression.level,settings.saved.attributes,this.ground.bag)
+    this.session=new Session(this.progression.level,settings.saved.attributes,this.ground.bag,settings.saved.pets)
     this.session.bindJob(this.progression.job)
     this.save = createAutosave(value=>{
-      const record=characterSave(value,this.preferences,this.progression,this.session.attributes,this.ground.bag)
+      const record=characterSave({...value,pets:this.session.pets.snapshot()},this.preferences,this.progression,this.session.attributes,this.ground.bag)
       if(this.characterId)record.characterId=this.characterId
       record.journal=this.quests.snapshot()
       settings.write(record)
@@ -261,10 +265,12 @@ export class TownScene extends Phaser.Scene {
     this.loading = true
     this.fight?.leave()
     this.status.close()
+    this.pets.close()
+    this.companion.hide()
     this.bagHud.close()
     this.career.close()
     if (defeated) {
-      this.session = new Session(this.progression.level,this.session.attributes,this.ground.bag)
+      this.session = new Session(this.progression.level,this.session.attributes,this.ground.bag,this.session.pets.snapshot())
       this.session.bindJob(this.progression.job)
     }
     this.battle?.destroy()
@@ -334,6 +340,8 @@ export class TownScene extends Phaser.Scene {
       this.save.changed(this.walker.position,this.zoom,this.area)
       this.save.flush()
     }
+    this.companion=petView(this)
+    this.pets=petHud(()=>this.session.pets,this.ground.bag,()=>this.loading,saveSettings)
     this.refreshAuto = autoHud(()=>this.fight,this.preferences,saveSettings)
     this.status=statusHud(this.progression,()=>this.session,
       ()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat),saveSettings)
@@ -348,7 +356,7 @@ export class TownScene extends Phaser.Scene {
       // Drain older movement saves and freeze simulation until IndexedDB commits.
       this.save.flush()
       this.loading=true
-      const record=characterSave({version:7,journal:this.quests.snapshot(),map:this.area,position:this.walker.position,
+      const record=characterSave({version:7,pets:this.session.pets.snapshot(),journal:this.quests.snapshot(),map:this.area,position:this.walker.position,
         zoom:this.zoom,characterId:this.characterId},this.preferences,this.progression,
         this.session.attributes,this.ground.bag)
       if(claim){
@@ -546,7 +554,7 @@ export class TownScene extends Phaser.Scene {
         ready:()=>!this.loading, pause:()=>this.controller.reset(),
         fight:()=>this.fight, session:()=>this.session, bag:this.ground.bag,
         travel:to=>this.travel(to,maps[to].spawn), save:saveSettings,
-        snapshot:()=>characterSave({version:7,journal:this.quests.snapshot(),map:this.area,position:this.walker.position,
+        snapshot:()=>characterSave({version:7,pets:this.session.pets.snapshot(),journal:this.quests.snapshot(),map:this.area,position:this.walker.position,
           zoom:this.zoom,characterId:this.characterId},this.preferences,this.progression,
           this.session.attributes,this.ground.bag),
         write:this.settings.write,
@@ -577,6 +585,8 @@ export class TownScene extends Phaser.Scene {
     for(const ground of this.grounds.values()){
       if(ground!==this.ground)ground.advance(Math.min(.5,delta/1000))
     }
+    let combatChanged=false
+    const petRevision=this.session.pets.revision
     const before = this.walker.position
     const input = this.controller.read()
     if (this.fight) {
@@ -590,10 +600,8 @@ export class TownScene extends Phaser.Scene {
       if(total!==this.progression.total || beforeJob!==this.progression.job.total) {
         this.showProgress(this.progression.total-total,this.progression.level>level)
       }
-      if(total!==this.progression.total || beforeJob!==this.progression.job.total || beforeQuest!==this.quests.revision || bagRevision!==this.ground.bag.revision){
-        this.save.changed(this.walker.position,this.zoom,this.area)
-        this.save.flush()
-      }
+      combatChanged=total!==this.progression.total || beforeJob!==this.progression.job.total ||
+        beforeQuest!==this.quests.revision || bagRevision!==this.ground.bag.revision
 
       this.battle!.update()
       this.player.alpha=this.battle!.hero.alpha
@@ -605,7 +613,13 @@ export class TownScene extends Phaser.Scene {
       this.session.advance(Math.min(.5,delta/1000))
       this.walker.update(input, delta / 1000)
     }
+    if(combatChanged || petRevision!==this.session.pets.revision){
+      this.save.changed(this.walker.position,this.zoom,this.area)
+      this.save.flush()
+    }
+    this.companion.update(this.session.pets.active,this.walker.position,time,delta)
     if(time-this.lastHud>=125) {
+      this.pets.refresh()
       this.lastHud=time
       if(this.fight)this.refreshAuto()
       this.refreshQuest()

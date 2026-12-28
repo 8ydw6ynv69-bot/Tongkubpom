@@ -98,7 +98,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const proposed={...s.equipped}
       if(worn)delete proposed[key]
       else proposed[key]=item
-      diff.textContent=difference(s.stats,derive(s.attributes,control.progression.job,proposed))
+      diff.textContent=difference(s.stats,derive(s.attributes,control.progression.job,proposed,s.pets.bonus))
       const b=document.createElement('button')
       b.dataset.move=key
       b.textContent=worn?'ถอด':old?'สลับ · '+positions[key]:'สวม · '+positions[key]

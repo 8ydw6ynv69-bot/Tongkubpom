@@ -207,7 +207,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       const {gold,quantities,rare}=auto.report
       const list=Object.entries(quantities).map(([id,n])=>items[id as ItemId].name+' ×'+n).join(' · ')
       const history=rare.map(id=>items[id].name).join(', ')
-      const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.\nJob EXP +${jobExp} · Job Lv. +${jobLevels} · ≈ ${jobPerHour} Job EXP/ชม.\nยา HP ×${hpUsed} · SP ×${spUsed} · พ่ายแพ้ ${deaths}\nGold สุทธิ ${gold} · ซื้อยา ${spent} · ${list || "ยังไม่มีของ"}\nRare · ${history || "—"}`
+      const summary=`${status} · ${duration} · กำจัด ${kills} · ≈ ${rate}/ชม.\nLv.${startLevel} → ${level} (+${levels}) · +${exp} EXP · ≈ ${expPerHour} EXP/ชม.\nJob EXP +${jobExp} · Job Lv. +${jobLevels} · ≈ ${jobPerHour} Job EXP/ชม.\nยา HP ×${hpUsed} · SP ×${spUsed} · พ่ายแพ้ ${deaths}\nGold สุทธิ ${gold} · ซื้อยา ${spent} · ${list || "ยังไม่มีของ"}\nให้อาหาร ×${auto.report.feeds} · ${Object.entries(auto.report.foodUsed).map(([id,n])=>items[id as ItemId].name+" ×"+n).join(", ")}\nRare · ${history || "—"}`
       if(summary!==previousReport)report.textContent=previousReport=summary
     }
   }

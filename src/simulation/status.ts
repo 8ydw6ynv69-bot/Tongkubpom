@@ -89,12 +89,12 @@ export function scaling(job?:Job,worn:Loadout={}) {
   return {id,rates}
 }
 
-export function derive(a:Attributes,job?:Job,worn:Loadout={}):Derived {
+export function derive(a:Attributes,job?:Job,worn:Loadout={},pet:Partial<Derived>={}):Derived {
   const {attributes,flat,speed,hpPercent}=bonuses(worn)
   const {rates}=scaling(job,worn)
   const result={...base}
   for(const key of Object.keys(base) as (keyof Derived)[]) {
-    let value=base[key]+(flat[key]??0)
+    let value=base[key]+(flat[key]??0)+(pet[key]??0)
     for(const k of keys)value+=(a[k]-1+(attributes[k]??0))*(rates[k][key]??0)
     result[key]=Math.round(value*10000)/10000
   }

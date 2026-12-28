@@ -397,6 +397,10 @@ export class Inventory {
     }}
   }
 
+  available(id:ItemId){
+    return this.content.reduce((n,s)=>n+(s.id===id && !s.locked?s.quantity:0),0)
+  }
+
   turnIn(id:ItemId,quantity:number){
     if(items[id]?.category!=='material'||!Number.isSafeInteger(quantity)||quantity<1)return false
     const stacks=this.content.filter(s=>s.id===id&&!s.locked)

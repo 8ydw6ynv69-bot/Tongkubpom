@@ -296,6 +296,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         for (const s of spawns.slots) if (s.unit.alive) stop(s)
       } else {
         if(a===player) {
+          session.pets.killed()
           auto.killed(b,progression.reward(a,b,spawnLoot),secondary)
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
@@ -345,7 +346,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   }
 
   function simulate(input: Point) {
-    session.advance(tick)
+    session.advance(tick,auto.running?auto.report:undefined)
     now = session.time
     ground.advance(tick)
     combo.expire(now)

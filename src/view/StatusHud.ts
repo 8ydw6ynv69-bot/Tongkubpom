@@ -41,11 +41,13 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
     return {key,help,minus,plus,value:row.querySelector('output')!}
   })
 
+  let petRevision=-1
   function render(confirm=false) {
     lastLevel=progression.level
     lastBusy=locked()
     confirming=confirm && !lastBusy
     const session=current()
+    petRevision=session.pets.revision
     const left=remaining(lastLevel,draft)
     const available=remaining(lastLevel,session.attributes)
     budget.textContent='Lv.'+lastLevel+' · แต้มคงเหลือ '+left
@@ -66,7 +68,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
       minus.disabled=!changed
       plus.disabled=left===0
     }
-    const next=derive(draft,progression.job,session.equipped)
+    const next=derive(draft,progression.job,session.equipped,session.pets.bonus)
     stats.replaceChildren()
     for(const key of Object.keys(labels) as (keyof Derived)[]) {
       const row=document.createElement('div')
@@ -101,7 +103,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
       lastAvailable=available
       open.textContent=available ? 'สถานะ +'+available : 'สถานะ'
     }
-    if(panel.open && (lastLevel!==progression.level || lastBusy!==locked()))render()
+    if(panel.open && (lastLevel!==progression.level || lastBusy!==locked() || petRevision!==current().pets.revision))render(confirming)
   }
   open.onclick=()=>{
     selected=undefined
