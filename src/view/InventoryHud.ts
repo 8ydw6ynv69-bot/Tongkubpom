@@ -5,10 +5,11 @@ import type { Actor } from '../simulation/entities.ts'
 import type { Receipt } from '../simulation/loot.ts'
 
 const icons:Record<ItemId,string>={
+  slime_card:'SC',rabbit_card:'RC',wolf_card:'WC',
   protection_scroll:'PS',refinement_stone:'RS',small_hp:'HP',small_sp:'SP',slime_jelly:'SJ',wolf_fang:'WF',rabbit_horn:'RH',
   iron_sword:'IS',wooden_sword:'WS',silver_ring:'SR',leather_armor:'LA',
 }
-const categories={all:'ทั้งหมด',equipment:'อุปกรณ์',consumable:'ยา',material:'วัตถุดิบ'}
+const categories={all:'ทั้งหมด',card:'การ์ด',equipment:'อุปกรณ์',consumable:'ยา',material:'วัตถุดิบ'}
 
 export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:GearControls) {
   const panel=document.querySelector<HTMLDialogElement>('#bag')!

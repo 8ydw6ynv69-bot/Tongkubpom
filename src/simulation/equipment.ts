@@ -1,3 +1,4 @@
+import { cards } from './cards.ts'
 import type { ItemId, Slot } from './items.ts'
 import type { Attributes, Derived } from './status.ts'
 
@@ -110,7 +111,7 @@ export function checkLoadout(loadout:Loadout,who:Wearer):GearError|undefined {
 
 export function bonuses(loadout:Loadout) {
   const attributes:Partial<Attributes>={}, flat:Partial<Derived>={}
-  let speed=0
+  const totals={ASPD:0,MaxHP:0,CRIT:0}
   const seen=new Set<string>()
   for(const place of places) {
     const item=loadout[place]
@@ -122,6 +123,11 @@ export function bonuses(loadout:Loadout) {
     const base=baseStats(item)
     for(const k of Object.keys(base) as (keyof Derived)[])
       flat[k]=(flat[k]??0)+base[k]!
+    for(const id of item.sockets??[]){
+      if(!id)continue
+      const {stat,amount}=cards[id]
+      totals[stat]+=amount
+    }
     const options=item.affixes
     if(!options)continue
     for(const key of ['STR','AGI','INT','VIT','WIS','LUK'] as const)
@@ -131,7 +137,8 @@ export function bonuses(loadout:Loadout) {
     flat.maxHp=(flat.maxHp??0)+(options.HP??0)
     flat.maxSp=(flat.maxSp??0)+(options.SP??0)
     flat.crit=(flat.crit??0)+(options.CRIT??0)/100
-    speed+=options.ASPD??0
+    totals.ASPD+=options.ASPD??0
   }
-  return {attributes,flat,speed}
+  if(totals.CRIT)flat.crit=(flat.crit??0)+totals.CRIT/100
+  return {attributes,flat,speed:totals.ASPD,hpPercent:totals.MaxHP}
 }
