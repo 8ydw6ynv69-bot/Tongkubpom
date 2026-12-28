@@ -80,12 +80,13 @@ export function createSpawns(start=0) {
   const slots: Slot[] = []
   const plan = createPlanner(habitat)
   let serial = 0
-  function spawn(zone: Zone, index: number, now: number): Slot | undefined {
+  function spawn(zone: Zone, index: number, now: number, avoid?:Point): Slot | undefined {
     // Even initial spacing, with a bounded spiral search around blocked points.
     for (let i=0;i<64;i++) {
       const angle = Math.PI/2 + 2*Math.PI*index/zone.count + i*2.4
       const r = zone.radius * (i === 0 ? .72 : Math.sqrt(i/64))
       const home = { x:zone.x+r*Math.cos(angle), y:zone.y+r*Math.sin(angle) }
+      if (avoid && distance(home,avoid)<24) continue
       if (!canStand(home,habitat) || slots.some(s=>s.unit.alive && distance(s.unit.position,home)<24)) continue
       const unit = actor(`mob-${prefix}-${++serial}`,zone.type,home)
       return { unit, zone, home, walker:createWalker(habitat,home,unit.stats.speed,plan),
@@ -151,5 +152,5 @@ export function createSpawns(start=0) {
       if (s.walker.destination && u.impactAt === null) step(s,seconds)
     }
   }
-  return { slots, update }
+  return { slots, update, spawn }
 }

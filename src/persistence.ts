@@ -62,10 +62,10 @@ export function characterSave(value:Save,auto:Config,progression:Progression,att
 }
 
 // A failed, denied or blocked database must never prevent the game from starting.
-export async function openSettings(): Promise<Settings> {
+export async function openSettings(database: 'fantasy-camp'|'fantasy-camp-gm'='fantasy-camp'): Promise<Settings> {
   try {
     return await new Promise<Settings>((resolve, reject) => {
-      const request = indexedDB.open('fantasy-camp', 1)
+      const request = indexedDB.open(database, 1)
       let expired = false
       let connection: IDBDatabase | undefined
       function fail() {

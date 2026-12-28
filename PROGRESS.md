@@ -180,3 +180,9 @@ Owner approved Phase 04A. Rollback bcfbeb5f0910a293790cfb8954398d334f8f532a matc
 A · Added ten positions, four item profiles, requirements, transactional swaps, ring identity checks and derived bonuses before passives. All 44 focused equipment, loot, status, job and auto tests passed.
 
 B · v0.0.11 comparison, ten-slot mobile preview, existing layered visuals and v7 save recovery integrated. All 126 tests passed including nine new equipment tests. Strict type checking and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 checked level rejection, a locked sword swap, both rings, armor HP, reload, removal and AUTO lock. Default outfit remains cosmetic. Sword and coat reuse scaled atlas layers. Physical iPhone and iPad checks pending.
+
+# Phase 04B.1 · GM testing tools
+
+Owner approved Phase 04B. Rollback f8b8624853027684618bfa06245b4ac6199f6e25 matched origin/main.
+
+A · Explicit build gate and separate test database, validated progression edits, equipment grants, bounded meadow spawns and switchable damage protection. All 25 focused GM, equipment and combat tests passed. Strict type check passed.
