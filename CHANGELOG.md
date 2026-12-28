@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04C.1 · Equipment rarity
+
+- Added seven persistent equipment tiers, colored inventory and ground labels, Rare+ pickup history and a protected GM grant selector. Existing gear defaults to Common. Drop chances and stats are unchanged.
+
 ## Phase 04B.1 · GM testing tools
 
 - Added a separate GM preview and save database with mobile controls for progression, grants, recovery, God Mode, travel, spawns and confirmed reset. Production stays on v0.0.11 without the panel.

@@ -151,7 +151,8 @@ const loot={...defaults,types:['horn_rabbit'],loot:true,radius:5}
 test('auto loot obeys radius and stop threshold and reports only accepted items',()=>{
   const f=setup(), g=f.ground
   const outside=pileAt(g,{x:-150,y:13})
-  pileAt(g,{x:-185,y:13})
+  let rolls=0
+  pileAt(g,{x:-185,y:13},()=>++rolls===10?.8:0)
   assert.ok(f.auto.start(loot,0))
   f.update(.5)
   assert.equal(g.piles.size,1)

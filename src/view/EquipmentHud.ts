@@ -1,3 +1,4 @@
+import { tiers } from '../simulation/rarity.ts'
 import { gear,places,positions,rejection,type Position,type Loadout } from '../simulation/equipment.ts'
 import { derive,type Derived } from '../simulation/status.ts'
 import { items,type Slot } from '../simulation/items.ts'
@@ -52,7 +53,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const next=s.equipment(level,key,worn?null:item,control.locked())
       const row=document.createElement('section')
       const caption=document.createElement('small')
-      caption.textContent=positions[key]+' · '+(old?items[old.id].name:'ว่าง')
+      caption.textContent=positions[key]+' · '+(old?items[old.id].name+' · '+old.rarity:'ว่าง')
       const diff=document.createElement('div')
       const proposed={...s.equipped}
       if(worn)delete proposed[key]
@@ -68,6 +69,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
         place=key
         changed()
       }
+      if(old?.rarity)caption.style.color=tiers[old.rarity][1]
       row.append(caption,diff)
       if(typeof next==='string')row.append(rejection[next])
       row.append(b)
@@ -81,12 +83,13 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
     buttons.forEach((b,i)=>{
       const key=places[i]!,slot=worn[key]
       b.setAttribute('aria-pressed',String(place===key))
+      b.style.borderColor=slot?.rarity?tiers[slot.rarity][1]:''
       b.innerHTML=`${positions[key]}<small>${slot?items[slot.id].name:'—'}</small>`
     })
     const item=worn[place]
     detail.textContent=positions[place]+' · ว่าง'
     if(item){
-      detail.innerHTML=`<strong>${item.locked?'◆ ':''}${items[item.id].name}</strong>`
+      detail.innerHTML=`<strong>${item.locked?'◆ ':''}${items[item.id].name}</strong><small style="color:${tiers[item.rarity??'Common'][1]}">${item.rarity}</small>`
       inspect(item,place)
     }
   }

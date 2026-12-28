@@ -1,3 +1,5 @@
+import { items } from '../simulation/items.ts'
+import { tiers } from '../simulation/rarity.ts'
 import type Phaser from 'phaser'
 import type { Combat } from '../simulation/combat.ts'
 import { monsters } from '../simulation/entities.ts'
@@ -28,6 +30,11 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   }
   const enemies = slots.map(enemyImage)
   const marks = scene.add.graphics().setDepth(510)
+  const labels=new Map<number,{source:unknown,lines:Phaser.GameObjects.Text[]}>()
+  function removeLabel(id:number){
+    labels.get(id)?.lines.forEach(line=>line.destroy())
+    labels.delete(id)
+  }
   const drops=scene.add.graphics().setDepth(505)
   const ring = scene.add.graphics().setDepth(-600)
   const numbers = Array.from({length:10},()=>({
@@ -68,6 +75,9 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     }
     skills.update()
     drops.clear()
+    for(const [id,label] of labels){
+      if(fight.ground.piles.get(id)?.drops!==label.source)removeLabel(id)
+    }
     for(const pile of fight.ground.piles.values()){
       const {x,y}=pile.position
       const trim=pile.gold?0xffd35d:0x79dcca
@@ -77,7 +87,16 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       drops.fillStyle(0xa14d29).fillRect(x-6,y-4,12,3).fillRect(x-6,y+1,12,4)
       drops.fillStyle(0x341d29).fillRect(x-2,y-1,4,4)
       drops.fillStyle(0xfff4bc).fillRect(x-1,y,2,2).fillRect(x-5,y-6,7,1)
-      if(pile.drops.includes('silver_ring'))drops.lineStyle(2,0xd7a2ff).strokeCircle(x,y,12)
+      if(!labels.has(pile.id)){
+        const lines:Phaser.GameObjects.Text[]=[]
+        for(const {id,rarity} of pile.drops){
+          if(!rarity)continue
+          lines.push(scene.add.text(x,y-11-lines.length*13,rarity+" "+items[id].name,{
+            color:tiers[rarity][1],font:'bold 10px system-ui',backgroundColor:'#112030ee',resolution:2,
+          }).setOrigin(.5,1).setDepth(506))
+        }
+        labels.set(pile.id,{source:pile.drops,lines})
+      }
     }
     marks.clear()
     ring.clear()
@@ -153,6 +172,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   function destroy() {
     for (const image of enemies) image.destroy()
     for (const n of numbers) n.text.destroy()
+    for(const id of labels.keys())removeLabel(id)
     drops.destroy()
     marks.destroy()
     ring.destroy()
