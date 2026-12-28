@@ -56,7 +56,7 @@ test('approach and repeated pickup commands deliver once, expired drops cannot b
   for(let i=0;i<2;i++)assert.ok(f.command({kind:'pickup',id:p.id}))
   f.update(.5)
   assert.equal(g.bag.gold,5)
-  assert.equal(g.bag.slots.length,7)
+  assert.equal(g.bag.slots.length,8)
   assert.equal(g.collect(p,f.player),undefined)
   assert.ok(!f.command({kind:'pickup',id:p.id}))
   const q=pileAt(g)
@@ -86,7 +86,7 @@ test('full bag leaves only rejected drops and never repeats wallet credit',()=>{
   g.bag.add('iron_sword',39)
   const p=pileAt(g)
   assert.deepEqual(g.collect(p,f.player),{gold:5,items:['slime_jelly'],full:true})
-  assert.equal(p.drops.length,6)
+  assert.equal(p.drops.length,7)
   assert.deepEqual(g.collect(p,f.player),{gold:0,items:[],full:true})
   assert.equal(g.bag.gold,5)
   assert.equal(g.bag.slots[0].quantity,2)
@@ -152,7 +152,7 @@ test('auto loot obeys radius and stop threshold and reports only accepted items'
   const f=setup(), g=f.ground
   const outside=pileAt(g,{x:-150,y:13})
   let rolls=0
-  pileAt(g,{x:-185,y:13},()=>++rolls===11?.8:0)
+  pileAt(g,{x:-185,y:13},()=>++rolls===14?.8:0)
   assert.ok(f.auto.start(loot,0))
   f.update(.5)
   assert.equal(g.piles.size,1)

@@ -71,7 +71,15 @@ export class Session {
 
   planInsertion(item:Slot,index:number,card:Slot,busy:boolean){
     if(busy || this.inCombat)return
-    const plan=this.bag?.planInsertion(item,index,card)
+    return this.cardPlan(this.bag?.planInsertion(item,index,card))
+  }
+
+  planRemoval(item:Slot,index:number,map:string,busy:boolean){
+    if(map!=='silverhaven' || busy || this.inCombat)return
+    return this.cardPlan(this.bag?.planRemoval(item,index))
+  }
+
+  private cardPlan(plan:ReturnType<Inventory['planInsertion']>){
     if(!plan)return
     return {data:plan.data,commit:()=>{
       if(!plan.commit())return false
