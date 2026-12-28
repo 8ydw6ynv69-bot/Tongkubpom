@@ -1,4 +1,12 @@
+## 07B.2 · Beginner Male HD
+
+Integrated the supplied eight-direction atlas for bare Beginner locomotion and bag preview. Retained articulated equipment and action poses. Empty hand slots no longer display default gear.
+
 # Changelog
+
+## Phase 07A · Visual foundation preparation
+
+- Added the [renderer audit and HD asset production plan](ART_DIRECTION.md), proposed mobile budgets and pending device checks. Documentation only.
 
 ## Phase 06G · Advanced classes
 

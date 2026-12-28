@@ -51,6 +51,7 @@ export class Pose {
   private blend = 0
   private stride = 0
   private bob = 0
+  get idleLift() { return this.bob }
   private flap = 0
   private lift = 0
   private elapsed = 0

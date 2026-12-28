@@ -368,7 +368,7 @@ export class TownScene extends Phaser.Scene {
       this.character?.equip(this.session.equipped)
       saveSettings()
     },{session:()=>this.session,progression:this.progression,locked,writeInventory,
-       preview:(canvas,worn)=>portrait(this,novice,canvas,worn)})
+       preview:(canvas,worn)=>portrait(this,novice,canvas,worn,this.progression.job.profile.id)})
     this.career=jobHud(this.progression,locked,id=>{
       if(this.loading || !this.progression.job.advance(this.progression.level,this.area,id,true,
         ()=>this.fight?.auto.stop('off')))return false
@@ -622,7 +622,9 @@ export class TownScene extends Phaser.Scene {
       } else {
         pose.stroke('basic', basic?.impactAt == null ? 0 : 1-(basic.impactAt-now)/basic.stats.impact,0)
       }
-      this.character.update(this.facing,walking ? 'walk' : 'idle',delta)
+      const locomotion = !skill && (!basic || (basic.alive && basic.state!=='attack' && basic.impactAt==null))
+      this.character.update(this.facing,walking ? 'walk' : 'idle',delta,
+        locomotion && this.progression.job.profile.id==='beginner')
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {
         this.facingBack = dy < -Math.abs(dx) * 0.414
