@@ -1,11 +1,12 @@
 import { tiers } from '../simulation/rarity.ts'
 import { isCard } from '../simulation/cards.ts'
-import { cardEffect,itemName,equipmentHud,type GearControls } from './EquipmentHud.ts'
+import { accessoryIcons,cardEffect,itemName,equipmentHud,type GearControls } from './EquipmentHud.ts'
 import { capacity,items,type Inventory,type ItemId,type Slot } from '../simulation/items.ts'
 import type { Actor } from '../simulation/entities.ts'
 import type { Receipt } from '../simulation/loot.ts'
 
 const icons:Record<ItemId,string>={
+  ...accessoryIcons,
   bark_mail:'BM',quartz_mail:'QM',sun_mail:'SM',frost_mail:'FM',dragon_mail:'DM',
   slime_card:'SC',rabbit_card:'RC',wolf_card:'WC',
   grade_stone:'GS',protection_scroll:'PS',refinement_stone:'RS',small_hp:'HP',small_sp:'SP',slime_jelly:'SJ',wolf_fang:'WF',rabbit_horn:'RH',
@@ -26,7 +27,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
   let timer:ReturnType<typeof setTimeout>|undefined
   let use:HTMLButtonElement|undefined
   let wasLocked=false
-  const equipment=equipmentHud(control,detail,changed,insert,()=>bag.slots)
+  const equipment=equipmentHud(control,detail,changed,insert,bag)
   panel.oncancel=e=>{if(panel.inert)e.preventDefault()}
   function insert(item:Slot,index:number,card:Slot){
     if(panel.inert || !window.confirm('ใส่ '+itemName(card)+' ใน '+itemName(item)+' ช่อง '+(index+1)+'? ถอดที่ Blacksmith ครั้งละ 5000 Gold'))return
@@ -94,6 +95,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
       grid.append(button)
     }
     use=undefined
+    detail.scrollTop=0
     detail.textContent=filter==='all'?'กระเป๋าว่าง':'ไม่มีของในหมวดนี้'
     const slot=selected
     if(!slot)return

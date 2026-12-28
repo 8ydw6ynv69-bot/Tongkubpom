@@ -14,7 +14,7 @@ interface Definition {
 }
 export type ItemId = typeof armor[number]| CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
   'starter_dual_daggers'|'starter_dagger'|'starter_gun'|'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
-  'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
+  'night_bat_wings'|'spirit_fox_tail'|'shadow_ninja_necklace'|'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
   slime_card:{name:cards.slime_card.name,category:'card',rarity:'Rare'},
   rabbit_card:{name:cards.rabbit_card.name,category:'card',rarity:'Rare'},
@@ -45,10 +45,16 @@ export const items:Record<ItemId,Definition>={
   frost_mail:{name:'Frost Mail',category:'equipment',rarity:'Common'},
   dragon_mail:{name:'Dragon Mail',category:'equipment',rarity:'Common'},
   leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Common'},
+  night_bat_wings:{name:'Night Bat Wings',category:'equipment',rarity:'Common'},
+  spirit_fox_tail:{name:'Spirit Fox Tail',category:'equipment',rarity:'Common'},
+  shadow_ninja_necklace:{name:'Shadow Ninja Necklace',category:'equipment',rarity:'Common'},
   silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Common'},
 }
 
 type Table={gold:[number,number],rolls:[ItemId,number][]}
+const accessoryDrops:Partial<Record<Species,ItemId>>={
+  quartz_bat:'night_bat_wings',sun_jackal:'spirit_fox_tail',rime_wolf:'shadow_ninja_necklace',
+}
 function fieldDrops(id:Species):Table {
   const {tier,level,rank,shape}=profiles[id]
   const rate={normal:.04,elite:.2,rare:.4,boss:1}[rank]
@@ -57,7 +63,11 @@ function fieldDrops(id:Species):Table {
     [armor[tier]!,rate],['refinement_stone',Math.max(.08,rate)],['grade_stone',rate/2]]}
 }
 const expanded={} as Record<Species,Table>
-for(const id of Object.keys(profiles) as Species[])expanded[id]=fieldDrops(id)
+for(const id of Object.keys(profiles) as Species[]){
+  expanded[id]=fieldDrops(id)
+  const accessory=accessoryDrops[id]
+  if(accessory)expanded[id].rolls.push([accessory,.01])
+}
 export const tables:Record<Species,Table>={
   ...expanded,
   greenleaf_slime:{gold:[5,10],rolls:[['slime_jelly',.65],['small_hp',.12],['small_sp',.08],
@@ -87,6 +97,7 @@ export interface InventorySave {
   gold:number
   readyAt:number
   slots:Slot[]
+  hideAccessory?:boolean
   equipped?:Loadout
   recovery?:Slot[]
   warehouse?:Slot[]
@@ -105,6 +116,7 @@ export class Inventory {
   private recover(){
     while(this.recovery.length && this.content.length<capacity)this.content.push(this.recovery.shift()!)
   }
+  hideAccessory=false
   private worn:Loadout=Object.freeze({})
   get equipped():Readonly<Loadout>{return this.worn}
 
@@ -189,6 +201,7 @@ export class Inventory {
     draft.content=data.slots
     draft.stored=data.warehouse??[]
     draft.recovery=data.recovery??[]
+    draft.hideAccessory=this.hideAccessory
     draft.worn=this.worn
     draft.wallet=this.wallet
     draft.readyAt=this.readyAt
@@ -205,6 +218,7 @@ export class Inventory {
 
   snapshot():InventorySave {
     const data:InventorySave={gold:this.wallet,slots:this.content.map(s=>({...s})),readyAt:this.readyAt}
+    if(this.hideAccessory)data.hideAccessory=true
     if(Object.keys(this.worn).length)
       data.equipped=Object.fromEntries(Object.entries(this.worn).map(([k,s])=>[k,{...s}]))
     if(this.stored.length)data.warehouse=this.stored.map(s=>({...s}))
@@ -215,6 +229,7 @@ export class Inventory {
   static restore(data?:InventorySave,now=Date.now(),who?:Wearer){
     const bag=new Inventory()
     if(!data)return bag
+    bag.hideAccessory=data.hideAccessory===true
     if(Number.isSafeInteger(data.gold) && data.gold>=0)bag.wallet=data.gold
     if(Number.isFinite(data.readyAt) && data.readyAt>now)bag.readyAt=Math.min(now+3000,data.readyAt)
     const seen=new Set<string>()

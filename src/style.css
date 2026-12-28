@@ -524,6 +524,7 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #worn canvas { grid-area:1 / 2 / 6 / 3; align-self:center; height:auto !important; image-rendering:auto; }
 #bag #worn button { font-size:12px; padding:1px 2px; }
 #worn small { display:block; font:11px system-ui; color:#9cebd8; }
+#worn [data-place="wings"] small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .gear-info { font-size:13px; }
 .gear-info b { color:#ffe294; }
 .gear-info section { margin-top:5px; padding-top:4px; border-top:1px solid #586275; color:#ffc693; }

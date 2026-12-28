@@ -1,3 +1,7 @@
+## 07D.2 · Accessory System Part 1
+
+Quartz Bats, Sun Jackals and Rime Wolves can drop Night Bat Wings, Spirit Fox Tail and Shadow Ninja Necklace respectively. All classes share one Accessory slot. Compare, equip and refine them like other gear. In กระเป๋า → สวมอยู่ use ซ่อนเครื่องประดับ to hide the art and keep the bonuses.
+
 ## 07D.1 · Pet System Part 1
 
 Open **กระเป๋า → สัตว์เลี้ยง** to hatch two Mist eggs, switch companions, feed them and preview branching evolutions. Active companions earn combat EXP and grant a small bonus while fed. Auto Farm can feed from unlocked materials above a reserve and report consumption. Earlier saves receive the same eggs as new characters.

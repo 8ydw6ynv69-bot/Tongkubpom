@@ -42,7 +42,7 @@ test('level edits honor advancement, cap and allocation validation',()=>{
 test('unique kits, capacity, clear and reset scope',()=>{
   const b=new Inventory()
   b.deposit(50)
-  for(let i=0;i<4;i++)assert.ok(giveEquipment(b))
+  for(let i=0;i<3;i++)assert.ok(giveEquipment(b))
   b.add('silver_ring')
   assert.equal(giveEquipment(b),false)
   assert.equal(new Set(b.slots.map(s=>s.instance)).size,37)
