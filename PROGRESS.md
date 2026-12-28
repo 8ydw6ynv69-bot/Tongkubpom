@@ -212,3 +212,9 @@ A · a2bd881988a276eaa3a5d2c190acc4577dc40159 added validated v7 refinement, ato
 B · Tap Blacksmith below Job Hall to refine bagged or worn swords and armor. Locked gear retains its lock. Locked stones are excluded. GM grants support +0 through +15. All 144 tests, strict type checking and production and protected preview builds passed with the existing chunk size warning. No lint script. Production assets exclude GM controls and test database. Chromium touch emulation at 844×390 and 1024×768 verified GM grants, a Divine Wooden Sword +2 → +3, payment, options and reload.
 
 Pending physical iPhone and iPad Safari playtests · Check touch targets and safe areas, collect stones manually and with Auto Loot, refine worn gear, verify both failure outcomes and reload after backgrounding. Stop before 04D.2.
+
+# Phase 04D.2 · Protection & Pity
+
+Rollback 31a443f11576e67b14418c013a57793ea555bcab matched origin/main and passed 144 baseline tests.
+
+A · Registered Protection Scrolls and atomic payment. Missing or invalid pity loads as zero in v7. Eight refinement tests passed.
