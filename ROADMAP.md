@@ -30,3 +30,7 @@ Integrated [ART-002 Knight](docs/CHARACTERS.md) as the first HD job after Beginn
 ## Phase 07C.2 — Shared visuals and equipment
 
 Added [ground shadows, HD weapon profiles and development guides](docs/CHARACTERS.md). Active-job texture cleanup handles late loads. Review alignment and sustained Auto Farm memory on physical iPhone and iPad. Two-handed placement still needs compatible artwork for visual acceptance. Stop at 07C.2.
+
+## Phase 07C.3 — Shared combat visual effects
+
+Added [shared combat profiles and reduced quality](docs/CHARACTERS.md#combat-effects) for current and future jobs. Review impact readability, recoil and sustained Auto Farm performance on physical iPhone and iPad. Block and miss feedback await explicit combat outcomes. Stop at 07C.3 for owner review.

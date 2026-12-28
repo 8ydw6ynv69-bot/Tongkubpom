@@ -1,11 +1,11 @@
 import { groundShadow } from './shadow.ts'
-import { prototypeSkills } from '../simulation/skills.ts'
+import { gear } from '../simulation/equipment.ts'
 import { items } from '../simulation/items.ts'
 import { tiers } from '../simulation/rarity.ts'
 import type Phaser from 'phaser'
 import type { Combat } from '../simulation/combat.ts'
 import { monsters } from '../simulation/entities.ts'
-import { slashEffects } from './effects.ts'
+import { combatEffects } from './effects.ts'
 import { skillHud } from './skillHud.ts'
 import { monsterTexture } from './monsters.ts'
 
@@ -17,7 +17,7 @@ function meter(el: HTMLElement, value:number, max:number, label='') {
   el.style.setProperty('--ratio',String(value/max))
 }
 
-export function battleView(scene: Phaser.Scene, fight: Combat) {
+export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
   const {player,slots} = fight
   const panel = element('battle')
   const target = element('target')
@@ -47,15 +47,17 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       resolution:2}).setOrigin(.5).setDepth(530).setVisible(false),
     start:-1, y:0,
   }))
-  const flash = new Map<string,number>()
+  function reaction(){return {time:-Infinity,angle:0,x:0,y:0,alpha:1}}
+  const hero=reaction()
+  const reactions=[hero,...slots.map(reaction)]
+  let lastX=player.position.x,lastY=player.position.y
   let index = 0
   panel.hidden = false
   target.hidden = true
   const mana = element('mana')
   const skills = skillHud(fight)
-  const effects = slashEffects(scene)
-  let cardStart=-Infinity,cardDuration=0
-  let basicFlash = -Infinity
+  const effects = combatEffects(scene,low)
+
   let maxHp = -1, maxSp = -1, shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
 
   function update() {
@@ -106,12 +108,6 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     }
     marks.clear()
     ring.clear()
-    const cast=fight.execution
-    if(cast){
-      const phase=Math.min(1,(now-cast.start)/Math.max(.01,cast.skill.windup))
-      ring.lineStyle(1.5,0x91efff,.8*(1-phase))
-        .strokeEllipse(player.position.x,player.position.y,22+24*phase,10+10*phase)
-    }
     if (locked && locked.type !== 'player') {
       const {x,y} = locked.position
       if (shownTarget!==locked.id) {
@@ -130,19 +126,21 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       marks.fillStyle(0x682241).fillTriangle(x-8,top-9,x+8,top-9,x,top+1)
       marks.fillStyle(0xffdb4d).fillTriangle(x-6,top-8,x+6,top-8,x,top-1)
     }
+    while(reactions.length<=slots.length)reactions.push(reaction())
     for (const event of fight.events) {
-      if(event.kind==='swing' && event.source===player.id && fight.progression.job.profile.id==='gambler'){
-        const move=event.skill && prototypeSkills.get(event.skill)
-        if(!move || move.target!=='self'){
-          cardStart=event.time
-          cardDuration=move?move.impact:player.stats.impact
-        }
+      if(event.kind==='death')continue
+      const victim=event.target===player.id ? -1 : slots.findIndex(s=>s.unit.id===event.target)
+      const hit=event.target===player.id ? player : slots[victim]?.unit
+      const source = event.source === player.id ? player : slots.find(s=>s.unit.id===event.source)?.unit
+      if (!hit || !source) continue
+      const hand=fight.ground.bag.equipped.mainHand
+      const angle=effects.show(event,source,hit,fight.progression.job.profile.id,hand && gear[hand.id]?.weapon)
+      if(event.kind!=='impact')continue
+      if(!event.support && event.amount){
+        const r=reactions[victim+1]!
+        r.time=event.time
+        r.angle=angle??0
       }
-      if (event.kind !== 'impact') continue
-      const hit = event.target === player.id ? player : slots.find(s=>s.unit.id===event.target)?.unit
-      if (!hit) continue
-      if (event.skill) effects.show(event,hit.position)
-      else if (hit!==player) basicFlash = event.time
       const n = numbers[index++ % numbers.length]!
       n.y = hit.position.y - (hit===player ? 55 : 42)
       n.start = event.time
@@ -150,16 +148,25 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
         .setAlign('center').setScale(event.critical ? 1.12 : 1)
         .setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
         .setColor(event.support?'#84ffad':hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
-      if(!event.support)flash.set(hit.id,event.time)
     }
     fight.events.length = 0
-    effects.update(now)
+    effects.update(now,player,lastX!==player.position.x || lastY!==player.position.y,!!fight.execution)
+    lastX=player.position.x
+    lastY=player.position.y
     for (const n of numbers) {
       if (!n.text.visible) continue
       const age = now-n.start
       n.text.setY(n.y-age*34).setAlpha(Math.min(1,(.75-age)*4)).setVisible(age<.75)
     }
-    for (const [id,t] of flash) if (now-t>.16) flash.delete(id)
+    for(const r of reactions){
+      if(r.time===-Infinity)continue
+      const t=Math.min(1,(now-r.time)/.16)
+      const push=low?0:2.6*Math.sin(Math.PI*Math.sqrt(t))
+      r.x=Math.cos(r.angle)*push
+      r.y=Math.sin(r.angle)*push
+      r.alpha=.45+.55*t
+      if(t===1)r.time=-Infinity
+    }
 
     const view = scene.cameras.main.worldView
     for (let i=0;i<slots.length;i++) {
@@ -174,7 +181,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       const {rank}=monsters[u.type]
       shadow.setPosition(x,y)
       image.setTint(({boss:0xff7064,elite:0xffc953,rare:0x93abff,normal:0xffffff})[rank])
-      image.setPosition(x,y-lunge*4).setScale(scale,(1+bob*.04+lunge*.09)*scale)
+      const recoil=reactions[i+1]!
+      image.setPosition(x+recoil.x,y-lunge*4+recoil.y).setScale(scale,(1+bob*.04+lunge*.09)*scale)
       if(rank==='boss' && u.impactAt!==null){
         const r=u.stats.range
         marks.fillStyle(0xff432d,.2).fillCircle(x,y,r)
@@ -184,25 +192,12 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       if (image.depth!==y) image.setDepth(y)
       if (u.facing.includes('W')) image.flipX = true
       else if (u.facing.includes('E')) image.flipX = false
-      image.alpha = flash.has(u.id) ? .42 : 1
+      image.alpha = recoil.alpha
       if (u.hp<u.stats.maxHp || u===locked || u.target) {
         marks.fillStyle(0x382638).fillRoundedRect(x-18,y-48,36,5,2)
         marks.fillStyle(0xff6263).fillRect(x-17,y-47,34*u.hp/u.stats.maxHp,3)
       }
     }
-    if(locked && now-cardStart<cardDuration){
-      const t=(now-cardStart)/cardDuration
-      const x=player.position.x+(locked.position.x-player.position.x)*t
-      const y=player.position.y-20+(locked.position.y-player.position.y)*t
-      marks.fillStyle(0xfff4da).fillRoundedRect(x-5,y-7,10,14,2)
-      marks.fillStyle(0xba2549).fillTriangle(x-4,y,x,y-5,x+4,y).fillTriangle(x-4,y,x,y+5,x+4,y)
-    }
-    if (locked && now-basicFlash<=.16 && flash.has(locked.id)) {
-      const {x,y} = locked.position
-      marks.lineStyle(3,0xffec86).lineBetween(x-15,y-3,x+18,y-32)
-      marks.lineStyle(1.5,0xffffff).lineBetween(x-18,y,x+21,y-35)
-    }
-    return flash.has(player.id)
   }
 
   function destroy() {
@@ -219,5 +214,5 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     skills.destroy()
     panel.hidden = true
   }
-  return {update,destroy}
+  return {update,destroy,hero,reduce(){low=true;effects.reduce()}}
 }

@@ -1,3 +1,7 @@
+## 07C.3 · Shared combat visual effects
+
+Added directional slashes, punch, heavy and critical impacts, casting, healing, buffs, defensive cues and five projectile styles. Heroes and monsters flash and recoil on damage. Reduced quality skips dust, particles and recoil. Combat timing, damage, equipment and saves are unchanged.
+
 ## 07C.2 · Shared visuals and equipment
 
 Players, town NPCs and monsters now have soft ground shadows that stay underfoot during attacks. HD packs can specify two hand contacts, grip offsets, rotation, scale and layer order. Added local alignment guides and cleanup for late class textures. No new art, gameplay changes or save migration.

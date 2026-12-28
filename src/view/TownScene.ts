@@ -174,7 +174,9 @@ export class TownScene extends Phaser.Scene {
       this.fight = createCombat(this.walker,{field:area.id,quests:this.quests,
         ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
         ground:this.ground,session:this.session,report:this.report,progression:this.progression})
-      this.battle = battleView(this,this.fight)
+      this.battle = battleView(this,this.fight,
+        this.display.density===1 || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        new URLSearchParams(location.search).get('vfx')==='low')
       return
     }
     for(const npc of [jobHall,blacksmith,merchant,keeper,guild]){
@@ -416,9 +418,9 @@ export class TownScene extends Phaser.Scene {
     }
     this.placePlayer(this.walker.position)
     const camera = this.cameras.main
-    camera.setZoom(this.zoom * this.display.density).startFollow(this.player, false, 1, 1, 0, 14)
+    camera.setZoom(this.zoom * this.display.density).startFollow(this.shadow, false, 1, 1, 0, 14)
     this.centerCamera()
-    this.scale.on('resize', () => camera.centerOn(this.player.x, this.player.y - 14))
+    this.scale.on('resize', () => camera.centerOn(this.shadow.x, this.shadow.y - 14))
 
     this.texture('destination', 32, 24, p => {
       p.oval(0, 0, 12, 6, '#193749bb')
@@ -563,6 +565,7 @@ export class TownScene extends Phaser.Scene {
       if (this.sampleMs >= 1200) {
         if (this.sampleFrames * 1000 / this.sampleMs < 48) {
           this.display.density = 1
+          this.battle?.reduce()
           camera.setZoom(this.zoom)
           this.scale.resize(this.scale.width / 2, this.scale.height / 2)
         }
@@ -591,7 +594,8 @@ export class TownScene extends Phaser.Scene {
         this.save.flush()
       }
 
-      this.player.alpha = this.battle!.update() ? .5 : 1
+      this.battle!.update()
+      this.player.alpha=this.battle!.hero.alpha
       if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
       const trip=this.fight.auto.trip
       if(trip && !this.session.inCombat)return this.resupply(trip)
@@ -626,6 +630,10 @@ export class TownScene extends Phaser.Scene {
       this.save.changed(next, this.zoom, this.area)
     } else if (wasWalking) {
       this.save.flush()
+    }
+    if (this.battle) {
+      const {x,y}=this.battle.hero
+      this.player.setPosition(next.x+x,next.y+y)
     }
     if (this.fight) this.facing = this.fight.player.facing
     if (this.character) {
