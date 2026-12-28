@@ -186,3 +186,5 @@ B · v0.0.11 comparison, ten-slot mobile preview, existing layered visuals and v
 Owner approved Phase 04B. Rollback f8b8624853027684618bfa06245b4ac6199f6e25 matched origin/main.
 
 A · Explicit build gate and separate test database, validated progression edits, equipment grants, bounded meadow spawns and switchable damage protection. All 25 focused GM, equipment and combat tests passed. Strict type check passed.
+
+B · Mobile test panel, committed reloads for validated edits, travel, refill, spawn rendering and confirmed clear/reset. All 132 tests passed including six GM tests. Strict type check and normal and GM builds passed with the existing chunk warning. No lint script configured. Normal assets exclude the GM panel and database name. Chromium touch emulation at 844×390 and 1024×768 checked grants, level changes, teleport, spawn, fill, clear and reset. A seeded normal save survived switching both builds on the same origin. Physical device checks pending.

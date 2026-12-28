@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04B.1 · GM testing tools
+
+- Added a separate GM preview and save database with mobile controls for progression, grants, recovery, God Mode, travel, spawns and confirmed reset. Production stays on v0.0.11 without the panel.
+
 ## v0.0.11 — Phase 04B · Equipment
 
 - Added ten positions, requirements, comparison, equip, swap and unequip with combat locks. Flat item bonuses apply before Warrior passives.

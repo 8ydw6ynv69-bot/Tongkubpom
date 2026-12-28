@@ -64,3 +64,26 @@ test('meadow spawn joins combat, damage immunity switches off',()=>{
   for(let i=0;i<180;i++)f.update(1/60)
   assert.ok(f.player.hp<f.player.stats.maxHp)
 })
+
+test('resource refill uses current ceilings without reviving a defeated character',async()=>{
+  const {Session}=await import('../src/simulation/session.ts')
+  const s=new Session(10,{...initial,VIT:5,WIS:3})
+  s.player.hp=4
+  s.player.sp=0
+  s.restoreResources()
+  assert.equal(s.player.hp,400)
+  assert.equal(s.player.sp,116)
+  s.player.hp=0
+  s.restoreResources()
+  assert.equal(s.player.hp,0)
+})
+test('denied test storage never falls back to the normal database',async t=>{
+  const {openSettings}=await import('../src/persistence.ts')
+  const names=[]
+  const previous=globalThis.indexedDB
+  t.after(()=>{if(previous)globalThis.indexedDB=previous;else delete globalThis.indexedDB})
+  globalThis.indexedDB={open(name){names.push(name);throw Error('denied')}}
+  const settings=await openSettings('fantasy-camp-gm')
+  assert.equal(await new Promise(resolve=>settings.write(fresh(),resolve)),false)
+  assert.deepEqual(names,['fantasy-camp-gm'])
+})

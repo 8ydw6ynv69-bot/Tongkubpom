@@ -15,7 +15,7 @@ const defaults = { version: 1, position: spawn, zoom: 1 }
 type Save = typeof defaults & { map?: MapId, inventory?:ReturnType<Inventory['snapshot']>, job?:JobSave, characterId?:string, auto?:Config, attributes?:Attributes, progression?:ReturnType<Progression['snapshot']> }
 export interface Settings {
   saved: Save
-  write(value: Save): void
+  write(value: Save, done?:(ok:boolean)=>void): void
 }
 const store = 'settings'
 const key = 'silverhaven'
@@ -89,12 +89,15 @@ export async function openSettings(database: 'fantasy-camp'|'fantasy-camp-gm'='f
             clearTimeout(timeout)
             resolve({
               saved: validateSave(read.result),
-              write(value) {
+              write(value,done) {
                 try {
                   const tx = db.transaction(store, 'readwrite')
-                  tx.onerror = event => event.preventDefault()
+                  if(done){
+                    tx.oncomplete=()=>done(true)
+                    tx.onabort=()=>done(false)
+                  } else tx.onerror = event => event.preventDefault()
                   tx.objectStore(store).put(value, key)
-                } catch { /* Private mode, quota or closed connection. */ }
+                } catch { done?.(false) }
               },
             })
           }
@@ -102,7 +105,7 @@ export async function openSettings(database: 'fantasy-camp'|'fantasy-camp-gm'='f
       }
     })
   } catch {
-    return { saved: defaults, write: () => {} }
+    return { saved: defaults, write: (_,done) => done?.(false) }
   }
 }
 

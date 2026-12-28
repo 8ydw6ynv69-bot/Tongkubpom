@@ -1,0 +1,37 @@
+#gm-open,#gm button,#gm input,#gm select {
+  min-width:0; min-height:44px; border:1px solid #be995f; border-radius:7px;
+  color:#fff1c7; background:#253c51; font:600 14px system-ui; padding:4px 8px;
+}
+#gm-open { position:fixed; left:30%; bottom:calc(12px + env(safe-area-inset-bottom)); color:#94ffde; }
+#gm { width: min(744px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height:calc(100dvh - 20px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  background:#132332; color:#fff1c7; border:2px solid #ebbf74; border-radius:12px;
+  padding:0; font:14px system-ui; }
+#gm[open] { display:flex; flex-direction:column; }
+#gm::backdrop { background:#0a142399; }
+#gm header,#gm label,#gm section div div { display:flex; align-items:center; gap:6px; }
+#gm header { justify-content:space-between; padding:6px 12px; background:#203446; }
+#gm b,#gm output { color:#94ffde; }
+#gm output { padding:5px 12px; font-size:13px; }
+#gm section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+  gap:16px; padding:6px 12px 14px; overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; }
+#gm section>div { display:grid; gap:6px; align-content:start; min-width:0; }
+#gm strong { color:#f3c977; }
+#gm button { cursor:pointer; flex:auto; }
+#gm header button { flex:none; min-width:60px; }
+#gm button:active,#gm button[aria-pressed=true] { background:#23635c; }
+#gm button:disabled { opacity:.45; }
+#gm input,#gm select { flex:1; background:#0b1b29; font:16px system-ui; user-select:text; }
+#gm input { max-width:110px; }
+#gm [data-gm=qty] { max-width:66px; }
+#gm [data-gm=reset] { border-color:#f19886; color:#ffb9a6; margin-top:6px; }
+#gm label button { flex:none; min-width:64px; }
+#gm label input { margin-left:auto; }
+#gm label { justify-content:space-between; }
+@media (max-height:440px) {
+  #gm header { padding-block:2px; }
+  #gm output { padding-block:2px; }
+  #gm section>div { gap:4px; }
+  #gm section { padding-block:2px 8px; }
+  #gm small { line-height:15px; }
+}
