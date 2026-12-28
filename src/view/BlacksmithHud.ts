@@ -1,12 +1,12 @@
-import { options as optionText } from './EquipmentHud.ts'
+import { options as optionText,type GearControls } from './EquipmentHud.ts'
 import { baseStats,gear,refinementPlan } from '../simulation/equipment.ts'
-import { items,type Inventory,type Slot } from '../simulation/items.ts'
+import { items,removalCost,type Inventory,type Slot } from '../simulation/items.ts'
 import type { Session } from '../simulation/session.ts'
 import type { MapId } from '../simulation/maps.ts'
 
 export const blacksmith={x:-72,y:82}
 
-export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,save:()=>void){
+export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,save:()=>void,control:Pick<GearControls,'locked'|'writeInventory'>){
   const panel=document.querySelector<HTMLDialogElement>('#smith')!
   const select=panel.querySelector('select')!
   const preview=panel.querySelector('section')!
@@ -16,17 +16,21 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
   const toggle=protection.querySelector('input')!
   toggle.onchange=()=>render(select.selectedIndex,'',toggle.checked)
   let choices:Slot[]=[]
+  panel.oncancel=e=>{if(panel.inert)e.preventDefault()}
   panel.onkeydown=e=>e.stopPropagation()
   panel.querySelector('button')!.onclick=()=>panel.close()
   select.onchange=()=>render(select.selectedIndex)
 
   function render(index:number,message='',protect=false){
+    panel.querySelectorAll('[data-remove]').forEach(button=>button.remove())
+    attempt.hidden=false
     protection.hidden=true
     toggle.checked=false
     const worn=Object.values(bag.equipped)
-    choices=[...worn,...bag.slots].filter(s=>gear[s.id]?.refine)
+    choices=[...worn,...bag.slots].filter(s=>gear[s.id]?.refine || s.sockets?.some(Boolean))
     select.replaceChildren(...choices.map((s,i)=>new Option(
       `${i+1}. ${worn.includes(s)?'สวมอยู่ · ':''}${s.locked?'◆ ':''}${items[s.id].name} +${s.refinement??0} · ${s.rarity} · ${s.grade??'Normal'}`,s.instance)))
+    index=Math.min(index,Math.max(0,choices.length-1))
     select.selectedIndex=index
     const item=choices[index]
     select.hidden=!item
@@ -35,6 +39,33 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
     feedback.textContent=message
     if(!item){
       preview.textContent='หาอาวุธหรือชุดเกราะและ Refinement Stone จากมอนสเตอร์ใน Greenleaf Meadow'
+      return
+    }
+    item.sockets?.forEach((card,i)=>{
+      if(!card)return
+      const button=document.createElement('button')
+      button.dataset.remove=String(i)
+      const reason=item.locked?'ล็อกอยู่':bag.gold<removalCost?'Gold ไม่พอ':!bag.fits(card)?'กระเป๋าเต็ม':''
+      button.disabled=!!reason
+      const label='ถอด '+items[card].name+' ช่อง '+(i+1)+' · '+removalCost+' Gold'
+      button.textContent=label+(reason?' · '+reason:'')
+      button.onclick=()=>{
+        if(panel.inert || !window.confirm(label+' คืนเข้ากระเป๋า?'))return
+        const removal=session().planRemoval(item,i,map(),control.locked())
+        if(!removal){render(index,'ยังถอดไม่ได้');return}
+        panel.inert=true
+        control.writeInventory(removal.data,ok=>{
+          panel.inert=false
+          const success=ok && removal.commit()
+          render(index,
+            success?items[card].name+' คืนเข้ากระเป๋าแล้ว':'บันทึกไม่สำเร็จ · ไม่ได้ถอดการ์ด')
+        })
+      }
+      feedback.before(button)
+    })
+    if(!gear[item.id]?.refine){
+      attempt.hidden=true
+      preview.textContent=optionText(item)+' · Gold '+bag.gold
       return
     }
     const plan=refinementPlan(item)
