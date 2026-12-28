@@ -51,7 +51,7 @@ test('worn, foreign, stale and invalid transfers fail without mutation',()=>{
 })
 test('gear identity, rolls, locks and pity persist once across containers',()=>{
   const bag=new Inventory()
-  bag.add('iron_sword',1,'Rare',4)
+  bag.add('iron_sword',1,'Rare',4,'XG')
   const item={...bag.slots[0],locked:true,pity:2}
   const loaded=Inventory.restore({slots:[item],warehouse:[item]})
   assert.equal(loaded.warehouse.length,0)

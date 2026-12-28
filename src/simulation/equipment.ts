@@ -28,6 +28,12 @@ export const gear:Partial<Record<ItemId,Gear>>={
   leather_armor:{refine:'def',slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
   silver_ring:{slots:['ring1','ring2'],level:1,attributes:{LUK:2}},
 }
+export const gradeBonus={Normal:0,G:10,DG:20,XG:35} as const
+export type Grade=keyof typeof gradeBonus
+export function isGrade(value:unknown):value is Grade {
+  return typeof value==='string' && Object.hasOwn(gradeBonus,value)
+}
+
 const rates=[100,100,100,90,80,70,60,50,40,30,25,20,15,10,5]
 const percentages=[0,3,6,9,13,18,24,31,39,48,60,73,87,102,120,150]
 export const maxRefinement=rates.length
@@ -38,8 +44,11 @@ export function validRefinement(n:unknown):n is number {
 export function baseStats(item:Slot,level=item.refinement??0) {
   const rule=gear[item.id]!
   const flat={...rule.flat}
-  const key=rule.refine
-  if(key && validRefinement(level))flat[key]=flat[key]!*(100+percentages[level]!)/100
+  const grade=isGrade(item.grade)?gradeBonus[item.grade]:0
+  for(const key of ['atk','def'] as const){
+    const refine=rule.refine===key && validRefinement(level)?percentages[level]!:0
+    if(flat[key]!==undefined)flat[key]=flat[key]*(100+grade+refine)/100
+  }
   return flat
 }
 
