@@ -1,4 +1,22 @@
-# Shared character assets · 07C.1
+# Shared character assets · 07C.2
+
+## Ground and memory
+
+The world uses one 96 × 32 radial gradient (12 KiB RGBA) for player, NPC and monster shadows. The scene draws a separate image at the ground position below targeting rings. Rank sets monster shadow size once. Offscreen and dead monsters hide their shadows and map changes destroy the corresponding images. Body bob, hit flash and lunges never move the shadow. The scene disables Rowan's shade layer and removes the old monster oval. The isolated Rowan preview and bag can still use the original shade.
+
+The audit found that 07C.1 already queued HD images by active job. The renderer now limits frame lookup to the active pages too. On a job change it detaches all three HD sprites before removing inactive textures. Loader completion checks the current job again to discard late arrivals. This assumes one active world player. Add ownership tracking before sharing these pages with concurrent actors. Browser caches and decoder lifetime remain browser-controlled.
+
+Decoded pixel estimates are 18 MiB for Beginner or 20 MiB for Knight, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
+
+## HD weapon setup
+
+- The existing Knight right-hand blade and left-hand cosmetic shield keep their explicit per-cell pivots, angles and depth. Beginner keeps its approximate grip. Both paths use the same layout in the world and bag.
+- For a new pack, give a cell a `weapon` attachment with a matching `profile`, sheet, frame, local primary pivot, x/y, clockwise angle in radians and front/back depth. Register the sheet in the outfit. The profile defaults to the equipped weapon family. A future Warrior pack can set `weapons: {sword:'greatsword'}` without changing the one-handed item rules. No Warrior assets are registered.
+- Supply anatomical `hands.right` and `hands.left` in body cell pixels, or use attachment x/y and optional `secondary` directly. Hand coordinates take precedence. Use `supportPivot` for the second contact in local weapon pixels. Greatsword and gun aim from the right hand toward the left when both contacts are available. Bow keeps the authored angle with the left hand on the grip and right hand drawing. Explicit hand rows are safest for asymmetric poses.
+- Configure `profiles` in assets.ts. Offset is in cell pixels, rotation adds radians, scale multiplies the item visual scale, depth overrides the cell. Mirroring reverses horizontal offsets and rotation while retaining hand names. Missing or coincident support points retain the authored angle. A mismatch in spacing stays visible. The renderer never stretches a body or weapon to close it.
+- In local Vite gameplay open `?anchors=1`. Cyan marks the foot and expected shadow bounds, yellow the primary pivot, pink the shield or support hand, and a white ring the projected second weapon contact when supplied. Compare the ring with the hand during movement and attacks. Rowan shows the two hand joints. The overlay is excluded from both builds.
+
+Two-hand geometry has synthetic coverage only. Real grip fit, occlusion, draw and recoil timing, bow string motion and muzzle alignment require future artwork. No new animations or weapon items ship here.
 
 ## Knight Male Lv.10 · ART-002
 
@@ -46,7 +64,7 @@ Minimum per distinct HD silhouette is eight idle cells, 32 walking cells and mat
 2. Mark feet, grips, occlusion and contacts on a common timeline. Test one sibling job and one advanced swap before multiplying costumes. Keep source, creator, license, versioned PNG and JSON together.
 3. Check bounds and pivots, all turns, contact frames, portrait, missing pages, interrupted skills, reload and sustained Auto Farm. Run tests, strict typecheck and both builds. Verify on iPhone and iPad before bulk export.
 
-Beginner limits include approximate grips, possible hand overlap, one rigid weapon with two depth positions and one shared parts page. Support hands, animated weapon pieces, tip-driven projectiles, armor coverage and distinct armed HD attacks still need production work. Unregistered jobs retain Rowan's existing strokes. The two Beginner HD pages cost 18 MiB decoded together before Rowan or GPU copies. Load by active outfit and release unused pages before adding volume. Do not preload every class.
+Beginner limits include approximate grips, possible hand overlap, one rigid weapon with two depth positions and one shared parts page. Art for support hands, animated weapon pieces, tip-driven projectiles, armor coverage and distinct armed HD attacks still need production work. Unregistered jobs retain Rowan's existing strokes. The two Beginner HD pages cost 18 MiB decoded together before Rowan or GPU copies. Load by active outfit and release unused pages before adding volume. Do not preload every class.
 
 ---
 

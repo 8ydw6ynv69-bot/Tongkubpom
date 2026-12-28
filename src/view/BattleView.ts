@@ -1,3 +1,4 @@
+import { groundShadow } from './shadow.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
 import { items } from '../simulation/items.ts'
 import { tiers } from '../simulation/rarity.ts'
@@ -27,7 +28,10 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   const caption = attack.querySelector('span')!
   const enemyImage = ({zone}:Combat["slots"][number])=>{
     monsterTexture(scene,zone.type)
-    return scene.add.image(0,0,zone.type).setOrigin(.5,50/56).setScale(1/3)
+    const rank=monsters[zone.type].rank
+    const size=rank==='boss'?1.55:rank==='normal'?1:1.2
+    return {image:scene.add.image(0,0,zone.type).setOrigin(.5,50/56),
+      shadow:groundShadow(scene,42*size),scale:size/3}
   }
   const enemies = slots.map(enemyImage)
   const marks = scene.add.graphics().setDepth(510)
@@ -160,15 +164,15 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     const view = scene.cameras.main.worldView
     for (let i=0;i<slots.length;i++) {
       const u = slots[i]!.unit
-      const image = enemies[i] ??= enemyImage(slots[i]!)
+      const {image,shadow,scale} = enemies[i] ??= enemyImage(slots[i]!)
       const {x,y} = u.position
-      image.visible = u.alive && x>=view.left-30 && x<=view.right+30 && y>=view.top-8 && y<=view.bottom+55
+      shadow.visible = image.visible = u.alive && x>=view.left-30 && x<=view.right+30 && y>=view.top-8 && y<=view.bottom+55
       if (!image.visible) continue
       const bob = Math.sin(i+now*(u.state==='idle'?3:11))
       const lunge = u.impactAt===null ? 0 : Math.sin(Math.PI*(u.impactAt-now)/u.stats.impact)
       if(u.type==='player')continue
       const {rank}=monsters[u.type]
-      const scale=(rank==='boss'?1.55:rank==='normal'?1:1.2)/3
+      shadow.setPosition(x,y)
       image.setTint(({boss:0xff7064,elite:0xffc953,rare:0x93abff,normal:0xffffff})[rank])
       image.setPosition(x,y-lunge*4).setScale(scale,(1+bob*.04+lunge*.09)*scale)
       if(rank==='boss' && u.impactAt!==null){
@@ -202,7 +206,10 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   }
 
   function destroy() {
-    for (const image of enemies) image.destroy()
+    for (const {image,shadow} of enemies) {
+      image.destroy()
+      shadow.destroy()
+    }
     for (const n of numbers) n.text.destroy()
     for(const id of labels.keys())removeLabel(id)
     drops.destroy()

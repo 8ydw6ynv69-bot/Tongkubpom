@@ -43,7 +43,6 @@ export function monsterTexture(scene: Phaser.Scene, kind: Species) {
       oval(side*(x+2),y+3,2.3,1,'#ff8978')
     }
   }
-  oval(0,0,17,4,'#26312d52')
   if (monsters[kind].shape === 'greenleaf_slime') {
     shape('M-1 -22 Q-10 -23 -11 -32 Q0 -32 1 -25 Q4 -36 13 -34 Q10 -23 1 -22Z','#387e42')
     shape('M0 -24 Q-6 -30 -10 -31 Q-2 -33 0 -24 M2 -25 Q5 -34 12 -33Z','#cbef54',0)

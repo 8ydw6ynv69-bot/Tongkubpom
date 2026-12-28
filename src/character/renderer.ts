@@ -1,7 +1,7 @@
 import { knight, knightSheets } from './knight.ts'
 import { punch, punchKey, beginner, atlas, hdKey } from './beginner.ts'
 import { gear,type Loadout } from '../simulation/equipment.ts'
-import { bodyCell, weaponFor, type Attachment, type Cell, type BodyPack, type Action } from './assets.ts'
+import { packWeapon, placement, profiles, supportContact, bodyCell, weaponFor, type Attachment, type Cell, type BodyPack, type Action } from './assets.ts'
 import Phaser from 'phaser'
 import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
@@ -24,9 +24,9 @@ export function queueAtlas(scene: Phaser.Scene, manifest: Manifest,job='') {
   }
 }
 
-function pages(scene:Phaser.Scene) {
+function pages(scene:Phaser.Scene,job:string) {
   const valid=new Map<string,Phaser.Textures.Texture>()
-  for(const [key,data] of sheets){
+  for(const [key,data] of outfit(job)){
     const size=data.meta.size
     if(!scene.textures.exists(key))continue
     const texture=scene.textures.get(key)
@@ -44,20 +44,23 @@ function layout(m:Manifest,pack:BodyPack,cell:Cell,held:ReturnType<typeof weapon
   const body={sheet:cell.sheet,frame:cell.frame,pivot:pack.foot,x:pack.foot[0],y:pack.foot[1],
     mirror:cell.flip,angle:0,scale:1,slot:'body' as const}
   const layers:(typeof body | (Attachment & {scale:number,slot:'weapon'|'shield'}))[]=[body]
-  function add(slot:'weapon'|'shield',part:Attachment,scale:number){
-    const layer={...part,scale,slot}
+  function add(slot:'weapon'|'shield',part:Attachment & {scale:number}){
+    const layer={...part,slot}
     if(part.depth==='back')layers.unshift(layer)
     else layers.push(layer)
   }
   const visual=held.visual
-  if(visual && cell.sword){
+  const custom=packWeapon(pack,cell,held)
+  if(custom){
+    if(available(custom))add('weapon',custom)
+  }else if(visual && held.family==='sword' && cell.sword){
     // There is no equippable shield yet. Pair a cosmetic guard with a compatible sword.
-    if(cell.shield && available(cell.shield))add('shield',cell.shield,1)
-    if(available(cell.sword))add('weapon',cell.sword,visual.scale)
+    if(cell.shield && available(cell.shield))add('shield',{...cell.shield,scale:1})
+    if(available(cell.sword))add('weapon',placement(cell.sword,profiles.sword,visual.scale))
   }else if(visual && cell.grip && layered && usableFrame(m,visual.part)){
     const rect=m.atlas.parts[visual.part]!
-    add('weapon',{...cell.grip,sheet:m.atlas.key,frame:visual.part,
-      pivot:[rect[4]!,rect[5]!],mirror:cell.flip},visual.scale/m.atlas.density)
+    add('weapon',placement({...cell.grip,sheet:m.atlas.key,frame:visual.part,
+      pivot:[rect[4]!,rect[5]!],mirror:cell.flip},profiles[held.family],visual.scale/m.atlas.density))
   }
   return layers
 }
@@ -94,6 +97,18 @@ class Character {
   private available:(cell:Cell)=>boolean
   private layered:boolean
   private job=''
+  private guides?:Phaser.GameObjects.Graphics
+
+  private syncPages(){
+    const scene=this.root.scene
+    const active=new Set<string>(outfit(this.job).map(([key])=>key))
+    this.sheets=pages(scene,this.job)
+    // A previous outfit may have finished after another promotion.
+    for(const [key] of sheets){
+      if(!active.has(key) && scene.textures.exists(key))scene.textures.remove(key)
+    }
+    this.appearance.dirty=true
+  }
 
   equip(worn:Loadout) {
     this.held=weaponFor(worn)
@@ -111,7 +126,11 @@ class Character {
     this.root = scene.add.container().setScale(m.scale)
     this.pose = new Pose(m)
     this.layered=layered
-    this.sheets=pages(scene)
+    this.sheets=new Map()
+    if(import.meta.env.DEV && new URLSearchParams(location.search).has('anchors')){
+      this.guides=scene.add.graphics()
+      this.root.add(this.guides)
+    }
     this.available=cell=>!!this.sheets.get(cell.sheet)?.has(cell.frame)
     this.hd = new Phaser.GameObjects.Image(scene,0,0,layered?m.atlas.key:m.fallback).setVisible(false)
     this.root.add(this.hd)
@@ -128,25 +147,17 @@ class Character {
 
   update(facing: Facing, state: State, delta: number, action: Action='locomotion', job='') {
     if(this.job!==job){
-      this.appearance.dirty=true
-      if(this.job){
-        const scene=this.root.scene
-        for(const image of [this.hd,this.weapon,this.shield])image.setTexture(this.manifest.fallback)
-        for(const [key] of outfit(this.job)){
-          this.sheets.delete(key)
-          if(scene.textures.exists(key))scene.textures.remove(key)
-        }
-        if(outfit(job).length){
-          queueAtlas(scene,this.manifest,job)
-          scene.load.once('complete',()=>{
-            this.sheets=pages(scene)
-            this.appearance.dirty=true
-          })
-          scene.load.start()
-        }
+      const scene=this.root.scene
+      const changed=!!this.job
+      this.job=job
+      for(const image of [this.hd,this.weapon,this.shield])image.setTexture(this.manifest.fallback)
+      this.syncPages()
+      if(changed && outfit(job).length){
+        queueAtlas(scene,this.manifest,job)
+        scene.load.once('complete',()=>this.syncPages())
+        scene.load.start()
       }
     }
-    this.job=job
     const turned = facing !== this.pose.facing
     if (!this.pose.advance(facing,state,delta,this.quality,this.appearance.dirty)) return
     const m = this.manifest
@@ -154,6 +165,12 @@ class Character {
     const refresh = turned || this.appearance.dirty || this.stack !== order
     this.appearance.dirty = false
     this.stack = order
+    const guide=import.meta.env.DEV ? this.guides : undefined
+    if(import.meta.env.DEV && guide){
+      this.root.bringToTop(guide)
+      guide.clear().lineStyle(4,0x00ffff).strokeEllipse(0,0,36/m.scale,12/m.scale)
+        .fillStyle(0x00ffff).fillCircle(0,0,6)
+    }
     const pack=bodies[job]
     if (pack || !this.layered) {
       if (!this.hd.visible) {
@@ -177,9 +194,21 @@ class Character {
         image.setVisible(true).setDisplayOrigin(layer.pivot[0]!,layer.pivot[1]!)
           .setPosition(layer.x-fx,(layer.y-fy)*breath).setRotation(layer.angle)
           .setScale(layer.mirror?-layer.scale:layer.scale,layer.slot==='body'?breath:layer.scale)
+        if(import.meta.env.DEV && guide && layer.slot!=='body'){
+          guide.fillStyle(layer.slot==='weapon'?0xffcc00:0xff55bb).fillCircle(image.x,image.y,7)
+          if(layer.secondary)guide.fillStyle(0xff55bb)
+            .fillCircle(layer.secondary.x-fx,(layer.secondary.y-fy)*breath,7)
+          const contact=supportContact(layer)
+          if(contact)guide.lineStyle(4,0xffffff).strokeCircle(contact.x-fx,image.y+contact.y-layer.y,10)
+        }
         if(this.root.getIndex(image)!==index)this.root.moveTo(image,index)
       }
       return
+    }
+    if(import.meta.env.DEV && guide){
+      const {handR,handL}=this.pose.points
+      guide.fillStyle(0xffcc00).fillCircle(handR.x,handR.y,7)
+        .fillStyle(0xff55bb).fillCircle(handL.x,handL.y,7)
     }
     const restore = this.hd.visible
     this.hd.visible=false
@@ -234,7 +263,7 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
   const parts=scene.textures.exists(m.atlas.key) && scene.textures.get(m.atlas.key).getSourceImage()
   const layered=parts && canRender(m,parts.width,parts.height)
   if(pack){
-    const sheets=pages(scene)
+    const sheets=pages(scene,job)
     const available=(c:Cell)=>!!sheets.get(c.sheet)?.has(c.frame)
     const cell=bodyCell(pack,'S','idle',0,'locomotion',held.motion,available)
     if(cell){
