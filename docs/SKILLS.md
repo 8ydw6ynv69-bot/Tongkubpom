@@ -31,7 +31,7 @@ An expired window, incompatible execution, target change, death, interruption, m
 
 A shared `Session` owns the player, combat clock, recovery lock and cooldowns. HP, SP, normal attack readiness and skill deadlines survive ordinary travel. This supersedes 02A's per-visit player reset. Each meadow visit still creates its own monsters and action state. SP starts at the derived maximum. Regeneration is 1 per second for five seconds after a hostile action or damage, then 3 per second. Both rates use the WIS multiplier. Time in town also counts. The HUD displays whole available points. Defeat starts a fresh full-health, full-SP session in Silverhaven.
 
-Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 6 saves retain committed attributes, progression, class and skill ranks. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
+Hidden pages do not advance the clock. The first resumed frame is discarded. Loading overlays suspend simulation. Version 7 saves retain committed attributes, progression, class and skill ranks. Reloading the page begins a new combat session. This prototype has no permanent economy or server authority.
 
 ## Extending and testing
 
@@ -50,7 +50,7 @@ A release smoke trace exposed a possible initial 3.1 s reading from floating-poi
 
 ## Warrior
 
-The Silverhaven trainer accepts Beginners at Base Lv.10. Confirming permanently replaces the three temporary attacks with the Warrior tree. Changing jobs preserves current resources and status allocation. Other paths are previews. The sword requirement is deferred until equipment exists.
+The Silverhaven trainer accepts Beginners at Base Lv.10. Confirming permanently replaces the three temporary attacks with the Warrior tree. Changing jobs preserves current resources and status allocation. Other paths are previews. Both swords are optional. Equipping a sword is not required for advancement or skill use.
 
 Job levels 1–10 are independent of capped Base EXP. Confirmed player kills give 15 Job EXP for slimes, 25 for rabbits and 45 for wolves. Costs are 60, 80, 100, 130, 160, 200, 240, 280 and 320. The report credits only accepted Job EXP, including the last partial award. Each Job level gained adds one point. Every paid rank costs one point, up to rank 5.
 

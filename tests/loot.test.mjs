@@ -132,7 +132,7 @@ test('v5 migration preserves progression and v6 snapshots wallet, locks and gear
   g.collect(pileAt(g),actor('hero','player',start))
   bag.toggle(bag.slots[0])
   const saved=characterSave(old,old.auto,p,old.attributes,bag)
-  assert.equal(saved.version,6)
+  assert.equal(saved.version,7)
   assert.deepEqual(validateSave(saved),saved)
   bag.deposit(5)
   bag.toggle(bag.slots[0])

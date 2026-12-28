@@ -1,3 +1,4 @@
+import { wearer } from './simulation/equipment.ts'
 import { Inventory } from './simulation/items.ts'
 import { Job, type JobSave } from './simulation/jobs.ts'
 import { initial, validAllocation, type Attributes } from './simulation/status.ts'
@@ -22,7 +23,7 @@ const key = 'silverhaven'
 export function validateSave(value: unknown): Save {
   if (!value || typeof value !== 'object') return defaults
   const { version, position, zoom, map, auto, progression } = value as Partial<Save>
-  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6) return defaults
+  if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7) return defaults
   if (version >= 2 ? !isMap(map) : map !== undefined) return defaults
   if (typeof zoom !== 'number' || !Number.isFinite(zoom) || zoom !== clampZoom(zoom) ||
       !position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
@@ -38,20 +39,26 @@ export function validateSave(value: unknown): Save {
   const {characterId,job}=value as Save
   if(typeof characterId==='string' && characterId.length>0)saved.characterId=characterId
   if(version>=2 && auto && validConfig(auto))saved.auto=copyConfig(auto)
-  if(version===6)saved.inventory=Inventory.restore((value as Save).inventory).snapshot()
   if(version>=5 && saved.progression) {
     const career=Job.restore(saved.progression.level,job)
     saved.job=career.snapshot()
+    if(version>=6){
+      const data=(value as Save).inventory
+      const who=wearer(saved.progression.level,career.warrior,saved.attributes??initial)
+      const inventory=version===6 && data
+        ? {gold:data.gold,slots:data.slots,readyAt:data.readyAt} : data
+      saved.inventory=Inventory.restore(inventory,Date.now(),who).snapshot()
+    }
     if(saved.auto)saved.auto.skills=saved.auto.skills.filter(id=>career.unlocked(id))
   }
   return map ? { ...saved, map } : saved
 }
 
 // Migrate legacy records on the next write without replaying any combat.
-export function characterSave(value:Save,auto:Config,progression:Progression,attributes:Attributes=initial,bag=Inventory.restore(value.inventory)):Save {
+export function characterSave(value:Save,auto:Config,progression:Progression,attributes:Attributes=initial,bag=Inventory.restore(value.inventory,Date.now(),wearer(progression.level,progression.job.warrior,attributes))):Save {
   const settings=copyConfig(auto)
   settings.skills=settings.skills.filter(id=>progression.job.unlocked(id))
-  return {...value,version:6,inventory:bag.snapshot(),job:progression.job.snapshot(),attributes:{...attributes},map:value.map ?? 'silverhaven',auto:settings,progression:progression.snapshot()}
+  return {...value,version:7,inventory:bag.snapshot(),job:progression.job.snapshot(),attributes:{...attributes},map:value.map ?? 'silverhaven',auto:settings,progression:progression.snapshot()}
 }
 
 // A failed, denied or blocked database must never prevent the game from starting.

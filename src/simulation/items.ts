@@ -1,12 +1,10 @@
+import { checkLoadout, gear, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
   name:string
   category:'material'|'consumable'|'equipment'
   rarity:'Common'|'Uncommon'|'Rare'
-  slot?:'weapon'|'armor'|'ring'
-  requiredClass?:string
-  requiredLevel?:number
   recovery?:{resource:'hp'|'sp',amount:number}
 }
 export type ItemId = 'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
@@ -17,10 +15,10 @@ export const items:Record<ItemId,Definition>={
   wolf_fang:{name:'Wolf Fang',category:'material',rarity:'Common'},
   small_hp:{name:'Small HP Potion',category:'consumable',rarity:'Common',recovery:{resource:'hp',amount:100}},
   small_sp:{name:'Small SP Potion',category:'consumable',rarity:'Common',recovery:{resource:'sp',amount:30}},
-  wooden_sword:{name:'Wooden Sword',category:'equipment',slot:'weapon',rarity:'Common'},
-  iron_sword:{name:'Iron Sword',category:'equipment',slot:'weapon',rarity:'Uncommon'},
-  leather_armor:{name:'Leather Armor',category:'equipment',slot:'armor',rarity:'Uncommon'},
-  silver_ring:{name:'Silver Ring',category:'equipment',slot:'ring',rarity:'Rare'},
+  wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
+  iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Uncommon'},
+  leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Uncommon'},
+  silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Rare'},
 }
 
 type Table={gold:[number,number],rolls:[ItemId,number][]}
@@ -42,8 +40,49 @@ export function rollDrops(type:Species,random:()=>number) {
 
 export const capacity=40, stackLimit=999
 export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string }
+export interface InventorySave {
+  gold:number
+  readyAt:number
+  slots:Slot[]
+  equipped?:Loadout
+  recovery?:Slot[]
+}
+function instanceId(){return crypto.getRandomValues(new Uint32Array(4)).join('-')}
+const validInstance=(id:unknown):id is string=>typeof id==='string' && /^\d{1,10}(-\d{1,10}){3}$/.test(id)
+
 export class Inventory {
   private content:Slot[]=[]
+  private recovery:Slot[]=[]
+  get pending(){return this.recovery.length}
+  private recover(){
+    while(this.recovery.length && this.content.length<capacity)this.content.push(this.recovery.shift()!)
+  }
+  private worn:Loadout=Object.freeze({})
+  get equipped():Readonly<Loadout>{return this.worn}
+
+  // Validate the whole candidate before moving either item. A swap reuses the incoming bag cell.
+  change(place:Position,item:Slot|null,who:Wearer,busy:boolean,commit=false):GearError|Loadout {
+    if(busy)return 'busy'
+    if(!Object.hasOwn(positions,place))return 'slot'
+    const previous=this.worn[place]
+    const index=item ? this.content.indexOf(item) : -1
+    if(item ? index<0 || !item.instance : item!==null || !previous)return 'invalid'
+    if(!item && this.content.length>=capacity)return 'full'
+    const next={...this.worn}
+    if(item)next[place]=item
+    else delete next[place]
+    const error=checkLoadout(next,who)
+    if(error)return error
+    if(commit){
+      if(previous && item)this.content[index]=previous
+      else if(previous)this.content.push(previous)
+      else this.content.splice(index,1)
+      this.worn=Object.freeze(next)
+      this.recover()
+      this.revision++
+    }
+    return next
+  }
   private wallet=0
   revision=0
   private readyAt=0
@@ -59,33 +98,62 @@ export class Inventory {
     if(player[resource]>=max)return false
     player[resource]=Math.min(max,player[resource]+amount)
     if(--slot.quantity===0)this.content.splice(this.content.indexOf(slot),1)
+    this.recover()
     this.readyAt=now+3000
     this.revision++
     return true
   }
 
-  snapshot(){
-    return {gold:this.wallet,slots:this.content.map(s=>({...s})),readyAt:this.readyAt}
+  snapshot():InventorySave {
+    const data:InventorySave={gold:this.wallet,slots:this.content.map(s=>({...s})),readyAt:this.readyAt}
+    if(Object.keys(this.worn).length)
+      data.equipped=Object.fromEntries(Object.entries(this.worn).map(([k,s])=>[k,{...s}]))
+    if(this.recovery.length)data.recovery=this.recovery.map(s=>({...s}))
+    return data
   }
 
-  static restore(data?:ReturnType<Inventory['snapshot']>,now=Date.now()){
+  static restore(data?:InventorySave,now=Date.now(),who?:Wearer){
     const bag=new Inventory()
     if(!data)return bag
     if(Number.isSafeInteger(data.gold) && data.gold>=0)bag.wallet=data.gold
     if(Number.isFinite(data.readyAt) && data.readyAt>now)bag.readyAt=Math.min(now+3000,data.readyAt)
-    if(!Array.isArray(data.slots))return bag
     const seen=new Set<string>()
-    for(const s of data.slots.slice(0,capacity)){
-      if(!s || typeof s.id!=='string' || !Object.hasOwn(items,s.id) || !Number.isInteger(s.quantity) ||
-         s.quantity<1 || s.quantity>stackLimit || typeof s.locked!=='boolean')continue
-      const entry:Slot={id:s.id,quantity:s.quantity,locked:s.locked}
-      if(items[s.id].category==='equipment'){
-        if(s.quantity!==1 || typeof s.instance!=='string' || !/^\d{1,10}(-\d{1,10}){3}$/.test(s.instance) || seen.has(s.instance))continue
-        seen.add(s.instance)
-        entry.instance=s.instance
-      } else if(s.instance!==undefined)continue
-      bag.content.push(entry)
+    function read(s:Slot,fromGear=false):Slot|undefined {
+      if(!s || typeof s.id!=='string' || !Object.hasOwn(items,s.id))return
+      const equip=items[s.id].category==='equipment'
+      if(!fromGear && typeof s.locked!=='boolean')return
+      const entry:Slot={id:s.id,quantity:s.quantity,locked:s.locked===true}
+      if(equip){
+        if(!fromGear && (s.quantity!==1 || !validInstance(s.instance)))return
+        if(typeof s.instance==='string' && seen.has(s.instance))return
+        if(typeof s.instance==='string')seen.add(s.instance)
+        entry.instance=validInstance(s.instance)?s.instance:instanceId()
+        entry.quantity=1
+      } else if(s.instance!==undefined || !Number.isInteger(s.quantity) || s.quantity<1 || s.quantity>stackLimit)return
+      return entry
     }
+    // Bag ownership wins duplicate references. Invalid placements go back to the
+    // bag, or wait in the save until a cell opens. Never overwrite another slot.
+    if(Array.isArray(data.slots))for(const raw of data.slots){
+      const entry=read(raw)
+      if(entry)bag.recovery.push(entry)
+    }
+    const worn:Loadout={}
+    if(data.equipped && typeof data.equipped==='object'){
+      for(const [key,raw] of Object.entries(data.equipped)){
+        const entry=read(raw,true)
+        if(!entry)continue
+        if(who && gear[entry.id] && Object.hasOwn(positions,key) &&
+           !checkLoadout({...worn,[key]:entry},who))worn[key as Position]=entry
+        else bag.recovery.push(entry)
+      }
+    }
+    if(Array.isArray(data.recovery))for(const raw of data.recovery){
+      const entry=read(raw)
+      if(entry)bag.recovery.push(entry)
+    }
+    bag.worn=Object.freeze(worn)
+    bag.recover()
     return bag
   }
   get gold(){return this.wallet}
@@ -118,7 +186,7 @@ export class Inventory {
     while(left && this.content.length<capacity) {
       const quantity= equip ? 1 : Math.min(left,stackLimit)
       const slot:Slot={id,quantity,locked:false}
-      if(equip)slot.instance=crypto.getRandomValues(new Uint32Array(4)).join('-')
+      if(equip)slot.instance=instanceId()
       this.content.push(slot)
       left-=quantity
     }

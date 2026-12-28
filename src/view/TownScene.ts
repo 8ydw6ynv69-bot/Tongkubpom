@@ -1,3 +1,5 @@
+import { wearer } from '../simulation/equipment.ts'
+import { initial } from '../simulation/status.ts'
 import { Ground } from '../simulation/loot.ts'
 import { Inventory } from '../simulation/items.ts'
 import { inventoryHud } from './InventoryHud.ts'
@@ -24,7 +26,7 @@ import { frames, paintProp } from './props.ts'
 import { paintHero } from './hero.ts'
 
 import { novice, type Facing } from '../character/manifest.ts'
-import { createCharacter, queueAtlas } from '../character/renderer.ts'
+import { createCharacter, queueAtlas, portrait } from '../character/renderer.ts'
 import { facingFor } from '../character/pose.ts'
 
 // Canvas cameras normally submit every image, including offscreen trees.
@@ -80,10 +82,11 @@ export class TownScene extends Phaser.Scene {
     this.area = settings.saved.map ?? 'silverhaven'
     this.walker = createWalker(maps[this.area], settings.saved.position)
     if(settings.saved.auto)this.preferences=settings.saved.auto
-    this.ground=new Ground(Inventory.restore(settings.saved.inventory))
     this.characterId=settings.saved.characterId
     this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
-    this.session=new Session(this.progression.level,settings.saved.attributes)
+    const owner=wearer(this.progression.level,this.progression.job.warrior,settings.saved.attributes??initial)
+    this.ground=new Ground(Inventory.restore(settings.saved.inventory,Date.now(),owner))
+    this.session=new Session(this.progression.level,settings.saved.attributes,this.ground.bag)
     this.session.bindJob(this.progression.job)
     this.save = createAutosave(value=>{
       const record=characterSave(value,this.preferences,this.progression,this.session.attributes,this.ground.bag)
@@ -177,7 +180,7 @@ export class TownScene extends Phaser.Scene {
     this.bagHud.close()
     this.career.close()
     if (defeated) {
-      this.session = new Session(this.progression.level,this.session.attributes)
+      this.session = new Session(this.progression.level,this.session.attributes,this.ground.bag)
       this.session.bindJob(this.progression.job)
     }
     this.battle?.destroy()
@@ -239,7 +242,6 @@ export class TownScene extends Phaser.Scene {
       this.save.changed(this.walker.position,this.zoom,this.area)
       this.save.flush()
     }
-    this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,saveSettings)
     this.refreshAuto = autoHud(()=>this.fight,this.preferences,saveSettings)
     this.status=statusHud(this.progression,()=>this.session,
       ()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat),saveSettings)
@@ -249,6 +251,11 @@ export class TownScene extends Phaser.Scene {
       return true
     }
     const locked=()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat)
+    this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
+      this.character?.equip(this.session.equipped)
+      saveSettings()
+    },{session:()=>this.session,progression:this.progression,locked,
+       preview:(canvas,worn)=>portrait(this,novice,canvas,worn)})
     this.career=jobHud(this.progression,locked,()=>{
       if(this.loading || !this.progression.job.advance(this.progression.level,this.area,'warrior',true,
         ()=>this.fight?.auto.stop('off')))return false
@@ -257,6 +264,7 @@ export class TownScene extends Phaser.Scene {
     },draft=>this.session.train(draft,locked()) && saveJob())
     this.character = createCharacter(this,novice)
     if (this.character) {
+      this.character.equip(this.session.equipped)
       this.player = this.character.root
     } else {
       for (const back of [false,true]) for (const step of [-1,0,1]) {

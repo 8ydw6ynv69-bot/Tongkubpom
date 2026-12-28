@@ -1,3 +1,4 @@
+import { bonuses,type Loadout } from './equipment.ts'
 import { effect, type Job } from './jobs.ts'
 export const keys = ['STR','AGI','INT','VIT','WIS','LUK'] as const
 export type Attributes = Record<typeof keys[number],number>
@@ -24,11 +25,12 @@ export const formulas = {
 } as const satisfies Record<string,readonly [keyof Attributes,number,number]>
 export type Derived = Record<keyof typeof formulas,number>
 
-export function derive(a:Attributes,job?:Job):Derived {
+export function derive(a:Attributes,job?:Job,worn:Loadout={}):Derived {
+  const {attributes,flat}=bonuses(worn)
   const result={} as Derived
   for(const key of Object.keys(formulas) as (keyof Derived)[]) {
     const [attribute,base,step]=formulas[key]
-    result[key]=Math.round((base+(a[attribute]-1)*step)*1000)/1000
+    result[key]=Math.round((base+(a[attribute]+(attributes[attribute]??0)-1)*step+(flat[key]??0))*1000)/1000
   }
   if(job?.warrior) {
     result.atk=result.atk*(100+effect('sword_mastery',job.ranks.sword_mastery))/100

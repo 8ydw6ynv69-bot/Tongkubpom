@@ -1,3 +1,4 @@
+import { equipmentHud,type GearControls } from './EquipmentHud.ts'
 import { capacity,items,type Inventory,type ItemId,type Slot } from '../simulation/items.ts'
 import type { Actor } from '../simulation/entities.ts'
 import type { Receipt } from '../simulation/loot.ts'
@@ -8,7 +9,7 @@ const icons:Record<ItemId,string>={
 }
 const categories={all:'ทั้งหมด',equipment:'อุปกรณ์',consumable:'ยา',material:'วัตถุดิบ'}
 
-export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
+export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:GearControls) {
   const panel=document.querySelector<HTMLDialogElement>('#bag')!
   const grid=panel.querySelector<HTMLElement>('#slots')!
   const detail=panel.querySelector<HTMLElement>('#detail')!
@@ -18,6 +19,8 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
   let filter='all',shown=-1,selected:Slot|undefined
   let timer:ReturnType<typeof setTimeout>|undefined
   let use:HTMLButtonElement|undefined
+  let wasLocked=false
+  const equipment=equipmentHud(control,detail,changed)
   function notify(message:string) {
     note.textContent=message
     note.hidden=false
@@ -42,8 +45,14 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
   function changed(){save();render()}
   function render(){
     shown=bag.revision
-    wallet.textContent=bag.gold+' Gold · '+bag.slots.length+'/'+capacity
+    wasLocked=control.locked()
+    use=undefined
+    wallet.textContent=bag.gold+' Gold · '+bag.slots.length+'/'+capacity+(bag.pending?' · รอคืน '+bag.pending:'')
     for(const b of filters.querySelectorAll('button'))b.setAttribute('aria-pressed',String(filter===b.value))
+    grid.classList.toggle('gear-list',filter==='equipment')
+    grid.hidden=filter==='worn'
+    equipment.root.hidden=!grid.hidden
+    if(grid.hidden){equipment.show();return}
     const slots=bag.slots.filter(s=>filter==='all'||items[s.id].category===filter)
     if(!selected || !slots.includes(selected))selected=slots[0]
     grid.replaceChildren()
@@ -56,7 +65,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
       button.setAttribute('aria-label',def.name+' × '+s.quantity)
       button.setAttribute('aria-pressed',String(s===selected))
       button.className=def.rarity+' '+s.id
-      button.innerHTML=`${icons[s.id]}<small>${s.locked?'◆ ':''}${s.quantity}</small>`
+      button.innerHTML=`${filter==='equipment'?def.name:icons[s.id]}<small>${s.locked?'◆ ':''}${filter==='equipment'?def.rarity:s.quantity}</small>`
       button.onclick=()=>{selected=s;render()}
       grid.append(button)
     }
@@ -67,9 +76,14 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
     const def=items[slot.id], r=def.recovery
     detail.innerHTML=`<strong>${def.name} × ${slot.quantity}</strong>
       <small>${categories[def.category]} · ${def.rarity}</small>
-      <div>${r?'+'+r.amount+' '+r.resource.toUpperCase()+' · 3s':def.slot??''}</div>
+      <div>${r?'+'+r.amount+' '+r.resource.toUpperCase()+' · 3s':''}</div>
       <button id="item-lock">${slot.locked?'ปลดล็อก':'ล็อก'}</button>`
     detail.querySelector('button')!.onclick=()=>{bag.toggle(slot);changed()}
+    if(def.category==='equipment'){
+      const lock=detail.querySelector('button')!
+      equipment.inspect(slot)
+      detail.append(lock)
+    }
     if(r){
       use=document.createElement('button')
       use.id='potion'
@@ -78,7 +92,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
       updateUse()
     }
   }
-  for(const [id,name] of Object.entries(categories)){
+  for(const [id,name] of Object.entries({...categories,worn:"สวมอยู่"})){
     const b=document.createElement('button')
     b.value=id
     b.textContent=name
@@ -92,7 +106,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void) {
   panel.querySelector<HTMLButtonElement>('#sort')!.onclick=()=>{bag.sort();changed()}
   return {close,received,notify,refresh(){
     if(!panel.open)return
-    if(shown!==bag.revision)render()
+    if(shown!==bag.revision || wasLocked!==control.locked())render()
     else updateUse()
   }}
 }

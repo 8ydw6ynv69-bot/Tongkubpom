@@ -1,3 +1,4 @@
+import { bonuses } from '../simulation/equipment.ts'
 import { derive, keys, remaining, type Attributes, type Derived } from '../simulation/status.ts'
 import type { Progression } from '../simulation/progression.ts'
 import type { Session } from '../simulation/session.ts'
@@ -39,14 +40,15 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
     const left=remaining(lastLevel,draft)
     const available=remaining(lastLevel,session.attributes)
     budget.textContent='Lv.'+lastLevel+' · แต้มคงเหลือ '+left
+    const bonus=bonuses(session.equipped).attributes
     for(const {key,minus,plus,value} of rows){
       const changed=draft[key]!==session.attributes[key]
-      value.textContent=String(draft[key])
+      value.textContent=String(draft[key])+(bonus[key]?'+'+bonus[key]:'')
       value.classList.toggle('preview',changed)
       minus.disabled=!changed
       plus.disabled=left===0
     }
-    const next=derive(draft,progression.job)
+    const next=derive(draft,progression.job,session.equipped)
     stats.replaceChildren()
     for(const key of Object.keys(labels) as (keyof Derived)[]) {
       const row=document.createElement('div')

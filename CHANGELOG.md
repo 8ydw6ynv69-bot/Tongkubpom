@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.11 — Phase 04B · Equipment
+
+- Added ten positions, requirements, comparison, equip, swap and unequip with combat locks. Flat item bonuses apply before Warrior passives.
+- Added a layered preview and v7 saves with duplicate checks and recovery of displaced equipment. Existing item IDs and drop tables are unchanged.
+
 ## v0.0.10 — Phase 04A · Item drops and inventory
 
 - Added independent monster drops, timed ground loot, manual pickup, optional Auto Loot and collection reports.

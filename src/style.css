@@ -506,3 +506,28 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   #bag-open { top:calc(env(safe-area-inset-top,0px) + var(--gap) + 114px); }
   .bag-body { grid-template-columns:1fr 40%; }
 }
+
+#worn {
+  display:grid; grid-template-columns:minmax(90px,1fr) 40% minmax(90px,1fr);
+  grid-template-rows:repeat(5,minmax(44px,1fr)); gap:3px; min-width:0; overflow:auto;
+  overscroll-behavior:contain; touch-action:pan-y;
+  background:radial-gradient(ellipse at center,#385a6d,transparent 70%);
+}
+#slots.gear-list { grid-template-columns:repeat(auto-fill,minmax(116px,1fr)); }
+#bag .gear-list button { font-size:13px; }
+#worn canvas { grid-area:1 / 2 / 6 / 3; align-self:center; height:auto !important; image-rendering:auto; }
+#bag #worn button { font-size:12px; padding:1px 2px; }
+#worn small { display:block; font:11px system-ui; color:#9cebd8; }
+.gear-info { font-size:13px; }
+.gear-info b { color:#ffe294; }
+.gear-info section { margin-top:5px; padding-top:4px; border-top:1px solid #586275; color:#ffc693; }
+.gear-info section div { color:#9cebd8; }
+#detail [data-move] { background:#226354; }
+#detail #item-lock { font-size:13px; }
+#filters button { padding:1px 3px; }
+@media(max-width:660px){
+  #worn { grid-template-columns:90px minmax(70px,1fr) 90px; }
+  #bag { padding:6px; }
+  #bag .bag-body { grid-template-columns:minmax(0,1fr) 35%; }
+  #detail { padding:6px; }
+}

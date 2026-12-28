@@ -16,3 +16,5 @@ One small original town test map and one placeholder adventurer. 8-direction mov
 ## Phase 04 — Items
 
 04A covers independent drops, timed pickups, a 40-slot inventory, wallet, manual potions and Auto Loot reporting. Equipment effects and further item systems remain outside this phase.
+
+04B adds ten equipment positions, comparison, transactional swaps and equipment stats for the four existing drops. Equipment upgrades, affixes and new content remain outside this phase.
