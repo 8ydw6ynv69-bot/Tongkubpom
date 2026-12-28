@@ -1,4 +1,4 @@
-import { gear,maxRefinement } from '../simulation/equipment.ts'
+import { gear,gradeBonus,isGrade,maxRefinement } from '../simulation/equipment.ts'
 import { tiers,isRarity } from '../simulation/rarity.ts'
 import type { Settings } from '../persistence.ts'
 import type { Session } from '../simulation/session.ts'
@@ -48,6 +48,7 @@ export function mount(game:Game) {
         <strong>กระเป๋าทดสอบ</strong>
         <label><select aria-label="Item ID" data-gm="item"></select><input aria-label="จำนวน" data-gm="qty" type="number" inputmode="numeric" min="1" value="1"><button data-gm="give">รับ</button></label>
         <label>Rarity<select data-gm="tier"><option value="">สุ่ม · Random</option></select></label>
+        <label>Grade<select data-gm="grade"></select></label>
         <label>Refinement<select data-gm="refinement"></select></label>
         <div><button data-gm="kit">อุปกรณ์ทุกชิ้น</button><button data-gm="fill">เติมเต็ม</button><button data-gm="clear">ล้างกระเป๋า</button></div>
         <strong>แผนที่และมอนสเตอร์</strong>
@@ -65,12 +66,12 @@ export function mount(game:Game) {
     return select
   }
   const item=menu('item',items),map=menu('map',maps),mob=menu('mob',monsters)
-  const tier=menu('tier',tiers)
+  const tier=menu('tier',tiers),grade=menu('grade',gradeBonus)
   const refinement=get('refinement') as HTMLSelectElement
   for(let i=0;i<=maxRefinement;i++)refinement.add(new Option('+'+i,String(i)))
   function updateGrant(){
     const id=item.value as ItemId
-    tier.disabled=items[id].category!=='equipment'
+    grade.disabled=tier.disabled=items[id].category!=='equipment'
     refinement.disabled=!gear[id]?.refine
   }
   item.onchange=updateGrant
@@ -121,7 +122,7 @@ export function mount(game:Game) {
   bind('gold',()=>bag.deposit(number('amount')) ? changed('เพิ่ม Gold แล้ว') : show('จำนวนไม่ถูกต้อง'))
   bind('give',()=>{
     const n=bag.add(item.value as ItemId,number('qty'),isRarity(tier.value)?tier.value:undefined,
-      refinement.disabled?0:Number(refinement.value))
+      refinement.disabled?0:Number(refinement.value),grade.disabled || !isGrade(grade.value)?undefined:grade.value)
     if(n)changed(`รับ ${item.value} × ${n}`)
     else show('ตรวจจำนวนหรือพื้นที่ว่าง')
   })

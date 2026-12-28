@@ -50,7 +50,7 @@ export function shopHud(bag:Inventory,map:()=>MapId,save:()=>void){
     wallet.textContent=bag.gold+' Gold'
     choices=selling?bag.slots.filter(s=>!s.locked):[]
     select.replaceChildren(...(selling?choices.map((s,i)=>new Option(
-      (i+1)+'. '+items[s.id].name+(s.instance?' +'+(s.refinement??0)+' · '+s.rarity:' ×'+s.quantity)
+      (i+1)+'. '+items[s.id].name+(s.instance?' +'+(s.refinement??0)+' · '+s.rarity+' · '+(s.grade??'Normal'):' ×'+s.quantity)
     )):products.map(id=>new Option(items[id].name+' · '+stock[id]+' Gold'))))
     select.hidden=!select.options.length
     select.selectedIndex=index
@@ -65,7 +65,7 @@ export function shopHud(bag:Inventory,map:()=>MapId,save:()=>void){
     const name=items[item?.id??product!].name
     let confirmed=false
     if(item && offer(item).confirm){
-      confirmed=window.confirm('ยืนยันขาย '+name+' +'+(item.refinement??0)+' · '+item.rarity+
+      confirmed=window.confirm('ยืนยันขาย '+name+' +'+(item.refinement??0)+' · '+item.rarity+' · '+(item.grade??'Normal')+
         ' ราคา '+offer(item).price+' Gold?')
       if(!confirmed)return
     }

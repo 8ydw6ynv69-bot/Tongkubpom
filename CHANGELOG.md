@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04F.1 · Equipment grades
+
+- Normal, G, DG and XG add 0%, 10%, 20% and 35% to base ATK and DEF alongside refinement. Affixes stay unchanged. Existing gear defaults to Normal. Inspect grades in item details or choose one in GM item grants.
+
 ## Phase 04E.2 · Warehouse
 
 - Tap Warehouse east of Silverhaven’s fountain to deposit or withdraw quantities. The 100 slots retain gear details and locks. Matching stacks merge up to 999. Worn items stay equipped.

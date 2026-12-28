@@ -26,7 +26,7 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
     const worn=Object.values(bag.equipped)
     choices=[...worn,...bag.slots].filter(s=>gear[s.id]?.refine)
     select.replaceChildren(...choices.map((s,i)=>new Option(
-      `${i+1}. ${worn.includes(s)?'สวมอยู่ · ':''}${s.locked?'◆ ':''}${items[s.id].name} +${s.refinement??0} · ${s.rarity}`,s.instance)))
+      `${i+1}. ${worn.includes(s)?'สวมอยู่ · ':''}${s.locked?'◆ ':''}${items[s.id].name} +${s.refinement??0} · ${s.rarity} · ${s.grade??'Normal'}`,s.instance)))
     select.selectedIndex=index
     const item=choices[index]
     select.hidden=!item

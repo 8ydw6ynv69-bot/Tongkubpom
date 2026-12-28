@@ -67,7 +67,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const next=s.equipment(level,key,worn?null:item,control.locked())
       const row=document.createElement('section')
       const caption=document.createElement('small')
-      caption.textContent=positions[key]+' · '+(old?itemName(old)+' · '+old.rarity:'ว่าง')
+      caption.textContent=positions[key]+' · '+(old?itemName(old)+' · '+old.rarity+' · '+(old.grade??'Normal'):'ว่าง')
       if(!worn && old && options(old))caption.textContent+=' · '+options(old)
       const diff=document.createElement('div')
       const proposed={...s.equipped}
@@ -104,7 +104,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
     const item=worn[place]
     detail.textContent=positions[place]+' · ว่าง'
     if(item){
-      detail.innerHTML=`<strong>${item.locked?'◆ ':''}${itemName(item)}</strong><small style="color:${tiers[item.rarity??'Common'][1]}">${item.rarity}</small>`
+      detail.innerHTML=`<strong>${item.locked?'◆ ':''}${itemName(item)}</strong><small style="color:${tiers[item.rarity??'Common'][1]}">${item.rarity} · เกรด ${item.grade??'Normal'}</small>`
       inspect(item,place)
     }
   }
