@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 04F.3B · Card drops and Blacksmith removal
+
+- Slime, Rabbit and Wolf independently drop their cards at 0.5%, 0.3% and 0.2%. New gear rolls 0–3 sockets at 50%, 35%, 12% and 3% independently of rarity. Existing gear keeps its sockets.
+- The Blacksmith returns one selected card from unlocked bag or worn equipment for 5,000 Gold. Payment and return save together.
+
 ## Phase 04F.3A · Cards and sockets
 
 - Select bag or worn gear to fill its first empty socket permanently with an unlocked card. Slime adds 5% MaxHP, Rabbit adds 5% ASPD and Wolf adds 5 percentage points of CRIT. Only worn gear applies bonuses.

@@ -287,7 +287,7 @@ export class TownScene extends Phaser.Scene {
     }
     const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,writeInventory)
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
-    const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings)
+    const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings,{locked,writeInventory})
     this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
       this.character?.equip(this.session.equipped)
       saveSettings()

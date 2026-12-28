@@ -79,7 +79,7 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       for(const card of inventory()){
         if(item.locked || control.locked() || card.locked || !isCard(card.id) || seen.has(card.id))continue
         seen.add(card.id)
-        hint.textContent='ใส่การ์ดถาวร · ช่อง '+(index+1)
+        hint.textContent='ใส่การ์ด · ช่อง '+(index+1)
         const b=document.createElement('button')
         b.textContent=cards[card.id].name+' · '+cardEffect(card.id)
         b.onclick=()=>insert(item,index,card)
