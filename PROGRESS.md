@@ -340,3 +340,9 @@ Provisional balance includes 10/15% magical/physical AUTO reserves, 80/75% Apost
 From main 3d0e739. User-supplied beginner_male_prototype.zip, unchanged beginner.png and beginner.json. The prototype pins feet at (128,244) at existing 0.218 scale. Linear filtering, one breathing idle pose and four walking cells per facing on the shared clock. The baked outfit cannot show layered gear, so hand or chest equipment retains Rowan, as do combat actions, other jobs and missing HD art. Empty hand slots hide cosmetic weapons and shield. Bag portrait follows the same outfit rule.
 
 Strict typecheck, 210 tests, production and GM builds passed with existing chunk warnings. Headless Chromium at 844×390 checked all 40 frames, pivot, linear mode, unarmed fallback and sword equip. Pending physical iPhone/iPad Safari checks for gait and edge halos, scale and foot slide through diagonal turns at zoom extremes, combat transitions, gear swaps and portrait after reload, camera and touch movement, background saves and sustained AUTO performance. Stop before 07B.3.
+
+# 07B.3 · Beginner HD unarmed combat
+
+From main 43f2da6. Integrated unchanged beginner_punch.png and beginner_punch.json from the user-supplied beginner_punch_pack (1).zip. All 32 cells use the existing 0.218 scale and (128,244) foot anchor. NE/E/SE are mirrored in the sheet. Manual and AUTO use the same basic attack deadlines. Skills, unsupported actions and unavailable punch frames retain directional HD idle. Existing hand/chest eligibility and other jobs are unchanged.
+
+Strict typecheck, 213 tests and both production and GM builds passed with existing chunk warnings. Checked mirrored pixels and manual/AUTO frame sequences. Pending physical iPhone/iPad Safari checks for contact timing, foot slide through diagonal turns, idle and walk transitions, alpha edges and sustained AUTO performance. Stop at 07B.3.

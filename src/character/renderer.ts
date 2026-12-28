@@ -1,4 +1,4 @@
-import { atlas, hdKey, hdFoot, hdFrame, bareOutfit } from './beginner.ts'
+import { punch, punchKey, type HDAction, atlas, hdKey, hdFoot, hdFrame, bareOutfit } from './beginner.ts'
 import { gear,type Loadout } from '../simulation/equipment.ts'
 import Phaser from 'phaser'
 import { Appearance, canRender, usableFrame, validManifest, type Facing,
@@ -8,6 +8,9 @@ import { Pose, standard, type Quality } from './pose.ts'
 export function queueAtlas(scene: Phaser.Scene, manifest: Manifest) {
   if (!scene.textures.exists(hdKey)) {
     scene.load.atlas(hdKey,'/characters/'+atlas.meta.image,atlas,{responseType:'blob',timeout:4500})
+  }
+  if (!scene.textures.exists(punchKey)) {
+    scene.load.atlas(punchKey,'/characters/'+punch.meta.image,punch,{responseType:'blob',timeout:4500})
   }
   if (validManifest(manifest) && !scene.textures.exists(manifest.atlas.key)) {
     scene.load.image(manifest.atlas.key, manifest.atlas.url, { responseType: 'blob', timeout: 4500 })
@@ -37,6 +40,7 @@ class Character {
   private scales=visualScales({})
 
   private hd?: Phaser.GameObjects.Image
+  private punchTexture?: Phaser.Textures.Texture
   private bare = true
 
   equip(worn:Loadout) {
@@ -59,6 +63,14 @@ class Character {
         texture.setFilter(Phaser.Textures.FilterMode.LINEAR)
         this.hd = new Phaser.GameObjects.Image(scene,0,0,hdKey,'S_idle').setVisible(false)
         this.root.add(this.hd)
+        if (scene.textures.exists(punchKey)) {
+          const sheet = scene.textures.get(punchKey)
+          const image = sheet.getSourceImage()
+          if (image.width===punch.meta.size.w && image.height===punch.meta.size.h) {
+            sheet.setFilter(Phaser.Textures.FilterMode.LINEAR)
+            this.punchTexture = sheet
+          }
+        }
       }
     }
     for (const name of Object.keys(m.parts)) {
@@ -69,7 +81,7 @@ class Character {
     this.update('S','idle',0)
   }
 
-  update(facing: Facing, state: State, delta: number, beginnerLocomotion=false) {
+  update(facing: Facing, state: State, delta: number, action?: HDAction) {
     const turned = facing !== this.pose.facing
     if (!this.pose.advance(facing,state,delta,this.quality,this.appearance.dirty)) return
     const m = this.manifest
@@ -77,18 +89,22 @@ class Character {
     const refresh = turned || this.appearance.dirty || this.stack !== order
     this.appearance.dirty = false
     this.stack = order
-    if (this.hd && this.bare && beginnerLocomotion) {
-      const frame = hdFrame(facing,state,this.pose.frame)
-      if (this.hd.texture.has(frame)) {
-        if (!this.hd.visible) {
-          for (const image of this.images.values()) image.visible=false
-          this.hd.visible=true
-        }
-        // One idle drawing. Breathe around the fixed foot pivot.
-        const breath = state==='idle' ? 1 + this.pose.idleLift/hdFoot[1] : 1
-        this.hd.setFrame(frame).setDisplayOrigin(...hdFoot).setScale(1,breath)
-        return
+    if (this.hd && this.bare && action !== undefined) {
+      if (!this.hd.visible) {
+        for (const image of this.images.values()) image.visible=false
+        this.hd.visible=true
       }
+      const frame = hdFrame(facing,state,this.pose.frame,action)
+      const texture = typeof action==='number' ? this.punchTexture : this.hd.scene.textures.get(hdKey)
+      if (texture?.has(frame)) {
+        if (this.hd.texture !== texture) this.hd.setTexture(texture.key,frame)
+        else this.hd.setFrame(frame)
+      } else {
+        this.hd.setTexture(hdKey,facing+'_idle')
+      }
+      const breath = action==='locomotion' && state==='idle' ? 1 + this.pose.idleLift/hdFoot[1] : 1
+      this.hd.setDisplayOrigin(...hdFoot).setScale(1,breath)
+      return
     }
     const restore = this.hd?.visible
     if (this.hd) this.hd.visible=false

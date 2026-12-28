@@ -1,3 +1,4 @@
+import { hdAction } from '../character/beginner.ts'
 import { QuestBook } from '../simulation/quests.ts'
 import { guild,guildHud } from './GuildHud.ts'
 import {townPlan} from '../simulation/supply.ts'
@@ -622,9 +623,8 @@ export class TownScene extends Phaser.Scene {
       } else {
         pose.stroke('basic', basic?.impactAt == null ? 0 : 1-(basic.impactAt-now)/basic.stats.impact,0)
       }
-      const locomotion = !skill && (!basic || (basic.alive && basic.state!=='attack' && basic.impactAt==null))
       this.character.update(this.facing,walking ? 'walk' : 'idle',delta,
-        locomotion && this.progression.job.profile.id==='beginner')
+        this.progression.job.profile.id==='beginner' ? hdAction(basic,now,!!skill) : undefined)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {
         this.facingBack = dy < -Math.abs(dx) * 0.414

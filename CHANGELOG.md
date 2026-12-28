@@ -1,3 +1,7 @@
+## 07B.3 · Beginner HD unarmed combat
+
+Added four punch frames per facing for manual and Auto Farm attacks. Bare HD Beginners retain directional HD idle for unsupported combat poses and missing punch frames.
+
 ## 07B.2 · Beginner Male HD
 
 Integrated the supplied eight-direction atlas for bare Beginner locomotion and bag preview. Retained articulated equipment and action poses. Empty hand slots no longer display default gear.
