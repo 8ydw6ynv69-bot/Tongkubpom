@@ -294,3 +294,11 @@ Pending physical iPhone and iPad Safari playtests · Verify landscape scrolling,
 Chromium touch emulation at 844×390 and 1024×768 verified tab fit, profile save/load, 900 Gold restock, meadow return and AUTO off on reload. Simulated IndexedDB abort and blur during travel both left the original wallet in town.
 
 Pending physical iPhone and iPad Safari playtests · Check landscape tabs and keyboard, waypoint capture, stationary range, gathering near obstacles, low HP and death, locked and full storage, repeated trips at the budget limit, interrupted writes, reload and sustained performance. Stop before Phase 06.
+
+# Phase 06A · Advanced Status V2
+
+From main fde438e (175 baseline tests). Checkpoint 8a262f2 adds class rates and future main-hand overrides, preserves primary gains and exercises mixed builds, equipment, passive stacking and resource clamps. See DESIGN.md for provisional balance. Healing remains display-only. Save v7 is unchanged.
+
+Checkpoint d186661 adds touch tooltips and fractional previews. All 178 tests, strict typecheck, production and GM preview builds passed with the existing Vite chunk warning. Production JS excludes GM database and God Mode markers. Chromium touch component checks at 667×375, 844×390 and 1024×768 covered AGI help, all six increases, apply and confirmed reset without HP or SP refill.
+
+Pending physical iPhone and iPad Safari playtests · Check Thai label fit and scrolling with safe areas, Beginner and Warrior build balance, item comparisons, passive resets, AUTO lock, repeated gear swaps at low HP/SP and save reload after backgrounding. Stop before 06B.
