@@ -2,13 +2,14 @@ import { profiles,type Species } from './bestiary.ts'
 import type { MapId } from './maps.ts'
 import { activeIds,title,prototypeSkills } from './skills.ts'
 
-import { classes, firstJob,type ClassId } from './classes.ts'
+import { classes, paths, careers, firstJob,type ClassId } from './classes.ts'
 export { classes }
 export const jobHall={x:-127,y:15}
-import { jobCurve } from './curves.ts'
+import { advancedCurve, jobCurve } from './curves.ts'
 export const jobCosts=jobCurve
 export const jobCap=jobCosts.length+1
 export const jobMaximum=jobCosts.reduce((a,b)=>a+b,0)
+export const advancedMaximum=advancedCurve.reduce((a,b)=>a+b,0)
 const rewards:Partial<Record<Species,number>>={greenleaf_slime:15,horn_rabbit:25,meadow_wolf:45}
 export const maxRank=5
 export type Ranks=Record<string,number>
@@ -35,7 +36,7 @@ function build(id:keyof typeof passives){
   passives[id].forEach(([key,stat,step],i)=>tree[key]={name:title(key),level:2+i*2,step,stat})
   const ids=[...active,...passives[id].map(([key])=>key)]
   const free=Object.freeze(Object.fromEntries(ids.map((key,i)=>[key,i?0:1])))
-  return {ids,free,active}
+  return {ids,free,active,cap:jobCap}
 }
 const kits=new Map(classes.map(c=>[c.id,build(c.id==='beginner'?'warrior':c.id)]))
 const warrior=kits.get('warrior')!
@@ -45,7 +46,7 @@ export function points(level:number,ranks:Ranks,kit=warrior) {
 }
 export function validRanks(level:number,ranks:Ranks,kit=warrior) {
   if(!ranks || typeof ranks!=='object' || Object.keys(ranks).length!==kit.ids.length ||
-     !Number.isInteger(level) || level<1 || level>jobCap)return false
+     !Number.isInteger(level) || level<1 || level>kit.cap)return false
   return kit.ids.every(id=>{
     const rank=ranks[id]!, rule=tree[id]!
     return Object.hasOwn(ranks,id) && Number.isInteger(rank) && rank>=kit.free[id]! && rank<=maxRank &&
@@ -58,6 +59,7 @@ export function effect(id:string,rank:number) {
 }
 
 export interface JobSave {
+  second?:Omit<JobSave,"second">
   classId:string
   total:number
   ranks:Ranks
@@ -67,12 +69,18 @@ export class Job {
   private current=0
   private earned=0
   private learned:Ranks=free
+  private previous?:Job
+  get first():Job|undefined{return this.previous}
+  get costs(){return this.previous?advancedCurve:jobCosts}
+  get maximum(){return this.previous?advancedMaximum:jobMaximum}
   get level(){return this.current}
   get total(){return this.earned}
-  get required(){return jobCosts[this.level-1] ?? 0}
-  get exp(){return this.total-jobCosts.slice(0,Math.max(0,this.level-1)).reduce((a,b)=>a+b,0)}
-  private selected:typeof classes[number]=classes[0]
-  get kit(){return kits.get(this.selected.id)!}
+  get required(){return this.costs[this.level-1] ?? 0}
+  get exp(){return this.total-this.costs.slice(0,Math.max(0,this.level-1)).reduce((a,b)=>a+b,0)}
+  private selected:typeof careers[number]=classes[0]
+  get kit(){
+    return 'parent' in this.selected ? {ids:[] as string[],active:[] as string[],free:{} as Ranks,cap:50} : kits.get(this.selected.id)!
+  }
   get profile(){return this.selected}
   get warrior(){return this.profile.id==='warrior'}
   get advanced(){return this.level>0}
@@ -80,7 +88,8 @@ export class Job {
   get available(){return this.advanced ? points(this.level,this.learned,this.kit) : 0}
 
   snapshot():JobSave {
-    return {classId:this.profile.id,total:this.total,ranks:{...this.learned}}
+    const record={classId:this.profile.id,total:this.total,ranks:{...this.learned}}
+    return this.previous ? {...this.previous.snapshot(),second:record} : record
   }
 
   static restore(base:number,data?:JobSave) {
@@ -97,14 +106,24 @@ export class Job {
       job.updateLevel()
       if(validRanks(job.level,data.ranks,job.kit))job.learned=Object.freeze({...data.ranks})
     }
+    const second=data.second
+    if(second && job.advance(base,'silverhaven',second.classId,true,()=>{})){
+      if(Number.isSafeInteger(second.total) && second.total>=0 && second.total<=job.maximum){
+        job.earned=second.total
+        job.updateLevel()
+        if(validRanks(job.level,second.ranks,job.kit))job.learned=Object.freeze({...second.ranks})
+      }
+    }
     return job
   }
 
   advance(base:number,map:MapId,id:string,confirmed:boolean,stopAuto:()=>void) {
-    const profile=firstJob(id)
-    if(this.advanced || !Number.isInteger(base) || base<10 || map!=='silverhaven' || confirmed!==true ||
+    const profile=this.advanced ? paths.find(p=>p.parent===this.profile.id && p.id===id) : firstJob(id)
+    if(this.previous || !Number.isInteger(base) || base<(this.advanced?50:10) || map!=='silverhaven' || confirmed!==true ||
        !profile)return false
     stopAuto()
+    if(this.advanced)this.previous=Job.restore(base,this.snapshot())
+    this.earned=0
     this.selected=profile
     this.learned=this.kit.free
     this.current=1
@@ -113,7 +132,7 @@ export class Job {
 
   credit(type:Species) {
     if(!this.advanced || !this.required)return
-    this.earned=Math.min(jobMaximum,this.earned+(rewards[type]??profiles[type].jobExp))
+    this.earned=Math.min(this.maximum,this.earned+(rewards[type]??profiles[type].jobExp))
     this.updateLevel()
   }
 
@@ -131,12 +150,14 @@ export class Job {
     return true
   }
 
-  unlocked(id:string) {
+  unlocked(id:string):boolean {
+    if(this.previous?.unlocked(id))return true
     if(!this.advanced)return this.kit.active.includes(id)
     return this.kit.active.includes(id) && this.learned[id]!>0
   }
 
-  multiplier(id:string,base:number){
+  multiplier(id:string,base:number):number{
+    if(this.previous?.unlocked(id))return this.previous.multiplier(id,base)
     if(!this.advanced)return base
     return this.unlocked(id) ? effect(id,this.learned[id]!)/100 : 0
   }

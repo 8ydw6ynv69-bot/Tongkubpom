@@ -7,3 +7,4 @@ function curve(opening:number[],cap:number,step:number) {
 }
 export const baseCurve=curve([100,130,160,200,240,290,340,400,450],60,100)
 export const jobCurve=curve([60,80,100,130,160,200,240,280,320],40,70)
+export const advancedCurve=curve([...jobCurve],50,70)

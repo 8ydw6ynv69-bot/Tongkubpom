@@ -12,7 +12,7 @@ Beginner covers Lv.1–9. First advancement unlocks at Base Lv.10 and advanced c
 | Warrior | Swordmaster / Berserker |
 | Mage | Fire Wizard / Ice Wizard |
 | Priest | Apostle / Templar |
-| Clown | Assassin / Jester |
+| Clown | Assassin / Gambler |
 | Craftsman | Artisan / Demolitionist |
 | Hunter | Archer / Gunner |
 | Cook | Chef / Food Fighter |

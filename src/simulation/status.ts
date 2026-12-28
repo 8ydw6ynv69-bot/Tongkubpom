@@ -59,7 +59,7 @@ export function attackProfile(worn:Loadout):WeaponProfile|undefined {
 
 export function scaling(job?:Job,worn:Loadout={}) {
   const id=job?.profile.id??'beginner'
-  const rates:Rates={...classes[id]}
+  const rates:Rates={...classes[job && 'parent' in job.profile ? job.profile.parent : job?.profile.id as keyof typeof classes ?? 'beginner']}
   const profile=attackProfile(worn)
   if(profile)for(const key of keys) {
     if(profile.rates[key])rates[key]={...rates[key],...profile.rates[key]}
@@ -76,10 +76,10 @@ export function derive(a:Attributes,job?:Job,worn:Loadout={}):Derived {
     for(const k of keys)value+=(a[k]-1+(attributes[k]??0))*(rates[k][key]??0)
     result[key]=Math.round(value*10000)/10000
   }
-  if(job?.advanced)for(const id of job.kit.ids){
+  for(const tier of [job?.first,job])if(tier?.advanced)for(const id of tier.kit.ids){
     const stat=tree[id]!.stat
     if(!stat)continue
-    const percent=100+effect(id,job.ranks[id]!)
+    const percent=100+effect(id,tier.ranks[id]!)
     result[stat]=stat==='aspd' ? Math.round(result.aspd*1000)*percent/100000 : result[stat]*percent/100
     if(stat==='maxHp'||stat==='maxSp')result[stat]=Math.floor(result[stat])
   }

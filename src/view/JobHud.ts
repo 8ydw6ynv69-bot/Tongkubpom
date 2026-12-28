@@ -1,3 +1,4 @@
+import {paths,careers} from '../simulation/classes.ts'
 import { classes, effect, maxRank, points, tree, validRanks, type Ranks } from '../simulation/jobs.ts'
 import {prototypeSkills} from '../simulation/skills.ts'
 import type { Progression } from '../simulation/progression.ts'
@@ -12,15 +13,17 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
   function action(id:string,fn:()=>void) {
     root.querySelector<HTMLButtonElement>('#'+id)!.onclick=fn
   }
-  function hall(choice?:typeof classes[number]) {
-    root.innerHTML=`<header><strong>Job Hall · Beginner</strong>Base Lv.${base.level}</header>
-      <p>เลือกอาชีพเมื่อ Base Lv.10</p>
-      <section id="classes">${classes.slice(1).map(c=>`<button id="class-${c.id}" aria-pressed="${choice===c}" ${base.level>=10?'':'disabled'}>${c.name}</button>`).join('')}</section>
+  function hall(choice?:typeof careers[number]) {
+    const choices=job.advanced?paths.filter(p=>p.parent===job.profile.id):classes.slice(1)
+    const gate=job.advanced?50:10
+    root.innerHTML=`<header><strong>Job Hall · ${job.profile.name}</strong>Base Lv.${base.level}</header>
+      <p>เลือกอาชีพเมื่อ Base Lv.${gate}</p>
+      <section id="classes">${choices.map(c=>`<button id="class-${c.id}" aria-pressed="${choice===c}" ${base.level>=gate?'':'disabled'}>${c.name}</button>`).join('')}</section>
       <p>${choice?choice.name+' · '+choice.weapons.join('/')+' · '+(choice.id==='clown'?'ATK/MATK':choice.power.toUpperCase())+' · '+choice.range+' px':''} เปลี่ยนอาชีพถาวร เริ่ม Job Lv.1 พร้อมทักษะแรกขั้น 1 ฟรี
-      การใช้ทักษะชั่วคราวของ Beginner จะสิ้นสุดลง </p>
+      ${job.advanced?'เก็บระดับและทักษะเดิม แยกแต้มอาชีพใหม่':'การใช้ทักษะชั่วคราวของ Beginner จะสิ้นสุดลง'} </p>
       <footer><button id="job-cancel">ยกเลิก</button>${choice?'<button id="advance">ยืนยันเป็น '+choice.name+'</button>':''}</footer>`
     action('job-cancel',close)
-    for(const c of classes.slice(1))action('class-'+c.id,()=>hall(c))
+    for(const c of choices)action('class-'+c.id,()=>hall(c))
     if(choice)action('advance',()=>{
       if(advance(choice.id)){refresh();show()}
     })
@@ -80,8 +83,13 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
     }
     if(root.open && (changed || busy!==locked()))render()
   }
+  function trainer(){
+    if(job.first)return show()
+    hall()
+    if(!root.open)root.showModal()
+  }
   open.onclick=show
   root.onkeydown=e=>e.stopPropagation()
   refresh()
-  return {show,refresh,close}
+  return {show,trainer,refresh,close}
 }

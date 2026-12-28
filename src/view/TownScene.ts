@@ -474,7 +474,7 @@ export class TownScene extends Phaser.Scene {
         if(this.area==='silverhaven' && Math.abs(point.x-jobHall.x)<(point.y<jobHall.y-38?58:24)
           && point.y>jobHall.y-64 && point.y<jobHall.y+6) {
           this.walker.cancel()
-          this.career.show()
+          this.career.trainer()
           return
         }
         if (this.fight) {

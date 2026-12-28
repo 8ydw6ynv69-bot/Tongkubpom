@@ -1,4 +1,4 @@
-import {classes,type ClassId} from './classes.ts'
+import {careers,type CareerId} from './classes.ts'
 import { cards } from './cards.ts'
 import type { ItemId, Slot } from './items.ts'
 import type { Attributes, Derived } from './status.ts'
@@ -24,7 +24,7 @@ export interface Gear {
   visual?:{part:string, scale:number}
 }
 const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior','knight'],weapon:'sword',hands:1} as const
-function starter(job:ClassId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
+function starter(job:CareerId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
   return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'?2:1,
     refine,flat:refine==='atk'?{atk:10}:{matk:20},visual:{part:'sword',scale:.9}}
 }
@@ -107,9 +107,9 @@ export interface Wearer {
   attributes:Attributes
   weapons:readonly string[]
 }
-export function wearer(level:number,job:boolean|ClassId,attributes:Attributes):Wearer {
+export function wearer(level:number,job:boolean|CareerId,attributes:Attributes):Wearer {
   const classId=typeof job==='boolean' ? (job?'warrior':'beginner') : job
-  return {level,classId,attributes,weapons:classes.find(c=>c.id===classId)?.weapons??[]}
+  return {level,classId,attributes,weapons:careers.find(c=>c.id===classId)?.weapons??[]}
 }
 export const rejection={
   busy:'หยุด AUTO และออกจากการต่อสู้ก่อน',full:'กระเป๋าเต็ม',invalid:'ไม่พบอุปกรณ์',
@@ -122,7 +122,8 @@ export type GearError=keyof typeof rejection
 export function checkGear(rule:Gear,place:Position,who:Wearer):GearError|undefined {
   if(!rule.slots.includes(place))return 'slot'
   if(!Number.isInteger(who.level) || who.level<rule.level)return 'level'
-  if(rule.classes && !rule.classes.includes(who.classId))return 'job'
+  const profile=careers.find(c=>c.id===who.classId)
+  if(rule.classes && !rule.classes.includes(who.classId) && !(profile && 'parent' in profile && rule.classes.includes(profile.parent)))return 'job'
   if(rule.weapon && !who.weapons.includes(rule.weapon))return 'weapon'
   if(rule.hands===2 && place!=='mainHand')return 'hands'
   for(const [key,n] of Object.entries(rule.requires??{}))
