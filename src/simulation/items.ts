@@ -1,3 +1,4 @@
+import { offer,stock,type Product } from './shop.ts'
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
 import { checkLoadout, gear, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
@@ -210,6 +211,33 @@ export class Inventory {
     }
     if(left!==amount)this.revision++
     return amount-left
+  }
+
+  buy(id:Product,quantity:number,map:string) {
+    if(map!=='silverhaven' || typeof id!=='string' || !Object.hasOwn(stock,id) ||
+       !Number.isSafeInteger(quantity) || quantity<1)return 'invalid'
+    const cost=stock[id]*quantity
+    if(!Number.isSafeInteger(cost) || cost>this.wallet)return 'funds'
+    // add accepts partial stacks, so reserve room for the whole order first.
+    const room=this.content.reduce((n,s)=>n+(s.id===id?stackLimit-s.quantity:0),
+      (capacity-this.content.length)*stackLimit)
+    if(quantity>room)return 'full'
+    this.add(id,quantity)
+    this.wallet-=cost
+    return 'ok'
+  }
+
+  sell(item:Slot,quantity:number,map:string,confirmed=false) {
+    const index=this.content.indexOf(item)
+    if(map!=='silverhaven' || index<0 || item.locked || Object.values(this.worn).includes(item) ||
+       !Number.isSafeInteger(quantity) || quantity<1 || quantity>item.quantity)return 'invalid'
+    const {price,confirm}=offer(item)
+    if(confirm && confirmed!==true)return 'confirm'
+    if(!this.deposit(price*quantity))return 'overflow'
+    item.quantity-=quantity
+    if(!item.quantity)this.content.splice(index,1)
+    this.recover()
+    return 'ok'
   }
 
   get stones(){
