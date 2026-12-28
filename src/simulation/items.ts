@@ -1,6 +1,6 @@
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
-import { checkLoadout, gear, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
+import { checkLoadout, gear, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
@@ -9,9 +9,10 @@ interface Definition {
   rarity:'Common'|'Uncommon'|'Rare'
   recovery?:{resource:'hp'|'sp',amount:number}
 }
-export type ItemId = 'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
+export type ItemId = 'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
+  refinement_stone:{name:'Refinement Stone',category:'material',rarity:'Uncommon'},
   slime_jelly:{name:'Slime Jelly',category:'material',rarity:'Common'},
   rabbit_horn:{name:'Rabbit Horn',category:'material',rarity:'Common'},
   wolf_fang:{name:'Wolf Fang',category:'material',rarity:'Common'},
@@ -26,11 +27,11 @@ export const items:Record<ItemId,Definition>={
 type Table={gold:[number,number],rolls:[ItemId,number][]}
 export const tables:Record<Species,Table>={
   greenleaf_slime:{gold:[5,10],rolls:[['slime_jelly',.65],['small_hp',.12],['small_sp',.08],
-    ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005]]},
+    ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03]]},
   horn_rabbit:{gold:[10,20],rolls:[['rabbit_horn',.60],['small_hp',.15],['small_sp',.10],
-    ['iron_sword',.03],['leather_armor',.03],['silver_ring',.008]]},
+    ['iron_sword',.03],['leather_armor',.03],['silver_ring',.008],['refinement_stone',.05]]},
   meadow_wolf:{gold:[20,35],rolls:[['wolf_fang',.55],['small_hp',.20],['small_sp',.12],
-    ['iron_sword',.05],['leather_armor',.04],['silver_ring',.01]]},
+    ['iron_sword',.05],['leather_armor',.04],['silver_ring',.01],['refinement_stone',.08]]},
 }
 export function rollDrops(type:Species,random:()=>number) {
   const {gold:[min,max],rolls}=tables[type]
@@ -41,7 +42,7 @@ export function rollDrops(type:Species,random:()=>number) {
 }
 
 export const capacity=40, stackLimit=999
-export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes }
+export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes, refinement?:number }
 export interface InventorySave {
   gold:number
   readyAt:number
@@ -132,6 +133,7 @@ export class Inventory {
         if(typeof s.instance==='string' && seen.has(s.instance))return
         if(typeof s.instance==='string')seen.add(s.instance)
         entry.instance=validInstance(s.instance)?s.instance:instanceId()
+        if(gear[s.id]?.refine && validRefinement(s.refinement))entry.refinement=s.refinement
         entry.rarity=isRarity(s.rarity)?s.rarity:'Common'
         const affixes=readAffixes(gear[s.id]!.slots[0]!,entry.rarity,s.affixes)
         if(affixes)entry.affixes=affixes
@@ -179,7 +181,8 @@ export class Inventory {
   }
 
   // Return the quantity actually accepted, leaving any remainder with the caller.
-  add(id:ItemId,amount=1,rarity?:Rarity) {
+  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0) {
+    if(!validRefinement(refinement) || (refinement && !gear[id]?.refine))return 0
     if(rarity!==undefined && !isRarity(rarity))return 0
     if(!Object.hasOwn(items,id) || !Number.isSafeInteger(amount) || amount<=0)return 0
     const equip=items[id].category==='equipment'
@@ -195,6 +198,7 @@ export class Inventory {
       const quantity= equip ? 1 : Math.min(left,stackLimit)
       const slot:Slot={id,quantity,locked:false}
       if(equip){
+        if(refinement)slot.refinement=refinement
         slot.instance=instanceId()
         slot.rarity=rarity??rollRarity(this.random)
         slot.affixes=rollAffixes(gear[id]!.slots[0]!,slot.rarity,this.random)
@@ -204,6 +208,36 @@ export class Inventory {
     }
     if(left!==amount)this.revision++
     return amount-left
+  }
+
+  get stones(){
+    return this.content.reduce((n,s)=>n+(s.id==='refinement_stone' && !s.locked?s.quantity:0),0)
+  }
+
+  refine(item:Slot,random=this.random) {
+    if(!item?.instance || (!this.content.includes(item) && !Object.values(this.worn).includes(item)))return
+    const plan=refinementPlan(item)
+    if(!plan || this.wallet<plan.gold || this.stones<plan.stones)return
+    const roll=random()
+    if(!Number.isFinite(roll) || roll<0 || roll>=1)return
+    const success=roll<plan.chance/100
+    const level=success?plan.target:plan.failure
+
+    // Commit once, after ownership, payment and the roll have all been validated.
+    this.wallet-=plan.gold
+    let remaining=plan.stones
+    for(const stack of this.content){
+      if(stack.id!=='refinement_stone' || stack.locked)continue
+      const used=Math.min(remaining,stack.quantity)
+      stack.quantity-=used
+      remaining-=used
+      if(!remaining)break
+    }
+    this.content=this.content.filter(s=>s.quantity>0)
+    item.refinement=level
+    this.recover()
+    this.revision++
+    return {success,level}
   }
 
   toggle(slot:Slot) {

@@ -69,6 +69,13 @@ export class Session {
 
   get equipped(){return this.bag?.equipped ?? {}}
 
+  refine(item:Slot,map:string,busy:boolean,random?:()=>number) {
+    if(map!=='silverhaven' || busy || this.inCombat)return
+    const result=this.bag?.refine(item,random)
+    if(result)this.install(this.attributes)
+    return result
+  }
+
   equipment(level:number,place:Position,item:Slot|null,busy:boolean,commit=false) {
     if(!this.bag)return 'invalid' as const
     const who=wearer(level,!!this.job?.warrior,this.attributes)
