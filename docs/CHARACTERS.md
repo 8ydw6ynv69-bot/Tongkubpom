@@ -1,4 +1,12 @@
-# Shared character assets · 07C.2
+# Shared character assets · 07C.3
+
+## Combat effects
+
+Use `src/view/vfx.ts` to map a weapon, skill delivery or support result to a shared profile. Colors are RGB, duration is in seconds, direction adds clockwise radians to the source-to-target angle, and scale and opacity are multipliers. Feet and caster origins use ground coordinates. Body and launch use approximate offsets of 17 and 22 world pixels above the feet. These are presentation anchors. Precise muzzle and hand placement needs future per-frame sockets.
+
+`effects.ts` draws four reusable sword strokes and a single Phaser Graphics layer. At most 16 additional effects each draw up to six particle triangles. The oldest slots are overwritten on overflow. A density downgrade, reduced-motion preference at field entry or `?vfx=low` limits this to six slots and skips particles, dust and recoil. Reactions reuse one record per spawn slot and one for the hero. The camera follows the ground shadow so a 0.16 s hit reaction moves only the artwork. Leaving the field destroys all five VFX objects. Generated stroke textures remain cached.
+
+A swing uses the existing windup and impact deadlines. Arrows, bullets, knives, cards and magic bolts follow the original target. An interrupted shot may finish its short visual flight without a hit. Only confirmed impact events show damage, critical or support results. Guard is a defensive buff. Combat has no separate block or miss event. Zero damage is insufficient to infer either outcome.
 
 ## Ground and memory
 
@@ -43,7 +51,7 @@ Rowan's original atlas still supplies articulated placeholders for jobs without 
 - Index clips by motion, then S, SE, E, NE, N, NW, W, SW, then zero-based cell. Each cell names its sheet and frame. Idle uses one breathing pose, walk uses four cells across eight clock keys. Basic actions use four cells for preparation, extension, contact and recovery. Manual and Auto Farm share impact deadlines. Skill currently holds one pose. Damage never depends on playback.
 - Optional grip coordinates are absolute cell pixels. Angle is clockwise radians from the weapon's exported orientation. Choose front or back per cell. For symmetric poses call `mirror(row, footX)` once for the opposite row. This flips the image and weapon, reflects X and negates angle. Supply explicit rows for asymmetric gear, writing or handedness. Beginner already contains all eight rows.
 - Store an independent weapon in the parts atlas with a physical-pixel rectangle and local grip pivot. Set the item's `visual.part` and positive scale in `gear`. The existing weapon family selects the motion. Missing socket or art hides the layer. Missing motion uses facing idle, then south idle, then a same-facing punch stance. Loss of both HD pages uses the existing generic town pixel placeholder. Beginner never selects Rowan.
-- Shared reactions use the existing damage flash, a defeat fade during return travel, a windup ring and four pooled impact strokes. No separate reaction sheets, timers for combat, or new textures are required.
+- Shared reactions use the combat effects above and retain the defeat fade during return travel. No separate reaction sheets, timers for combat, or new textures are required.
 
 ## Production batches
 
