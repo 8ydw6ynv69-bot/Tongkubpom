@@ -1,5 +1,5 @@
 import { options as optionText,type GearControls } from './EquipmentHud.ts'
-import { baseStats,gear,refinementPlan } from '../simulation/equipment.ts'
+import { baseStats,gear,gradePlan,refinementPlan } from '../simulation/equipment.ts'
 import { items,removalCost,type Inventory,type Slot } from '../simulation/items.ts'
 import type { Session } from '../simulation/session.ts'
 import type { MapId } from '../simulation/maps.ts'
@@ -12,6 +12,7 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
   const preview=panel.querySelector('section')!
   const feedback=panel.querySelector('output')!
   const attempt=panel.querySelector<HTMLButtonElement>('#refine')!
+  const upgrade=panel.querySelector<HTMLButtonElement>('#upgrade-grade')!
   const protection=panel.querySelector('label')!
   const toggle=protection.querySelector('input')!
   toggle.onchange=()=>render(select.selectedIndex,'',toggle.checked)
@@ -23,6 +24,7 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
 
   function render(index:number,message='',protect=false){
     panel.querySelectorAll('[data-remove]').forEach(button=>button.remove())
+    upgrade.hidden=true
     attempt.hidden=false
     protection.hidden=true
     toggle.checked=false
@@ -67,6 +69,27 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
       attempt.hidden=true
       preview.textContent=optionText(item)+' · Gold '+bag.gold
       return
+    }
+    const step=gradePlan(item)
+    upgrade.hidden=false
+    upgrade.disabled=true
+    upgrade.textContent='เกรดสูงสุด · XG'
+    if(step){
+      const reason=item.locked?'ล็อกอยู่':bag.gold<step.gold || bag.gradeStones<step.stones?'Gold หรือหินไม่พอ':''
+      const label=`อัปเกรด ${step.grade} → ${step.target} · สำเร็จ 100% · ${step.key.toUpperCase()} ${step.before} → ${step.after}`
+      const cost=`${step.gold} Gold · ${step.stones} Grade Stone`
+      upgrade.textContent=`${label} · ${cost} (มี ${bag.gold} / ${bag.gradeStones}) ${reason}`
+      upgrade.disabled=!!reason
+      upgrade.onclick=()=>{
+        if(panel.inert || !window.confirm(items[item.id].name+' · '+label+' · '+cost+'?'))return
+        const transaction=session().planGrade(item,map(),control.locked())
+        if(!transaction){render(index,'ยังอัปเกรดไม่ได้');return}
+        panel.inert=true
+        control.writeInventory(transaction.data,ok=>{
+          panel.inert=false
+          render(index,ok && transaction.commit()?'อัปเกรดสำเร็จ · '+step.target:'บันทึกไม่สำเร็จ · ไม่ได้อัปเกรด')
+        })
+      }
     }
     const plan=refinementPlan(item)
     const options=optionText(item)
