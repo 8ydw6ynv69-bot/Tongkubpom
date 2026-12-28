@@ -1,10 +1,10 @@
-# Shared character assets · 07C.5
+# Shared character assets · 07C.6
 
 ## Combat effects
 
-Use `src/view/vfx.ts` to map a weapon, skill delivery or support result to a shared profile. Colors are RGB, duration is in seconds, direction adds clockwise radians to the source-to-target angle, and scale and opacity are multipliers. Feet and caster origins use ground coordinates. Body and launch use approximate offsets of 17 and 22 world pixels above the feet. These are presentation anchors. Mage overrides the launch offset with the transformed staff orb when available.
+Use `src/view/vfx.ts` to map a weapon, skill delivery or support result to a shared profile. Colors are RGB, duration is in seconds, direction adds clockwise radians to the source-to-target angle, and scale and opacity are multipliers. Feet and caster origins use ground coordinates. Body and launch use approximate offsets of 17 and 22 world pixels above the feet. These are presentation anchors. Mage and Priest use the transformed staff orb or wand sun when available.
 
-`effects.ts` draws four reusable sword strokes and a single Phaser Graphics layer. At most 16 additional effects each draw up to six particle triangles. The oldest slots are overwritten on overflow. A density downgrade, reduced-motion preference at field entry or `?vfx=low` limits this to six slots and skips particles, dust and recoil. Reactions reuse one record per spawn slot and one for the hero. The camera follows the ground shadow so a 0.16 s hit reaction moves only the artwork. Leaving the field destroys all five VFX objects. Generated stroke textures remain cached.
+`effects.ts` draws four reusable sword strokes and a single Phaser Graphics layer. At most 16 additional effects each draw up to six particles. The oldest slots are overwritten on overflow. A density downgrade, reduced-motion preference at field entry or `?vfx=low` limits this to six slots and skips particles, dust and recoil. Reactions reuse one record per spawn slot and one for the hero. The camera follows the ground shadow so a 0.16 s hit reaction moves only the artwork. Leaving the field destroys all five VFX objects. Generated stroke textures remain cached.
 
 A swing uses the existing windup and impact deadlines. Arrows, bullets, knives, cards and magic bolts follow the original target. An interrupted shot may finish its short visual flight without a hit. Only confirmed impact events show damage, critical or support results. Guard is a defensive buff. Combat has no separate block or miss event. Zero damage is insufficient to infer either outcome.
 
@@ -14,7 +14,7 @@ The world uses one 96 × 32 radial gradient (12 KiB RGBA) for player, NPC and mo
 
 The audit found that 07C.1 already queued HD images by active job. The renderer now limits frame lookup to the active pages too. On a job change it detaches all three HD sprites before removing inactive textures. Loader completion checks the current job again to discard late arrivals. This assumes one active world player. Add ownership tracking before sharing these pages with concurrent actors. Browser caches and decoder lifetime remain browser-controlled.
 
-Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or 18.75 MiB for Warrior or Mage, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
+Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or 18.75 MiB for Warrior, Mage or Priest, plus 3.20 MiB for the shared 1024 × 820 Rowan parts atlas. They exclude canvas buffers, GPU copies and temporary decode allocations. Rowan stays available for the Beginner sword and transitions to jobs without HD art. No future class images are preloaded.
 
 ## HD weapon setup
 
@@ -23,6 +23,13 @@ Decoded pixel estimates are 18 MiB for Beginner, 20 MiB for Knight or 18.75 MiB 
 - Supply anatomical `hands.right` and `hands.left` in body cell pixels, or use attachment x/y and optional `secondary` directly. Hand coordinates take precedence. Use `supportPivot` for the second contact in local weapon pixels. Greatsword and gun aim from the right hand toward the left when both contacts are available. Bow keeps the authored angle with the left hand on the grip and right hand drawing. Explicit hand rows are safest for asymmetric poses.
 - Configure `profiles` in assets.ts. Offset is in cell pixels, rotation adds radians, scale multiplies the item visual scale, depth overrides the cell. Mirroring reverses horizontal offsets and rotation while retaining hand names. Missing or coincident support points retain the authored angle. A mismatch in spacing stays visible. The renderer never stretches a body or weapon to close it.
 - In local Vite gameplay open `?anchors=1`. Cyan marks the foot and expected shadow bounds, yellow the primary pivot, pink the shield or support hand, and a white ring the projected second weapon contact when supplied. Compare the ring with the hand during movement and attacks. Rowan shows the two hand joints. The overlay is excluded from both builds.
+
+## Priest Male Lv.10 · ART-012
+
+- Supplied ART-012 Priest Male Lv.10 prototype based on ART-005. Runtime uses only the seven atlas PNGs, the 512² portrait on demand in the worn tab and compact rows from metadata/frames.json. No required image is missing. Verified all 75 individual exports against decoded atlas rectangles. No source sheets, separate duplicates or concept art ship.
+- The shared caster pack reads S, SW, W, NW and N and the already mirrored SE, E and NE rows. No additional flip. Feet stay at (128,244) with the existing 0.218 world scale, idle breathing and four-cell walk. Casting follows the existing Mage clock and HD fallback order. The art's suggested millisecond timings do not override combat deadlines.
+- The starter wand uses face, oblique and edge cells at scale 1, retaining the enlarged 77–78 px artwork. Grip (128,150) maps to each estimated hand. Carry, ready and recovery tilt 19° away from center to clear the face. Gather and release retain exported clockwise angles. Northern back_or_split uses back depth. There is no split hand mask. The sun center (128,108) precedes tip (128 or 129,90), then chest height if neither socket is usable or the wand is removed.
+- Visible hands change in some walk and casting frames, including E/W strides and S/SW gathering. The wand can jump sides. Mirroring reverses the bag and handedness. Northern walk phases look similar and the robe or hair can partially hide the wand. Check these approximations on physical devices before art sign-off.
 
 ## Mage Male Lv.10 · ART-011
 

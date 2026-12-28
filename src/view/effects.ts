@@ -62,22 +62,27 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
     const angle=Math.atan2(to.y-at.y,to.x-at.x)
     if(event.kind==='swing'){
       if(source.type!=='player')return
-      if(skill)emit(vfx.cast,event.time,at,0,skill.windup,source)
+      const magic=magicEffects(skill,job)
+      if(skill)emit(magic.cast,event.time,at,0,skill.windup,source)
       const shot=projectile(job,weapon,skill)
       const profile=castingProfile(job)
       const duration=skill?.impact??source.stats.impact
-      if(profile && shot){
+      if(profile && (shot || skill?.target==='self')){
         const delay=duration*profile.release
-        const charge=emit(magicEffects(skill).charge,event.time,at,0,delay)
-        const bolt=emit(shot,event.time+delay,at,angle,duration-delay,target)
-        charge.socket=bolt.socket=true
-        charge.skill=bolt.skill=!!skill
+        const charge=emit(magic.charge,event.time,at,0,delay)
+        charge.socket=true
+        charge.skill=!!skill
+        if(shot){
+          const bolt=emit(shot,event.time+delay,at,angle,duration-delay,target)
+          bolt.socket=true
+          bolt.skill=!!skill
+        }
       }else if(shot)emit(shot,event.time,at,angle,duration,target)
     }else if(event.kind==='impact' && (event.support || event.amount)){
-      const p=contact(source.type==='player'?weapon:undefined,skill,event.support)
-      emit(p,event.time,to,angle)
+      const p=contact(source.type==='player'?weapon:undefined,skill,event.support,source.type==='player'?job:undefined)
+      emit(p,event.time,to,angle,p.duration,event.support?target:undefined)
       if(p===vfx.cross)emit(p,event.time+.045,to,angle+1.69)
-      if(event.critical)emit(vfx.critical,event.time,to,angle)
+      if(!event.support && event.critical)emit(vfx.critical,event.time,to,angle)
     }
     return angle
   }
@@ -102,7 +107,7 @@ export function combatEffects(scene:Phaser.Scene, low:boolean) {
       if(!s.duration)continue
       const t=(now-s.start)/s.duration
       const interrupted=s.socket && (s.skill?!casting:player.impactAt===null)
-      if(interrupted || t>=1 || (s.profile===vfx.cast && !casting) || s.target?.alive===false){
+      if(interrupted || t>=1 || (s.profile.origin==='caster' && s.profile.shape==='ring' && !casting) || s.target?.alive===false){
         s.duration=0
         s.target=undefined
       }else if(t>=0){
@@ -125,7 +130,7 @@ function draw(g:Phaser.GameObjects.Graphics,s:Slot,t:number,low:boolean){
   let {x,y,angle}=s
   if(s.target){
     const end=s.target.position
-    const dx=end.x-x,dy=end.y-(flight?17:0)-y
+    const dx=end.x-x,dy=end.y-(flight||p.origin==='body'?17:0)-y
     x+=dx*(flight?t:1)
     y+=dy*(flight?t:1)
     if(flight)angle=Math.atan2(dy,dx)+p.direction
@@ -172,7 +177,9 @@ function draw(g:Phaser.GameObjects.Graphics,s:Slot,t:number,low:boolean){
       const a=i*2*Math.PI/p.particles+.4
       const r=10+13*t
       const x=Math.cos(a)*r,y=Math.sin(a)*r-(p.shape==='ring'?23*t:0)
-      g.fillTriangle(x-2,y,x+2,y,x,y-5)
+      if(p===vfx.heal){
+        g.fillStyle(i%2?0xffffff:p.color,alpha*.75).fillCircle(x,-(8+32*t+i%3*5),2-t)
+      }else g.fillTriangle(x-2,y,x+2,y,x,y-5)
     }
   }
   g.restore()

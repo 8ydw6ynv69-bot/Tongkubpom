@@ -1,3 +1,7 @@
+## 07C.6 · Priest HD
+
+Priest now walks and casts in eight directions with a separate holy wand and a portrait in the equipment panel. Smite and Halo show white and gold impacts. Mend shows the HP restored in green. Shared shield and buff effects follow their recipients. Manual and Auto Farm use the same presentation. Skill behavior, stats and saves are unchanged.
+
 ## 07C.5 · Mage HD
 
 Mage now walks and casts in eight directions. The Apprentice Staff follows the glove, and magical charge and projectiles follow the orb. The equipment panel shows the supplied portrait and current gear. Manual play and Auto Farm share the same poses and confirmed impact feedback. Combat, gear stats, skill definitions and saves are unchanged.
