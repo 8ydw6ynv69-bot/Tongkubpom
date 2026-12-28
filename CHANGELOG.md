@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04E.1 · NPC Shop
+
+- Tap Shop southeast of Silverhaven’s fountain to buy potions, stones and scrolls or sell a bag stack or individual gear. Locked and worn items are excluded. Rare or higher and refined equipment require confirmation.
+
 ## Phase 04D.2 · Protection & Pity
 
 - Each failure adds 2 percentage points to that item’s next chance, up to 30. Success resets the bonus. The Blacksmith shows the final chance capped at 100%.
