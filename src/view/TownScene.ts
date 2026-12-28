@@ -91,7 +91,7 @@ export class TownScene extends Phaser.Scene {
     if(settings.saved.auto)this.preferences=settings.saved.auto
     this.characterId=settings.saved.characterId
     this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
-    const owner=wearer(this.progression.level,this.progression.job.warrior,settings.saved.attributes??initial)
+    const owner=wearer(this.progression.level,this.progression.job.profile.id,settings.saved.attributes??initial)
     this.ground=new Ground(Inventory.restore(settings.saved.inventory,Date.now(),owner))
     this.session=new Session(this.progression.level,settings.saved.attributes,this.ground.bag)
     this.session.bindJob(this.progression.job)
@@ -339,10 +339,17 @@ export class TownScene extends Phaser.Scene {
       saveSettings()
     },{session:()=>this.session,progression:this.progression,locked,writeInventory,
        preview:(canvas,worn)=>portrait(this,novice,canvas,worn)})
-    this.career=jobHud(this.progression,locked,()=>{
-      if(this.loading || !this.progression.job.advance(this.progression.level,this.area,'warrior',true,
+    this.career=jobHud(this.progression,locked,id=>{
+      if(this.loading || !this.progression.job.advance(this.progression.level,this.area,id,true,
         ()=>this.fight?.auto.stop('off')))return false
-      this.session.bindJob(this.progression.job)
+      const job=this.progression.job
+      this.ground.bag.issueStarter(wearer(this.progression.level,job.profile.id,this.session.attributes))
+      this.session.bindJob(job)
+      this.character?.equip(this.session.equipped)
+      if(!job.warrior){
+        this.preferences.skills=job.kit.active.filter(key=>job.unlocked(key))
+        this.preferences.farm.conditions=[]
+      }
       return saveJob()
     },draft=>this.session.train(draft,locked()) && saveJob())
     this.character = createCharacter(this,novice)

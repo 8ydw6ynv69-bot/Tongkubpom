@@ -8,6 +8,7 @@ import type { Receipt } from '../simulation/loot.ts'
 const icons:Record<ItemId,string>={
   slime_card:'SC',rabbit_card:'RC',wolf_card:'WC',
   grade_stone:'GS',protection_scroll:'PS',refinement_stone:'RS',small_hp:'HP',small_sp:'SP',slime_jelly:'SJ',wolf_fang:'WF',rabbit_horn:'RH',
+  starter_staff:'ST',starter_wand:'DW',starter_throwing:'TK',starter_cards:'TC',starter_hammer:'FH',starter_bow:'SB',starter_pan:'IP',
   iron_sword:'IS',wooden_sword:'WS',silver_ring:'SR',leather_armor:'LA',
 }
 const categories={all:'ทั้งหมด',card:'การ์ด',equipment:'อุปกรณ์',consumable:'ยา',material:'วัตถุดิบ'}

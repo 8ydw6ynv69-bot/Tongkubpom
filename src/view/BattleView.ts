@@ -127,10 +127,10 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       const n = numbers[index++ % numbers.length]!
       n.y = hit.position.y - (hit===player ? 55 : 42)
       n.start = event.time
-      n.text.setText((event.critical?'CRITICAL!\n':'')+'-'+event.amount)
+      n.text.setText(event.support ? (event.amount?'+'+event.amount:event.support) : (event.critical?'CRITICAL!\n':'')+'-'+event.amount)
         .setAlign('center').setScale(event.critical ? 1.12 : 1)
         .setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
-        .setColor(hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
+        .setColor(event.support?'#84ffad':hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
       flash.set(hit.id,event.time)
     }
     fight.events.length = 0

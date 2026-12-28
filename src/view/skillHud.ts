@@ -31,7 +31,7 @@ export function skillHud(fight:Combat) {
   const bar = document.querySelector<HTMLElement>('#skills')!
   const hint = document.querySelector<HTMLElement>('#skill-hint')!
   const chain = document.querySelector<HTMLElement>('#chain')!
-  const entries = Array.from(prototypeSkills.values())
+  const entries = fight.progression.job.kit.active.map(id=>prototypeSkills.get(id)!)
   let hintUntil = 0, finishUntil = 0
   let hintTarget:string | null = null
   let lastRejection:Rejection | null = null
@@ -106,7 +106,7 @@ export function skillHud(fight:Combat) {
         timer.textContent = ds ? (ds/10).toFixed(1) : ''
       }
       const low = fight.player.sp+1e-9<s.cost
-      const status = locked ? 'locked' : ds ? 'cooldown' : low ? 'low' : !fight.player.target ? 'target' : 'ready'
+      const status = locked ? 'locked' : ds ? 'cooldown' : low ? 'low' : s.target!=='self' && !fight.player.target ? 'target' : 'ready'
       if (control.status!==status) {
         control.status = status
         button.dataset.state = status

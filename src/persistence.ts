@@ -44,7 +44,7 @@ export function validateSave(value: unknown): Save {
     saved.job=career.snapshot()
     if(version>=6){
       const data=(value as Save).inventory
-      const who=wearer(saved.progression.level,career.warrior,saved.attributes??initial)
+      const who=wearer(saved.progression.level,career.profile.id,saved.attributes??initial)
       const inventory=version===6 && data
         ? {gold:data.gold,slots:data.slots,readyAt:data.readyAt} : data
       saved.inventory=Inventory.restore(inventory,Date.now(),who).snapshot()
@@ -55,7 +55,7 @@ export function validateSave(value: unknown): Save {
 }
 
 // Migrate legacy records on the next write without replaying any combat.
-export function characterSave(value:Save,auto:Config,progression:Progression,attributes:Attributes=initial,bag=Inventory.restore(value.inventory,Date.now(),wearer(progression.level,progression.job.warrior,attributes))):Save {
+export function characterSave(value:Save,auto:Config,progression:Progression,attributes:Attributes=initial,bag=Inventory.restore(value.inventory,Date.now(),wearer(progression.level,progression.job.profile.id,attributes))):Save {
   const settings=copyConfig(auto)
   settings.skills=settings.skills.filter(id=>progression.job.unlocked(id))
   return {...value,version:7,inventory:bag.snapshot(),job:progression.job.snapshot(),attributes:{...attributes},map:value.map ?? 'silverhaven',auto:settings,progression:progression.snapshot()}

@@ -302,3 +302,15 @@ From main fde438e (175 baseline tests). Checkpoint 8a262f2 adds class rates and 
 Checkpoint d186661 adds touch tooltips and fractional previews. All 178 tests, strict typecheck, production and GM preview builds passed with the existing Vite chunk warning. Production JS excludes GM database and God Mode markers. Chromium touch component checks at 667×375, 844×390 and 1024×768 covered AGI help, all six increases, apply and confirmed reset without HP or SP refill.
 
 Pending physical iPhone and iPad Safari playtests · Check Thai label fit and scrolling with safe areas, Beginner and Warrior build balance, item comparisons, passive resets, AUTO lock, repeated gear swaps at low HP/SP and save reload after backgrounding. Stop before 06B.
+
+# Phase 06BC · First jobs
+
+1 · From main dce0115. Eight confirmed Hall choices at Base 10, v7 restoration, class rates, weapon eligibility and basic attack scaling. Provisional reach in pixels · Knight 40, Warrior 36, Mage 156, Priest 128, Clown 120, Craftsman 38, Hunter 180, Cook 36. Rates in status.ts. Strict typecheck and 29 targeted tests passed. Pending device checks for Hall scrolling and ranged pursuit.
+
+2 · After 3a42ea2. Added 21 active and 14 passive skills alongside Warrior's five. Same free opening rank and Job gates 1/3/5 and 2/4. Provisional area radius 72 px at 145%, healing 200% of 25 + MATK + healing, Guard 30% and Power 20% for six seconds. Existing icons and effects reused. Typecheck and 48 targeted tests passed after correcting Warrior level gates. Pending touch checks for self casts, cooldown feedback and group kills.
+
+3 · After 73360f5. Added starter equipment and recovery, class presets and learned skill filters, target-centered AUTO counts, healing and secondary kill accounting, and isolated GM job selection. Provisional starter bonuses +10 ATK or +20 MATK for new weapons. Priest/Cook recovery thresholds 70/60%, Guard 80%, area threshold two targets. See docs/SKILLS.md for all provisional passive rates and ranges. V7 retained. No new artwork.
+
+Strict typecheck and all 188 tests passed, including a solo kill per class, full-bag metadata recovery, buffs, Clown scaling and AUTO. Production and GM builds passed with the existing large chunk warning. GM markers absent in production. Isolated Chromium touch emulation at 844×390 checked GM Mage selection, reload, job training, Meadow hotbar and preset rules.
+
+Pending physical iPhone and iPad Safari playtests · Verify Hall confirmation, hotbar labels, rapid taps, full bags and background reload. Compare sustained solo wolf survival, SP use, ranged pursuit near obstacles, group pulls, healing thresholds and Job EXP per hour across all eight classes. Stop before 06DE.

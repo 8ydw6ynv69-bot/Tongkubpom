@@ -21,13 +21,13 @@ function warrior(kills=0){
 function encounter(p,s=new Session()){
   return createCombat(createWalker(maps.greenleaf_meadow,start),{progression:p,session:s,random:()=>.9})
 }
-test('only confirmed Warrior at the hall at level 10, once, after stopping auto',()=>{
+test('only confirmed advancement at the hall at level 10, once, after stopping auto',()=>{
   const p=new Progression()
   let stopped=0
   const apply=(level=10,map='silverhaven',id='warrior',confirmed=true)=>
     p.job.advance(level,map,id,confirmed,()=>{assert.equal(p.job.level,0);stopped++})
   assert.equal(classes.length,9)
-  for(const c of classes)if(c.id!=='warrior')assert.equal(apply(10,'silverhaven',c.id),false)
+  for(const id of ['beginner','invalid'])assert.equal(apply(10,'silverhaven',id),false)
   assert.ok(!apply(9) && !apply(10,'greenleaf_meadow') && !apply(10,'silverhaven','warrior',false))
   assert.ok(apply() && !apply())
   assert.equal(stopped,1)
@@ -141,5 +141,20 @@ test('auto report records actual Job overflow, levels and capped rewards at Base
     const r=f.auto.report
     assert.deepEqual([r.kills,r.exp,r.jobExp,r.jobLevels],[1,0,gain,levels])
     assert.equal(f.events.find(e=>e.kind==='impact').skill,'quick_slash')
+  }
+})
+
+test('each first job survives reload with its range and job credit',()=>{
+  for(const c of classes.slice(1)){
+    const p=new Progression()
+    p.grant(maxTotal)
+    assert.ok(p.job.advance(10,'silverhaven',c.id,true,()=>{}))
+    p.job.credit('horn_rabbit')
+    const q=Progression.restore(p.snapshot(),p.job.snapshot())
+    const s=new Session()
+    s.bindJob(q.job)
+    assert.equal(q.job.profile,c)
+    assert.equal(q.job.total,25)
+    assert.equal(s.player.stats.range,c.range)
   }
 })

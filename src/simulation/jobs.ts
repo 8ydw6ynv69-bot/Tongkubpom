@@ -1,50 +1,59 @@
 import type { Species } from './entities.ts'
 import type { MapId } from './maps.ts'
-import { prototypeSkills } from './skills.ts'
+import { activeIds,title,prototypeSkills } from './skills.ts'
 
-export const classes = [
-  {id:'beginner',name:'Beginner',playable:true},
-  {id:'knight',name:'Knight',playable:false},
-  {id:'warrior',name:'Warrior',playable:true,futureWeapon:'sword'},
-  {id:'mage',name:'Mage',playable:false},
-  {id:'priest',name:'Priest',playable:false},
-  {id:'clown',name:'Clown',playable:false},
-  {id:'craftsman',name:'Craftsman',playable:false},
-  {id:'hunter',name:'Hunter',playable:false},
-  {id:'cook',name:'Cook',playable:false},
-] as const
+import { classes, firstJob,type ClassId } from './classes.ts'
+export { classes }
 export const jobHall={x:-127,y:15}
 export const jobCosts=[60,80,100,130,160,200,240,280,320]
 export const jobCap=jobCosts.length+1
 export const jobMaximum=jobCosts.reduce((a,b)=>a+b,0)
 const rewards:Record<Species,number>={greenleaf_slime:15,horn_rabbit:25,meadow_wolf:45}
 export const maxRank=5
-export const free=Object.freeze({quick_slash:1,cross_blade:0,rising_strike:0,sword_mastery:0,battle_focus:0})
-export type SkillId=keyof typeof free
-export type Ranks=Record<SkillId,number>
-export const ids=Object.keys(free) as SkillId[]
-export const tree:Record<SkillId,{name:string,level:number,step:number,requires?:SkillId,stat?:'atk'|'aspd'}>={
-  quick_slash:{name:'Quick Slash',level:1,step:15},
-  cross_blade:{name:'Cross Blade',level:3,step:20,requires:'quick_slash'},
-  rising_strike:{name:'Rising Strike',level:5,step:25,requires:'cross_blade'},
-  sword_mastery:{name:'Sword Mastery',level:2,step:3,stat:'atk'},
-  battle_focus:{name:'Battle Focus',level:4,step:2,stat:'aspd'},
+export type Ranks=Record<string,number>
+type Passive='atk'|'matk'|'def'|'maxHp'|'regen'|'aspd'|'maxSp'
+type Bonus=[string,Passive,number]
+const passives:Record<Exclude<ClassId,'beginner'>,[Bonus,Bonus]>={
+  warrior:[['sword_mastery','atk',3],['battle_focus','aspd',2]],
+  knight:[['fortitude','maxHp',4],['plate_training','def',6]],
+  mage:[['arcana','matk',4],['mana_pool','maxSp',5]],
+  priest:[['faith','matk',3],['meditation','regen',6]],
+  clown:[['juggling','aspd',3],['tumbling','maxHp',3]],
+  craftsman:[['anvil_training','atk',4],['iron_skin','def',5]],
+  hunter:[['steady_hand','atk',3],['quick_draw','aspd',3]],
+  cook:[['nutrition','maxHp',4],['knife_work','atk',3]],
 }
-export function points(level:number,ranks:Ranks) {
-  return level-1-ids.reduce((sum,id)=>sum+ranks[id]-free[id],0)
+type Rule={name:string,level:number,step:number,requires?:string,stat?:Passive}
+export const tree:Record<string,Rule>={}
+function build(id:keyof typeof passives){
+  const active=activeIds(id)
+  active.forEach((key,i)=>{
+    const skill=prototypeSkills.get(key)!
+    tree[key]={name:skill.name.en,level:skill.level,step:skill.boost?4:15+i*5,requires:active[i-1]}
+  })
+  passives[id].forEach(([key,stat,step],i)=>tree[key]={name:title(key),level:2+i*2,step,stat})
+  const ids=[...active,...passives[id].map(([key])=>key)]
+  const free=Object.freeze(Object.fromEntries(ids.map((key,i)=>[key,i?0:1])))
+  return {ids,free,active}
 }
-export function validRanks(level:number,ranks:Ranks) {
-  if(!ranks || typeof ranks!=='object' || Object.keys(ranks).length!==ids.length ||
+const kits=new Map(classes.map(c=>[c.id,build(c.id==='beginner'?'warrior':c.id)]))
+const warrior=kits.get('warrior')!
+export const {ids,free}=warrior
+export function points(level:number,ranks:Ranks,kit=warrior) {
+  return level-1-kit.ids.reduce((sum,id)=>sum+ranks[id]!-kit.free[id]!,0)
+}
+export function validRanks(level:number,ranks:Ranks,kit=warrior) {
+  if(!ranks || typeof ranks!=='object' || Object.keys(ranks).length!==kit.ids.length ||
      !Number.isInteger(level) || level<1 || level>jobCap)return false
-  return ids.every(id=>{
-    const rank=ranks[id], rule=tree[id]
-    return Object.hasOwn(ranks,id) && Number.isInteger(rank) && rank>=free[id] && rank<=maxRank &&
-      (!rank || (level>=rule.level && (!rule.requires || ranks[rule.requires]>=1)))
-  }) && points(level,ranks)>=0
+  return kit.ids.every(id=>{
+    const rank=ranks[id]!, rule=tree[id]!
+    return Object.hasOwn(ranks,id) && Number.isInteger(rank) && rank>=kit.free[id]! && rank<=maxRank &&
+      (!rank || (level>=rule.level && (!rule.requires || ranks[rule.requires]!>=1)))
+  }) && points(level,ranks,kit)>=0
 }
-export function effect(id:SkillId,rank:number) {
+export function effect(id:string,rank:number) {
   const base=prototypeSkills.get(id)
-  return base ? Math.round(base.multiplier*100)+(rank-1)*tree[id].step : rank*tree[id].step
+  return base ? Math.round(base.multiplier*100)+(rank-1)*tree[id]!.step : rank*tree[id]!.step
 }
 
 export interface JobSave {
@@ -61,37 +70,48 @@ export class Job {
   get total(){return this.earned}
   get required(){return jobCosts[this.level-1] ?? 0}
   get exp(){return this.total-jobCosts.slice(0,Math.max(0,this.level-1)).reduce((a,b)=>a+b,0)}
-  get warrior(){return this.level>0}
+  private selected:typeof classes[number]=classes[0]
+  get kit(){return kits.get(this.selected.id)!}
+  get profile(){return this.selected}
+  get warrior(){return this.profile.id==='warrior'}
+  get advanced(){return this.level>0}
   get ranks():Readonly<Ranks>{return this.learned}
-  get available(){return this.warrior ? points(this.level,this.learned) : 0}
+  get available(){return this.advanced ? points(this.level,this.learned,this.kit) : 0}
 
   snapshot():JobSave {
-    return {classId:this.warrior?'warrior':'beginner',total:this.total,ranks:{...this.learned}}
+    return {classId:this.profile.id,total:this.total,ranks:{...this.learned}}
   }
 
   static restore(base:number,data?:JobSave) {
     const job=new Job()
     // Missing or legacy Novice records retain Beginner access.
-    if(base!==10 || data?.classId!=='warrior')return job
+    if(base!==10 || !data)return job
+    const profile=firstJob(data.classId)
+    if(!profile)return job
+    job.selected=profile
+    job.learned=job.kit.free
     job.current=1
     if(Number.isSafeInteger(data.total) && data.total>=0 && data.total<=jobMaximum){
       job.earned=data.total
       job.updateLevel()
-      if(validRanks(job.level,data.ranks))job.learned=Object.freeze({...data.ranks})
+      if(validRanks(job.level,data.ranks,job.kit))job.learned=Object.freeze({...data.ranks})
     }
     return job
   }
 
   advance(base:number,map:MapId,id:string,confirmed:boolean,stopAuto:()=>void) {
-    if(this.warrior || base!==10 || map!=='silverhaven' || confirmed!==true ||
-       !classes.some(c=>c.id===id && c.playable && c.id!=='beginner'))return false
+    const profile=firstJob(id)
+    if(this.advanced || base!==10 || map!=='silverhaven' || confirmed!==true ||
+       !profile)return false
     stopAuto()
+    this.selected=profile
+    this.learned=this.kit.free
     this.current=1
     return true
   }
 
   credit(type:Species) {
-    if(!this.warrior || !this.required)return
+    if(!this.advanced || !this.required)return
     this.earned=Math.min(jobMaximum,this.earned+rewards[type])
     this.updateLevel()
   }
@@ -101,22 +121,22 @@ export class Job {
   }
 
   train(draft:Ranks|null,busy:boolean) {
-    if(!this.warrior || busy)return false
-    if(draft===null)this.learned=free
+    if(!this.advanced || busy)return false
+    if(draft===null)this.learned=this.kit.free
     else {
-      if(!validRanks(this.level,draft) || ids.some(k=>draft[k]<this.learned[k]))return false
+      if(!validRanks(this.level,draft,this.kit) || this.kit.ids.some(k=>draft[k]!<this.learned[k]!))return false
       this.learned=Object.freeze({...draft})
     }
     return true
   }
 
   unlocked(id:string) {
-    return !this.warrior || (prototypeSkills.has(id) && this.learned[id as SkillId]>0)
+    if(!this.advanced)return this.kit.active.includes(id)
+    return this.kit.active.includes(id) && this.learned[id]!>0
   }
 
   multiplier(id:string,base:number){
-    if(!this.warrior)return base
-    const key=id as SkillId
-    return this.unlocked(id) ? effect(key,this.learned[key])/100 : 0
+    if(!this.advanced)return base
+    return this.unlocked(id) ? effect(id,this.learned[id]!)/100 : 0
   }
 }

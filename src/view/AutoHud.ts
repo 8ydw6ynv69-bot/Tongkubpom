@@ -1,6 +1,6 @@
 import {farmFields,supplyFields} from './FarmFields.ts'
 import { items,type ItemId } from '../simulation/items.ts'
-import { copyConfig, reasons, defaults, type Config } from '../simulation/auto.ts'
+import { classPreset,copyConfig, reasons, defaults, type Config } from '../simulation/auto.ts'
 import { monsters } from '../simulation/entities.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
 import type { Combat } from '../simulation/combat.ts'
@@ -27,7 +27,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
         <h4>เลือกเป้าหมาย · งดมีผลก่อน</h4><div id="species"></div>
       </section>
       <section data-tab="ทักษะ">
-        <h4>ทักษะ · ใช้จากบนลงล่าง</h4>
+        <button id="class-preset"></button><h4>ทักษะ · ใช้จากบนลงล่าง</h4>
         <label><input id="combo-first" type="checkbox">ให้คอมโบมาก่อน</label>
         <div id="order"></div><h4>กฎแทนคอมโบ · ใช้เฉพาะทักษะที่เปิด</h4><div id="conditions"></div>
       </section>
@@ -97,7 +97,17 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     mode.value=config.mode
     mode.onchange=()=>{config.mode=mode.value==='smart'?'smart':'basic';changed()}
     supplyFields(root,config.supply,changed)
-    farmFields(root,config.farm,()=>current()?.player.position,changed)
+    const learned=()=>current()?.progression.job.kit.active.filter(id=>current()!.progression.job.unlocked(id))??[]
+    const renderRules=farmFields(root,config.farm,()=>current()?.player.position,changed,learned)
+    const preset=root.querySelector<HTMLButtonElement>('#class-preset')!
+    preset.onclick=()=>{
+      const job=current()?.progression.job
+      if(!job)return
+      Object.assign(config,classPreset(job,config))
+      changed()
+      mount()
+      root.querySelectorAll<HTMLButtonElement>('nav button')[3]!.click()
+    }
     const combo=root.querySelector<HTMLInputElement>("#combo-first")!
     combo.checked=config.combo
     combo.onchange=()=>{config.combo=combo.checked;changed()}
@@ -126,8 +136,12 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       })
     const order=root.querySelector('#order')!
     function renderOrder() {
+      renderRules()
+      const job=current()?.progression.job
+      preset.textContent='ใช้ชุดทักษะ '+(job?.profile.name??'')+' · แทนที่กฎ'
+      combo.parentElement!.hidden=!!job?.advanced && !job.warrior
       order.replaceChildren()
-      for(const id of new Set([...config.skills,...defaults.skills])) {
+      for(const id of new Set([...config.skills,...learned()])) {
         if(!current()?.progression.job.unlocked(id))continue
         const row=document.createElement('div')
         const name=prototypeSkills.get(id)!.name.th
@@ -152,6 +166,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
         order.append(row)
       }
     }
+    renderOrder()
     let shownRanks=current()?.progression.job.ranks
     function panel(show:boolean) {
       if(show){shownRanks=current()?.progression.job.ranks;renderOrder()}

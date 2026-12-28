@@ -5,7 +5,7 @@ import {prototypeSkills} from './skills.ts'
 
 export const areas={radius:'รัศมี',still:'อยู่กับที่',route:'เดินตามจุด',map:'ทั้งแผนที่'}
 export const priorities={near:'ใกล้สุด',weak:'HP ต่ำสุด',danger:'ศัตรูที่โจมตีเรา',level:'เลเวลสูงสุด'}
-export const metrics={hp:'HP %',sp:'SP %',target:'HP เป้าหมาย %',count:'ศัตรูใน 6 ม.',buff:'บัฟคอมโบ (วิ.)'}
+export const metrics={hp:'HP %',sp:'SP %',target:'HP เป้าหมาย %',cluster:'ศัตรูรอบเป้า 6 ม.',count:'ศัตรูใน 6 ม.',buff:'บัฟคอมโบ (วิ.)'}
 export interface Condition {metric:keyof typeof metrics,above:boolean,value:number,skill:string}
 export const farmDefaults={
   area:'radius' as keyof typeof areas,priority:'near' as keyof typeof priorities,
@@ -33,7 +33,7 @@ export function score(priority:Farm['priority'],a:Actor,p:Actor){
     case 'near':return d
   }
 }
-export function choose(conditions:Condition[],p:Actor,t:Actor,count:number,buff:number,available:(id:string)=>boolean){
-  const values={hp:p.hp*100/p.stats.maxHp,sp:p.sp*100/p.stats.maxSp,target:t.hp*100/t.stats.maxHp,count,buff}
+export function choose(conditions:Condition[],p:Actor,t:Actor,count:number,buff:number,available:(id:string)=>boolean,cluster=count){
+  const values={cluster,hp:p.hp*100/p.stats.maxHp,sp:p.sp*100/p.stats.maxSp,target:t.hp*100/t.stats.maxHp,count,buff}
   return conditions.find(r=>(r.above?values[r.metric]>=r.value:values[r.metric]<=r.value)&&available(r.skill))?.skill
 }

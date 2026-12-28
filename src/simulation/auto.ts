@@ -7,11 +7,12 @@ import type { Progression } from './progression.ts'
 import { distance, monsters, type Actor, type Species } from './entities.ts'
 import { safeEdge } from './maps.ts'
 import type { Point } from './movement.ts'
-import { prototypeSkills, type Command } from './skills.ts'
+import type {Job} from './jobs.ts'
+import { activeIds,prototypeSkills, type Command } from './skills.ts'
 import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
-  supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()],
+  supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:activeIds('beginner'),
   radius:15, hp:30, types:Object.keys(monsters) as Species[],
 }
 type Preset=typeof defaults
@@ -53,6 +54,29 @@ export function copyConfig(c:Config):Config{
   }
   return copy
 }
+export function classPreset(job:Job,source:Config){
+  const config=copyConfig(source)
+  const {profile,kit}=job
+  config.mode='smart'
+  config.combo=job.warrior || !job.advanced
+  config.skills=kit.active.filter(id=>job.unlocked(id))
+  config.farm.conditions=[]
+  if(config.combo)return config
+  config.reserve=profile.power==='matk'?10:15
+  const add=(skill:string,metric:'hp'|'cluster'|'sp',above:boolean,value:number)=>{
+    config.farm.conditions.push({skill,metric,above,value})
+  }
+  for(const id of config.skills){
+    const skill=prototypeSkills.get(id)!
+    if(skill.damageType==='healing')add(id,'hp',false,profile.id==='cook'?60:70)
+    if(skill.boost==='guard')add(id,'hp',false,80)
+    if(skill.boost==='power')add(id,'sp',true,40)
+  }
+  for(const id of config.skills)if(prototypeSkills.get(id)?.radius)add(id,'cluster',true,2)
+  for(const id of [...config.skills].reverse())if(prototypeSkills.get(id)?.target==='hostile')add(id,'sp',true,0)
+  return config
+}
+
 export function validConfig(c:Config) {
   return !!c && (c.supply===undefined || validSupply(c.supply)) && (c.farm===undefined || validFarm(c.farm)) && (c.loot===undefined || typeof c.loot==='boolean') && (c.mode==='basic'||c.mode==='smart') && typeof c.combo==='boolean' &&
     Number.isInteger(c.reserve) && c.reserve>=0 && c.reserve<=100 &&
@@ -65,7 +89,7 @@ export function validConfig(c:Config) {
 }
 
 export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boolean,
-  smart:(config:Config,target:Actor)=>void, progression:Progression, ground:Ground, report=newReport(),clock=Date.now) {
+  smart:(config:Config,target?:Actor)=>boolean, progression:Progression, ground:Ground, report=newReport(),clock=Date.now) {
   const p=hero.unit
   let anchor:Point=p.position,config=defaults
   let phase:State='stopped'
@@ -239,6 +263,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
       if(config.mode==='smart')smart(config,target)
       return
     }
+    if(!collecting && config.mode==='smart' && smart(config))return
     if(needsTown(ground.bag,config.supply) && !threatened()){
       send({kind:'cancel'})
       collecting=undefined
@@ -274,17 +299,19 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
       }
     }
   }
-  function killed(victim:Actor, credited:number) {
-    if(!running() || target!==victim || victim.alive)return
+  const counted=new WeakSet<Actor>()
+  function killed(victim:Actor, credited:number,secondary=false) {
+    if(!running() || (!secondary && target!==victim) || victim.alive || counted.has(victim))return
+    counted.add(victim)
     report.kills++
     report.exp+=credited
     report.jobExp=progression.job.total-startJobExp
     report.jobLevels=progression.job.level-startJob
     report.level=progression.level
     failures=0
-    target=undefined
+    if(target===victim)target=undefined
   }
-  return {start,stop,update,guard,killed,collected,report,
+  return {start,eligible,stop,update,guard,killed,collected,report,
     get filter(){return running() && collecting?config.supply:undefined},
     get trip(){return phase==='town' && !threatened()?{anchor,waypoint,config}:undefined},
     get floor(){return running() ? config.reserve*p.stats.maxSp/100 : 0},

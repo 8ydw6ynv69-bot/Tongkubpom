@@ -4,8 +4,8 @@ import type { Progression } from '../simulation/progression.ts'
 import type { Session } from '../simulation/session.ts'
 
 const labels:Record<keyof Derived,string>={
-  atk:'ATK',matk:'MATK*',aspd:'ASPD',hit:'HIT*',maxHp:'HP',def:'DEF',
-  maxSp:'SP',mdef:'MDEF*',healing:'รักษา*',regen:'ฟื้น SP',crit:'CRIT',flee:'FLEE*',
+  atk:'ATK',matk:'MATK',aspd:'ASPD',hit:'HIT*',maxHp:'HP',def:'DEF',
+  maxSp:'SP',mdef:'MDEF*',healing:'รักษา',regen:'ฟื้น SP',crit:'CRIT',flee:'FLEE*',
 }
 function format(key:keyof Derived,value:number) {
   if(key==='crit')return Number((value*100).toFixed(2))+'%'
@@ -59,7 +59,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
       })
       help.title=key+' +1 · '+effects.join(' · ')
       help.setAttribute('aria-expanded',String(selected===key))
-      if(selected===key)hint.textContent=(id==='warrior'?'Warrior':'Beginner')+' · '+help.title+' (ก่อนโบนัส %)'
+      if(selected===key)hint.textContent=(id[0]!.toUpperCase()+id.slice(1))+' · '+help.title+' (ก่อนโบนัส %)'
       const changed=draft[key]!==session.attributes[key]
       value.textContent=String(draft[key])+(bonus[key]?'+'+bonus[key]:'')
       value.classList.toggle('preview',changed)
