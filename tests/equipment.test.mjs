@@ -116,3 +116,61 @@ test('flat ATK precedes mastery and is applied in both combat modes',()=>{
     assert.equal(b.equipped.mainHand.id,'iron_sword')
   }
 })
+
+import { characterSave,validateSave } from '../src/persistence.ts'
+const record={version:6,map:'silverhaven',position:maps.silverhaven.spawn,zoom:1.1,
+  attributes:{...initial,STR:8},characterId:'hero',auto:{...defaults,skills:['quick_slash']},
+  job:{classId:'warrior',total:jobMaximum,ranks:{...free,sword_mastery:5}},
+  progression:{level:10,exp:0,total:maxTotal}}
+test('v6 begins empty, v7 round trip preserves ownership, locks, class, wallet and progression',()=>{
+  const {b,add,move}=setup()
+  b.deposit(51)
+  const ring=add('silver_ring'), blade=add('iron_sword')
+  b.toggle(ring)
+  const old=validateSave({...record,inventory:b.snapshot()})
+  assert.deepEqual(old,{...record,inventory:b.snapshot()})
+  const p=Progression.restore(old.progression,old.job)
+  move('ring2',ring)
+  move('mainHand',blade)
+  const saved=characterSave(old,old.auto,p,old.attributes,b)
+  assert.equal(saved.version,7)
+  assert.deepEqual(validateSave(saved),saved)
+  assert.deepEqual(saved.inventory.slots,[])
+  assert.equal(saved.inventory.equipped.ring2.locked,true)
+  const restored=Inventory.restore(saved.inventory,Date.now(),wearer(10,true,old.attributes))
+  const s=new Session(10,old.attributes,restored)
+  s.bindJob(p.job)
+  assert.equal(restored.gold,51)
+  assert.equal(restored.equipped.mainHand.instance,blade.instance)
+  assert.equal(s.stats.atk,75.9)
+  assert.equal(s.stats.crit,.056)
+  assert.equal(p.job.ranks.sword_mastery,5)
+})
+test('duplicate and wrong placements recover once, including a full inventory',()=>{
+  const {b,add}=setup()
+  const ring=add('silver_ring')
+  b.add('small_hp',39*999)
+  const other=setup()
+  const armor=other.add('leather_armor')
+  const bad={...record,version:7,inventory:{...b.snapshot(),equipped:{ring1:ring,ring2:ring,boots:armor}}}
+  const fixed=validateSave(bad)
+  assert.deepEqual(fixed.inventory.slots,b.slots)
+  assert.deepEqual(fixed.inventory.recovery,[armor])
+  assert.equal(fixed.inventory.equipped,undefined)
+  assert.deepEqual(validateSave(fixed),fixed)
+  const restored=Inventory.restore(fixed.inventory)
+  const s=new Session(10,initial,restored)
+  s.equipment(10,'ring1',restored.slots[0],false,true)
+  assert.equal(restored.pending,0)
+  assert.equal(restored.slots.length,40)
+  assert.equal(restored.slots.at(-1).instance,armor.instance)
+  assert.equal(restored.equipped.ring1.instance,ring.instance)
+})
+test('underlevel equipment returns to bag, a stale instance does not create an item',()=>{
+  const {add}=setup()
+  const blade=add('iron_sword')
+  const data=validateSave({...record,version:7,progression:new Progression().snapshot(),
+    inventory:{gold:12,slots:[],equipped:{mainHand:blade,head:'missing'}}})
+  assert.deepEqual(data.inventory.slots,[blade])
+  assert.equal(data.inventory.equipped,undefined)
+})

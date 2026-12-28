@@ -1,3 +1,4 @@
+import { gear,type Loadout } from '../simulation/equipment.ts'
 import Phaser from 'phaser'
 import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
@@ -29,6 +30,12 @@ class Character {
   readonly appearance: Appearance
   private manifest: Manifest
   private stack: string[] = []
+  private scales=visualScales({})
+
+  equip(worn:Loadout) {
+    this.scales=visualScales(worn)
+    this.appearance.dirty=true
+  }
 
   constructor(scene: Phaser.Scene, m: Manifest) {
     this.manifest = m
@@ -70,7 +77,45 @@ class Character {
       const t = this.pose.points[part.joint]
       image.setPosition(m.foot[0]-m.origin[0]+t.x+(part.offset?.[0] ?? 0),
         m.foot[1]-m.origin[1]+t.y+(part.offset?.[1] ?? 0))
-      image.setRotation(t.angle).setScale(t.sx/m.atlas.density,t.sy/m.atlas.density)
+      const scale=(this.scales.get(key)??1)/m.atlas.density
+      image.setRotation(t.angle).setScale(t.sx*scale,t.sy*scale)
     }
+  }
+}
+
+function visualScales(worn:Loadout){
+  const scales=new Map<string,number>()
+  for(const item of Object.values(worn)){
+    const visual=gear[item.id]?.visual
+    if(visual)scales.set(visual.part,visual.scale)
+  }
+  return scales
+}
+
+// Draw only when the bag is inspected. Reuse the same idle pose, atlas and part anchors.
+export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,worn:Loadout){
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  if(!scene.textures.exists(m.atlas.key)){
+    ctx.imageSmoothingEnabled=false
+    ctx.drawImage(scene.textures.get(m.fallback).getSourceImage() as HTMLCanvasElement,48,-30,160,288)
+    return
+  }
+  const source=scene.textures.get(m.atlas.key).getSourceImage() as HTMLImageElement
+  const pose=new Pose(m), appearance=new Appearance(m), scales=visualScales(worn)
+  for(const key of m.clips.idle.order.S){
+    const part=m.parts[key]!
+    const frame=appearance.frame(key,pose.view)
+    if(!frame || part.layer==='aura')continue
+    const [x,y,w,h,ox,oy]=m.atlas.parts[frame]!
+    const t=pose.points[part.joint]
+    const scale=(scales.get(key)??1)/m.atlas.density
+    ctx.save()
+    ctx.translate(m.foot[0]+t.x+(part.offset?.[0]??0),m.foot[1]+t.y+(part.offset?.[1]??0))
+    ctx.rotate(t.angle)
+    ctx.scale(t.sx*scale,t.sy*scale)
+    ctx.drawImage(source,x!,y!,w!,h!,-ox!,-oy!,w!,h!)
+    ctx.restore()
   }
 }

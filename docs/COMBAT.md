@@ -66,7 +66,7 @@ Start at Lv.1 with zero EXP. Each successive level costs 100, 130, 160, 200, 240
 
 Slimes give 25, rabbits 45 and wolves 80 base EXP. Subtract the player's pre-kill level from the monster level. The six modifier bands in DESIGN.md apply before rounding to the nearest integer with a minimum of one. Manual and auto attacks share the lethal-hit reward path. There is no level-based stat change, refill or death penalty.
 
-Version 6 retains the version 3 progression fields for level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.
+Version 7 retains the version 3 progression fields for level, current EXP and total credited EXP together on each gain. Legacy saves start at Lv.1 and migrate on the next save. A fresh encounter starts on map entry or reload. Death events are never persisted or replayed.
 
 ## Loot and inventory
 
@@ -80,6 +80,23 @@ Each confirmed player kill creates one pile at the monster's feet, including at 
 
 Tap a pile to approach within 22 world pixels on a clear path. Gold goes to the wallet even with a full bag. Remaining items stay in a teal pile until collected or expired. Purple outlines mark rare Silver Rings. Piles expire after 60 active seconds, including time in town, and disappear on reload. AUTO settings offer optional Auto Loot, off by default. It uses the existing radius and safety stops and yields to incoming threats. The report records collected quantities and the latest 20 rare pickups.
 
-Open กระเป๋า to inspect 40 slots. Materials and potions stack to 999 per slot. Each equipment piece has a unique instance ID and no stat effects. A diamond marks locked items. Locked potions must be unlocked before use. Small HP Potions restore up to 100 HP and Small SP Potions restore up to 30 SP. Both share a three-second cooldown. Use is manual only.
+Open กระเป๋า to inspect 40 slots. Materials and potions stack to 999 per slot. Each equipment piece has a unique instance ID. A diamond marks locked items. Locked potions must be unlocked before use. Small HP Potions restore up to 100 HP and Small SP Potions restore up to 30 SP. Both share a three-second cooldown. Use is manual only.
 
-Version 6 stores wallet, slots, locks and potion deadline with character data in one IndexedDB record. Earlier saves start with an empty bag and wallet.
+Version 7 stores wallet, inventory and equipment slots, locks and potion deadline with character data in one IndexedDB record. Earlier saves start with an empty bag and wallet.
+
+## Equipment
+
+| Item | Base Lv. | Slot | Bonus |
+| --- | --- | --- | --- |
+| Wooden Sword | 1 | Main Hand | ATK +5 |
+| Iron Sword | 5 | Main Hand | ATK +15 |
+| Leather Armor | 3 | Chest | DEF +5, MaxHP +30 |
+| Silver Ring | 1 | Ring 1 or Ring 2 | LUK +2 each |
+
+Both swords are one-handed and available to Beginner and Warrior. Armor and rings have no class restriction. The remaining positions are reserved. Future two-handed profiles require an empty off hand. Requirements check allocated attributes before gear bonuses.
+
+Use กระเป๋า → อุปกรณ์ to compare an item with each valid slot. The change shown includes passives. Use สวมอยู่ to inspect a slot and ถอด to remove its item. Swaps reuse the incoming item's bag cell. Removing gear needs a free cell. Locks follow the item and protect it from disposal. The same safety lock as status allocation applies during combat, AUTO and the five-second recovery period.
+
+Gear attributes add to allocated values without spending points. Flat bonuses follow attribute formulas and precede passive multipliers. Increasing a maximum never heals the player. Decreasing it clamps the current resource. The preview uses the existing default outfit and scales sword and coat layers. Rings have no dedicated art.
+
+Version 7 records worn instances in the same atomic save as the bag. Earlier saves start with empty positions. A duplicate instance is retained once, favoring bag ownership. Misplaced or ineligible equipment returns to the bag. If it is full, รอคืน shows how many recovered items wait for an empty cell.
