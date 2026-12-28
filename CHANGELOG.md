@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04E.2 · Warehouse
+
+- Tap Warehouse east of Silverhaven’s fountain to deposit or withdraw quantities. The 100 slots retain gear details and locks. Matching stacks merge up to 999. Worn items stay equipped.
+
 ## Phase 04E.1 · NPC Shop
 
 - Tap Shop southeast of Silverhaven’s fountain to buy potions, stones and scrolls or sell a bag stack or individual gear. Locked and worn items are excluded. Rare or higher and refined equipment require confirmation.
