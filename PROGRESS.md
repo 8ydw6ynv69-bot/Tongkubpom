@@ -192,3 +192,5 @@ B · Mobile test panel, committed reloads for validated edits, travel, refill, s
 # Phase 04C.1 · Item rarity
 
 Rollback fdf0d227f1ab81f9af2f2a6d9a842e9409d42f8a matched origin/main. A · Weighted equipment generation, retained pile tiers, Rare+ receipts and backward-compatible v7 slot validation. All 24 focused tests and strict type checking passed.
+
+B · Colored ground labels, inventory and equipped details, GM Random or fixed tier selector. All 135 tests, strict type check and production and protected preview builds passed with existing chunk warning. No lint script. Chromium touch emulation at 844×390 confirmed a GM Divine Silver Ring retained its tier and LUK +2 after reload. Normal assets exclude GM controls and test database. Physical testing pending.

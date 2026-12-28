@@ -1,3 +1,4 @@
+import { tiers } from '../simulation/rarity.ts'
 import { equipmentHud,type GearControls } from './EquipmentHud.ts'
 import { capacity,items,type Inventory,type ItemId,type Slot } from '../simulation/items.ts'
 import type { Actor } from '../simulation/entities.ts'
@@ -61,11 +62,16 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
       if(!s){grid.append(document.createElement('i'));continue}
       const def=items[s.id]
       const button=document.createElement('button')
-      button.title=def.name
-      button.setAttribute('aria-label',def.name+' × '+s.quantity)
+      const rarity=s.rarity??def.rarity
+      button.title=def.name+' · '+rarity
+      if(s.rarity){
+        button.style.borderColor=tiers[rarity][1]
+        button.style.color=tiers[rarity][1]
+      }
+      button.setAttribute('aria-label',button.title+' × '+s.quantity)
       button.setAttribute('aria-pressed',String(s===selected))
-      button.className=def.rarity+' '+s.id
-      button.innerHTML=`${filter==='equipment'?def.name:icons[s.id]}<small>${s.locked?'◆ ':''}${filter==='equipment'?def.rarity:s.quantity}</small>`
+      button.className=rarity+' '+s.id
+      button.innerHTML=`${filter==='equipment'?def.name:icons[s.id]}<small style="color:inherit">${s.locked?'◆ ':''}${filter==='equipment'?rarity:s.quantity}</small>`
       button.onclick=()=>{selected=s;render()}
       grid.append(button)
     }
@@ -75,7 +81,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
     if(!slot)return
     const def=items[slot.id], r=def.recovery
     detail.innerHTML=`<strong>${def.name} × ${slot.quantity}</strong>
-      <small>${categories[def.category]} · ${def.rarity}</small>
+      <small style="color:${tiers[slot.rarity??def.rarity][1]}">${categories[def.category]} · ${slot.rarity??def.rarity}</small>
       <div>${r?'+'+r.amount+' '+r.resource.toUpperCase()+' · 3s':''}</div>
       <button id="item-lock">${slot.locked?'ปลดล็อก':'ล็อก'}</button>`
     detail.querySelector('button')!.onclick=()=>{bag.toggle(slot);changed()}

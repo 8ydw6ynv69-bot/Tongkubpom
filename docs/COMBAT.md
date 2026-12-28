@@ -78,7 +78,7 @@ Each confirmed player kill creates one pile at the monster's feet, including at 
 | Rabbit | 10–20 | Rabbit Horn 60% | 15% / 10% | Iron 3% | 3% | 0.8% |
 | Wolf | 20–35 | Wolf Fang 55% | 20% / 12% | Iron 5% | 4% | 1% |
 
-Tap a pile to approach within 22 world pixels on a clear path. Gold goes to the wallet even with a full bag. Remaining items stay in a teal pile until collected or expired. Purple outlines mark rare Silver Rings. Piles expire after 60 active seconds, including time in town, and disappear on reload. AUTO settings offer optional Auto Loot, off by default. It uses the existing radius and safety stops and yields to incoming threats. The report records collected quantities and the latest 20 rare pickups.
+Tap a pile to approach within 22 world pixels on a clear path. Gold goes to the wallet even with a full bag. Remaining items stay in a teal pile until collected or expired. Colored labels show equipment names and tiers. Piles expire after 60 active seconds, including time in town, and disappear on reload. AUTO settings offer optional Auto Loot, off by default. It uses the existing radius and safety stops and yields to incoming threats. The report records collected quantities and the latest 20 equipment pickups of Rare tier or higher.
 
 Open กระเป๋า to inspect 40 slots. Materials and potions stack to 999 per slot. Each equipment piece has a unique instance ID. A diamond marks locked items. Locked potions must be unlocked before use. Small HP Potions restore up to 100 HP and Small SP Potions restore up to 30 SP. Both share a three-second cooldown. Use is manual only.
 
@@ -100,3 +100,7 @@ Use กระเป๋า → อุปกรณ์ to compare an item with each
 Gear attributes add to allocated values without spending points. Flat bonuses follow attribute formulas and precede passive multipliers. Increasing a maximum never heals the player. Decreasing it clamps the current resource. The preview uses the existing default outfit and scales sword and coat layers. Rings have no dedicated art.
 
 Version 7 records worn instances in the same atomic save as the bag. Earlier saves start with empty positions. A duplicate instance is retained once, favoring bag ownership. Misplaced or ineligible equipment returns to the bag. If it is full, รอคืน shows how many recovered items wait for an empty cell.
+
+### Phase 04C.1 · Rarity
+
+Equipment rolls once after the drop checks. Common 50%, Uncommon 28%, Rare 14%, Epic 5%, Legendary 2%, Mythic 0.9%, Divine 0.1%. Each v7 equipment slot keeps its tier through pickup, swaps and reloads. Missing or invalid tiers become Common. Rarity has no stat effects. The isolated GM item grant offers Random or a fixed tier for equipment.
