@@ -412,3 +412,11 @@ Started from main e89bb9b. The unused wings position now holds one all-class acc
 Audited main a6f9700. DESIGN reserved travel mounts and the existing mount identifiers referred to HUD setup or accessory placement. No owned rides or speed modifiers for rides existed. [Ember Hare](docs/MOUNTS.md) uses unlocked materials, the shared walker, combat events, an optional v7 collection and a procedural placeholder.
 
 285 tests passed including eight mount cases. Strict TypeScript and production and GM builds passed with the existing chunk warning. Local touch Chromium checked production at 1180 × 820 with a seeded Lv.20 exchange, Night Bat Wings and Mist pet visible together, and GM at 844 × 390 with grant, summon, walking, reload and dismissal. Physical iPhone and iPad Safari touch, sustained Auto Farm, heat, memory and clipping across careers remain pending. Stop at 07D.3.
+
+# 07D.4 · Card & Crafting Review
+
+Audited main a538cc3. Kept monster rolls, additive paid sockets, comparison, 5,000 Gold extraction, grade crafting and v7 storage. Added [one Blacksmith recipe](docs/CARDS_CRAFTING.md) using the existing inventory draft, unlocked turn-ins and character write. Base Lv.5 and 180 Gold are provisional. Craftsman and its paths pay 162 Gold. No new combat or set effects.
+
+290 tests passed including five new cases for careers, validation, capacity, stale transactions and a socketed +15 XG accessory. Strict TypeScript and production and GM builds passed with the existing chunk warning. Chromium touch emulation found that opening the smith could trigger the removal confirmation underneath the tap. Guarded the opening click. Local production 844 × 390 and GM 1180 × 820 checks cover horizontal fit, cancellation, aborted IndexedDB write, retry, reload, paid extraction and reload again.
+
+Pending physical iPhone and iPad Safari landscape scrolling, rapid taps, background writes, thermal and memory behavior during sustained Auto Farm, and recipe economy playtesting. Stop at 07D.4.

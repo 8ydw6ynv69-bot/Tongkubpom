@@ -1,3 +1,7 @@
+## 07D.4 · Card & Crafting Review
+
+At Base Lv.5, craft a Refinement Stone at Blacksmith with five Slime Jelly, three Rabbit Horn and 180 Gold. Craftsman, Artisan and Demolitionist pay 162 Gold. Preview unlocked materials and confirm before payment. Existing cards and drop rates are unchanged.
+
 ## 07D.3 · Mount System Foundation
 
 Exchange ten Slime Jelly in กระเป๋า → พาหนะ for the Ember Hare. Ride 35% faster between fights and optionally let Auto Farm summon for long trips. Ownership and selection survive reload.

@@ -1,3 +1,5 @@
+import { recipes,craftCost,type RecipeId } from './crafting.ts'
+import type { CareerId } from './classes.ts'
 import { cards,isCard,maxSockets,readSockets,type CardId } from './cards.ts'
 import { offer,stock,type Product } from './shop.ts'
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
@@ -410,6 +412,21 @@ export class Inventory {
       item.sockets=sockets
       return true
     }}
+  }
+
+  planCraft(id:RecipeId,level:number,career:CareerId,map:string,busy:boolean){
+    if(map!=='silverhaven' || busy || typeof id!=='string' || !Object.hasOwn(recipes,id))return 'invalid'
+    const recipe=recipes[id]
+    if(!Number.isSafeInteger(level) || level<recipe.level)return 'level'
+    const gold=craftCost(id,career)
+    if(this.wallet<gold)return 'gold'
+    // Check the original bag before turnIn can move recovery items into freed cells.
+    if(recipe.materials.some(([key,n])=>this.available(key)<n))return 'materials'
+    const {draft,commit}=this.stage()
+    for(const [key,n] of recipe.materials)if(!draft.turnIn(key,n))return 'materials'
+    draft.wallet-=gold
+    if(!draft.add(id,1,undefined,0,'Normal',undefined,{unlockedOnly:true}))return 'full'
+    return {data:draft.snapshot(),commit}
   }
 
   available(id:ItemId){
