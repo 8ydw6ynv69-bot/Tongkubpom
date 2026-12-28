@@ -41,6 +41,11 @@ export class Session {
   constructor(level=1, attributes:Attributes=initial, bag?:Inventory) {
     this.bag=bag
     if(validAllocation(level,attributes))this.install(attributes)
+    this.restoreResources()
+  }
+
+  restoreResources(){
+    if(!this.player.alive)return
     this.player.hp=this.player.stats.maxHp
     this.player.sp=this.player.stats.maxSp
   }

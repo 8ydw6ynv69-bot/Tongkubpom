@@ -54,7 +54,7 @@ async function start() {
     const { preview } = await import('./character/preview.ts')
     return preview(parent)
   }
-  const settings = await openSettings()
+  const settings = await openSettings(import.meta.env.GM_TEST ? 'fantasy-camp-gm' : 'fantasy-camp')
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
     parent,

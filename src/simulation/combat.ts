@@ -32,6 +32,7 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  invulnerable?:()=>boolean
   ground?:Ground
   dropRandom?:()=>number
   progression?:Progression
@@ -223,7 +224,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
     const critical = a===player && criticalHit(session.stats.crit,random)
     const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
-    const amount = damage(a.stats.atk,b.stats.def,multiplier,critical ? criticalRules.multiplier : 1)
+    const amount = b===player && options.invulnerable?.() ? 0 : damage(a.stats.atk,b.stats.def,multiplier,critical ? criticalRules.multiplier : 1)
     b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))
     session.hostile()
     // Capture the final skill stage before a killing blow clears the target.
@@ -316,7 +317,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     }
   }
 
-  return { ground,receipts,player, progression, auto, combo, slots:spawns.slots, command, update, selected, pick, events,
+  return { ground,receipts,player, progression, auto, combo, slots:spawns.slots, spawn:spawns.spawn, command, update, selected, pick, events,
     get statusLocked() {
       return !active || auto.running || session.inCombat || continuing || !!(approach || buffered || execution)
         || spawns.slots.some(s=>s.unit.alive && s.unit.target===player.id)

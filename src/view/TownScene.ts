@@ -76,7 +76,9 @@ export class TownScene extends Phaser.Scene {
   private sampleFrames = 0
   private scenery: Phaser.GameObjects.Image[] = []
 
-  constructor(settings: Settings, private display: { density: number }) {
+  private panel?:{open:boolean,god:boolean}
+
+  constructor(private settings: Settings, private display: { density: number }) {
     super('silverhaven')
     this.zoom = settings.saved.zoom
     this.area = settings.saved.map ?? 'silverhaven'
@@ -151,7 +153,9 @@ export class TownScene extends Phaser.Scene {
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(portal,label)
     if (!town) {
-      this.fight = createCombat(this.walker,{ground:this.ground,session:this.session,report:this.report,progression:this.progression})
+      this.fight = createCombat(this.walker,{
+        ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
+        ground:this.ground,session:this.session,report:this.report,progression:this.progression})
       this.battle = battleView(this,this.fight)
       return
     }
@@ -377,11 +381,22 @@ export class TownScene extends Phaser.Scene {
     })
     document.addEventListener('visibilitychange',()=>{this.suspended = true})
     window.addEventListener('pageshow',()=>{this.suspended = true})
+    if(import.meta.env.GM_TEST)void import('../gm/panel.ts').then(({mount})=>{
+      this.panel=mount({
+        ready:()=>!this.loading, pause:()=>this.controller.reset(),
+        fight:()=>this.fight, session:()=>this.session, bag:this.ground.bag,
+        travel:to=>this.travel(to,maps[to].spawn), save:saveSettings,
+        snapshot:()=>characterSave({version:7,map:this.area,position:this.walker.position,
+          zoom:this.zoom,characterId:this.characterId},this.preferences,this.progression,
+          this.session.attributes,this.ground.bag),
+        write:this.settings.write,
+      })
+    })
     if (this.debug) this.debug.removeAttribute('hidden')
   }
 
   update(time: number, delta: number) {
-    if (document.hidden || this.loading) return
+    if (document.hidden || this.loading || this.panel?.open) return
     if (this.suspended) { this.suspended = false; return }
     const camera = this.cameras.main
     // Step down once under sustained load. Keep viewport, world and user zoom identical.

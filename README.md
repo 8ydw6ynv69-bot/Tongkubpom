@@ -63,3 +63,11 @@ The production output is in `dist/`. For production on Vercel, set the productio
 - `src/controls.ts` unifies hardware keys and pointer input. The joystick takes priority during a drag.
 - `index.html`, `src/main.ts` and `src/style.css` provide the Thai interface and safe-area layout.
 - All pixel shapes, sprite patterns, the castle badge and crystal icon were created for this prototype in code. It uses system fonts and no external game art, sound or music. Phaser 3 is the only runtime dependency.
+
+### Phase 04B.1 · GM test build
+
+Run `npm run dev -- --mode gm` locally. On Vercel only the protected **gm-test** preview branch uses `npm run build -- --mode gm` via its own vercel.json. Keep that override off main. Update the preview by merging main into gm-test. Ordinary builds omit the panel. Query parameters cannot activate it. Never promote the GM artifact to production.
+
+Tap **GM TEST** to stop AUTO and pause the game. Use the shared amount for EXP or Gold, or select an item ID and quantity. The equipment kit requires four free cells. Clear removes bag and recovery contents including locked items, keeping Gold and worn gear. Reset starts a fresh test character. Only the **fantasy-camp-gm** IndexedDB database is used in this build.
+
+Set Base to 10 in Silverhaven before setting the initial Warrior level. Level edits set progress to the start of the selected level. Lowering Base below 10 returns to Beginner. The save validator resets incompatible allocations and recovers displaced gear. Progression edits, clear and reset reload after saving, ending temporary effects including God Mode. Monster creation uses the Meadow only, outside the safe zone, up to 32 total spawns. Extra spawns last until map exit or reload.

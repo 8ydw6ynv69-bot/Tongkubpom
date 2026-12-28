@@ -22,10 +22,11 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   const life = element('life')
   const attack = element('attack') as HTMLButtonElement
   const caption = attack.querySelector('span')!
-  const enemies = slots.map(({zone})=>{
+  const enemyImage = ({zone}:Combat["slots"][number])=>{
     monsterTexture(scene,zone.type)
     return scene.add.image(0,0,zone.type).setOrigin(.5,50/56).setScale(1/3)
-  })
+  }
+  const enemies = slots.map(enemyImage)
   const marks = scene.add.graphics().setDepth(510)
   const drops=scene.add.graphics().setDepth(505)
   const ring = scene.add.graphics().setDepth(-600)
@@ -125,7 +126,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     const view = scene.cameras.main.worldView
     for (let i=0;i<slots.length;i++) {
       const u = slots[i]!.unit
-      const image = enemies[i]!
+      const image = enemies[i] ??= enemyImage(slots[i]!)
       const {x,y} = u.position
       image.visible = u.alive && x>=view.left-30 && x<=view.right+30 && y>=view.top-8 && y<=view.bottom+55
       if (!image.visible) continue
