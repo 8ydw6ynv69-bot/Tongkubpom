@@ -43,11 +43,16 @@ export function baseStats(item:Slot,level=item.refinement??0) {
   return flat
 }
 
+export const maxPity=30
+export function pityBonus(value:unknown){
+  return typeof value==='number' && Number.isInteger(value) && value>=0 && value<=maxPity && value%2===0 ? value : 0
+}
+
 export function refinementPlan(item:Slot) {
   const key=gear[item.id]?.refine, level=item.refinement??0
   if(!key || !validRefinement(level) || level===maxRefinement)return
-  const target=level+1
-  return {key,level,target,chance:rates[level]!,failure:target>=8?level-1:level,
+  const target=level+1,base=rates[level]!,pity=pityBonus(item.pity)
+  return {key,level,target,base,pity,chance:Math.min(100,base+pity),failure:target>=8?level-1:level,
     gold:target*1000,stones:1+Math.floor(level/3),
     before:baseStats(item)[key]!,after:baseStats(item,target)[key]!}
 }

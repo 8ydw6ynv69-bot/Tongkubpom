@@ -30,7 +30,7 @@ test('each target charges once and honors both sides of the exact chance boundar
       assert.equal(bag.gold,15000-(i+1)*1000)
       assert.equal(bag.stones,4-Math.floor(i/3))
       assert.equal(bag.revision,revision+1)
-      assert.deepEqual(bag.slots[0],{...original,refinement:level})
+      assert.deepEqual(bag.slots[0],{...original,refinement:level,...(success?{}:{pity:2})})
       assert.deepEqual(Inventory.restore(bag.snapshot()).snapshot(),bag.snapshot())
     }
   })
@@ -87,4 +87,49 @@ test('payment spans stacks and releases empty cells',()=>{
   restored.refine(restored.slots[0],()=>0)
   assert.equal(restored.slots.length,1)
   assert.equal(restored.slots[0].instance,item.instance)
+})
+
+test('protected failures cap per instance, survive downgrade and reset on protected success',()=>{
+  const {bag,item}=setup(7,200000,60)
+  bag.add('protection_scroll',17)
+  bag.add('iron_sword',1,'Divine',7)
+  const other=bag.slots.at(-1)
+  const session=new Session(10,initial,bag)
+  for(let i=1;i<=16;i++){
+    assert.deepEqual(session.refine(item,'silverhaven',false,()=>.99,true),{success:false,level:7})
+    assert.equal(bag.scrolls,17-i)
+    assert.equal(item.pity,Math.min(30,i*2))
+    assert.equal(refinementPlan(other).pity,0)
+  }
+  assert.equal(bag.refine(item,()=>.8).level,6)
+  const restored=Inventory.restore(bag.snapshot())
+  const copy=restored.slots[0]
+  assert.deepEqual(copy,item)
+  assert.equal(refinementPlan(copy).chance,90)
+  assert.ok(restored.refine(copy,()=>.89,true).success)
+  assert.equal(restored.scrolls,0)
+  assert.equal(refinementPlan(copy).pity,0)
+})
+
+test('missing or locked protection and invalid rolls never charge',()=>{
+  const {bag,item}=setup(7)
+  for(const state of ['missing','locked','invalid']){
+    if(state==='locked')bag.add('protection_scroll')
+    if(state!=='missing')bag.toggle(bag.slots.at(-1))
+    const before=bag.snapshot(),revision=bag.revision
+    assert.equal(bag.refine(item,()=>state==='invalid'?NaN:assert.fail(),true),undefined)
+    assert.deepEqual(bag.snapshot(),before)
+    assert.equal(bag.revision,revision)
+  }
+})
+
+test('legacy and malformed pity default to zero and final chance cannot exceed 100',()=>{
+  const {bag,item}=setup(3)
+  for(const pity of [undefined,-2,1,32,'2',30]){
+    const data=bag.snapshot()
+    data.slots[0].pity=pity
+    const copy=Inventory.restore(data).slots[0]
+    assert.deepEqual(copy,pity===30?{...item,pity}:item)
+    assert.equal(refinementPlan(copy).chance,pity===30?100:90)
+  }
 })

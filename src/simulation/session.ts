@@ -69,9 +69,9 @@ export class Session {
 
   get equipped(){return this.bag?.equipped ?? {}}
 
-  refine(item:Slot,map:string,busy:boolean,random?:()=>number) {
+  refine(item:Slot,map:string,busy:boolean,random?:()=>number,protect=false) {
     if(map!=='silverhaven' || busy || this.inCombat)return
-    const result=this.bag?.refine(item,random)
+    const result=this.bag?.refine(item,random,protect)
     if(result)this.install(this.attributes)
     return result
   }

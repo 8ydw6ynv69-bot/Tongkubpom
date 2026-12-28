@@ -1,6 +1,6 @@
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
-import { checkLoadout, gear, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
+import { checkLoadout, gear, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
@@ -9,9 +9,10 @@ interface Definition {
   rarity:'Common'|'Uncommon'|'Rare'
   recovery?:{resource:'hp'|'sp',amount:number}
 }
-export type ItemId = 'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
+export type ItemId = 'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
+  protection_scroll:{name:'Protection Scroll',category:'material',rarity:'Uncommon'},
   refinement_stone:{name:'Refinement Stone',category:'material',rarity:'Uncommon'},
   slime_jelly:{name:'Slime Jelly',category:'material',rarity:'Common'},
   rabbit_horn:{name:'Rabbit Horn',category:'material',rarity:'Common'},
@@ -42,7 +43,7 @@ export function rollDrops(type:Species,random:()=>number) {
 }
 
 export const capacity=40, stackLimit=999
-export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes, refinement?:number }
+export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes, refinement?:number, pity?:number }
 export interface InventorySave {
   gold:number
   readyAt:number
@@ -134,6 +135,7 @@ export class Inventory {
         if(typeof s.instance==='string')seen.add(s.instance)
         entry.instance=validInstance(s.instance)?s.instance:instanceId()
         if(gear[s.id]?.refine && validRefinement(s.refinement))entry.refinement=s.refinement
+        if(gear[s.id]?.refine && pityBonus(s.pity))entry.pity=s.pity
         entry.rarity=isRarity(s.rarity)?s.rarity:'Common'
         const affixes=readAffixes(gear[s.id]!.slots[0]!,entry.rarity,s.affixes)
         if(affixes)entry.affixes=affixes
@@ -214,16 +216,24 @@ export class Inventory {
     return this.content.reduce((n,s)=>n+(s.id==='refinement_stone' && !s.locked?s.quantity:0),0)
   }
 
-  refine(item:Slot,random=this.random) {
+  get scrolls(){
+    return this.content.reduce((n,s)=>n+(s.id==='protection_scroll' && !s.locked?s.quantity:0),0)
+  }
+
+  refine(item:Slot,random=this.random,protect=false) {
+    if(typeof protect!=='boolean')return
+    const scroll=protect && this.content.find(s=>s.id==='protection_scroll' && !s.locked)
+    if(protect && !scroll)return
     if(!item?.instance || (!this.content.includes(item) && !Object.values(this.worn).includes(item)))return
     const plan=refinementPlan(item)
     if(!plan || this.wallet<plan.gold || this.stones<plan.stones)return
     const roll=random()
     if(!Number.isFinite(roll) || roll<0 || roll>=1)return
     const success=roll<plan.chance/100
-    const level=success?plan.target:plan.failure
+    const level=success?plan.target:protect?plan.level:plan.failure
 
     // Commit once, after ownership, payment and the roll have all been validated.
+    if(scroll)scroll.quantity--
     this.wallet-=plan.gold
     let remaining=plan.stones
     for(const stack of this.content){
@@ -235,6 +245,8 @@ export class Inventory {
     }
     this.content=this.content.filter(s=>s.quantity>0)
     item.refinement=level
+    if(success)delete item.pity
+    else item.pity=Math.min(maxPity,plan.pity+2)
     this.recover()
     this.revision++
     return {success,level}
