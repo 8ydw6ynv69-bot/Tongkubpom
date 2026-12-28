@@ -1,4 +1,7 @@
-import { rollRarity,type Rarity } from './rarity.ts'
+import {accepts,type Supply,type Drop} from './supply.ts'
+import {gear} from './equipment.ts'
+import {rollAffixes} from './affixes.ts'
+import { rollRarity,rarities } from './rarity.ts'
 import { distance, type Actor } from './entities.ts'
 import { Inventory,items,rollSockets,rollDrops,type ItemId } from './items.ts'
 import { maps } from './maps.ts'
@@ -10,7 +13,7 @@ export interface Pile {
   id:number
   position:Point
   gold:number
-  drops:{id:ItemId,rarity?:Rarity,socketCount?:number}[]
+  drops:Drop[]
   expires:number
 }
 export interface Receipt {gold:number,items:ItemId[],rare?:ItemId[],full:boolean}
@@ -28,8 +31,9 @@ export class Ground {
     const expires=this.clock+lifetime
     const id=++this.serial
     const result=rollDrops(victim.type,random)
-    const drops=result.drops.map(id=>items[id].category==='equipment'
+    const drops:Drop[]=result.drops.map(id=>items[id].category==='equipment'
       ? {id,rarity:rollRarity(random),socketCount:rollSockets(random)} : {id})
+    for(const d of drops)if(d.rarity)d.affixes=rollAffixes(gear[d.id]!.slots[0]!,d.rarity)
     this.piles.set(id,{id,position:{...victim.position},expires,gold:result.gold,drops})
     this.nextExpiry=Math.min(this.nextExpiry,expires)
   }
@@ -59,21 +63,27 @@ export class Ground {
       clearSegment(hero.position,p.position,maps.greenleaf_meadow)
   }
 
-  collect(p:Pile,hero:Actor):Receipt|undefined {
+  collect(p:Pile,hero:Actor,filter?:Supply):Receipt|undefined {
     if(this.piles.get(p.id)!==p || !this.reachable(p,hero))return
     const receipt:Receipt={gold:0,items:[],full:false}
     if(p.gold && this.bag.deposit(p.gold)){
       receipt.gold=p.gold
       p.gold=0
     }
-    p.drops=p.drops.filter(({id,rarity,socketCount})=>{
-      if(!this.bag.add(id,1,rarity,0,"Normal",socketCount))return true
+    p.drops=p.drops.filter(d=>{
+      if(filter && !accepts(filter,d))return true
+      const {id,rarity,socketCount,affixes}=d
+      const lock=filter?.lock && rarities.indexOf(rarity??items[id].rarity)>=rarities.indexOf('Rare')
+      if(!this.bag.add(id,1,rarity,d.refinement,d.grade,socketCount,{affixes,lock})){
+        receipt.full=true
+        return true
+      }
       if(rarity && rarity!=='Common' && rarity!=='Uncommon')(receipt.rare??=[]).push(id)
       receipt.items.push(id)
       return false
     })
     if(!p.gold && !p.drops.length)this.piles.delete(p.id)
-    else receipt.full=true
+    else if(p.gold)receipt.full=true
     return receipt
   }
 }
