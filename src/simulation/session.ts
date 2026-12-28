@@ -1,3 +1,5 @@
+import { checkLoadout,wearer,type Position } from './equipment.ts'
+import type { Inventory,Slot } from './items.ts'
 import type { Job, Ranks } from './jobs.ts'
 import { derive, initial, keys, validAllocation, type Attributes } from './status.ts'
 import { actor } from './entities.ts'
@@ -32,10 +34,12 @@ export class Session {
   private lastHostile = -Infinity
 
   private job?:Job
+  private bag?:Inventory
   private allocation:Attributes=initial
   private derived=derive(initial)
 
-  constructor(level=1, attributes:Attributes=initial) {
+  constructor(level=1, attributes:Attributes=initial, bag?:Inventory) {
+    this.bag=bag
     if(validAllocation(level,attributes))this.install(attributes)
     this.player.hp=this.player.stats.maxHp
     this.player.sp=this.player.stats.maxSp
@@ -53,8 +57,19 @@ export class Session {
     if(busy || this.inCombat)return false
     const next=draft===null ? initial : draft
     if(!validAllocation(level,next) || (draft!==null && keys.some(k=>next[k]<this.allocation[k])))return false
+    if(checkLoadout(this.equipped,wearer(level,!!this.job?.warrior,next)))return false
     this.install(next)
     return true
+  }
+
+  get equipped(){return this.bag?.equipped ?? {}}
+
+  equipment(level:number,place:Position,item:Slot|null,busy:boolean,commit=false) {
+    if(!this.bag)return 'invalid' as const
+    const who=wearer(level,!!this.job?.warrior,this.attributes)
+    const result=this.bag.change(place,item,who,busy || this.inCombat,commit)
+    if(commit && typeof result!=='string')this.install(this.attributes)
+    return result
   }
 
   bindJob(job:Job) {
@@ -70,7 +85,7 @@ export class Session {
 
   private install(values:Attributes) {
     this.allocation=Object.freeze({...values})
-    this.derived=derive(values,this.job)
+    this.derived=derive(values,this.job,this.equipped)
     const p=this.player
     p.stats={...p.stats,...this.derived}
     p.hp=Math.min(p.hp,p.stats.maxHp)

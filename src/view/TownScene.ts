@@ -83,7 +83,7 @@ export class TownScene extends Phaser.Scene {
     this.ground=new Ground(Inventory.restore(settings.saved.inventory))
     this.characterId=settings.saved.characterId
     this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
-    this.session=new Session(this.progression.level,settings.saved.attributes)
+    this.session=new Session(this.progression.level,settings.saved.attributes,this.ground.bag)
     this.session.bindJob(this.progression.job)
     this.save = createAutosave(value=>{
       const record=characterSave(value,this.preferences,this.progression,this.session.attributes,this.ground.bag)
@@ -177,7 +177,7 @@ export class TownScene extends Phaser.Scene {
     this.bagHud.close()
     this.career.close()
     if (defeated) {
-      this.session = new Session(this.progression.level,this.session.attributes)
+      this.session = new Session(this.progression.level,this.session.attributes,this.ground.bag)
       this.session.bindJob(this.progression.job)
     }
     this.battle?.destroy()

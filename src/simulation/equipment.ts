@@ -1,0 +1,84 @@
+import type { ItemId, Slot } from './items.ts'
+import type { Attributes, Derived } from './status.ts'
+
+export const positions={
+  head:'Head', chest:'Chest', gloves:'Gloves', boots:'Boots',
+  mainHand:'Main Hand', offHand:'Off Hand', necklace:'Necklace',
+  ring1:'Ring 1', ring2:'Ring 2', wings:'Wings',
+}
+export type Position=keyof typeof positions
+export const places=Object.keys(positions) as Position[]
+export type Loadout=Partial<Record<Position,Readonly<Slot>>>
+export interface Gear {
+  slots:readonly Position[]
+  level:number
+  classes?:readonly string[]
+  weapon?:string
+  hands?:1|2
+  requires?:Partial<Attributes>
+  attributes?:Partial<Attributes>
+  flat?:Partial<Derived>
+  visual?:{part:string, scale:number}
+}
+const sword={slots:['mainHand'],classes:['beginner','warrior'],weapon:'sword',hands:1} as const
+export const gear:Partial<Record<ItemId,Gear>>={
+  wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
+  iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},
+  leather_armor:{slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
+  silver_ring:{slots:['ring1','ring2'],level:1,attributes:{LUK:2}},
+}
+export interface Wearer {
+  level:number
+  classId:string
+  attributes:Attributes
+  weapons:readonly string[]
+}
+export function wearer(level:number,warrior:boolean,attributes:Attributes):Wearer {
+  return {level,classId:warrior?'warrior':'beginner',attributes,weapons:['sword']}
+}
+export const rejection={
+  busy:'หยุด AUTO และออกจากการต่อสู้ก่อน',full:'กระเป๋าเต็ม',invalid:'ไม่พบอุปกรณ์',
+  slot:'ช่องไม่ตรงกับอุปกรณ์',level:'เลเวลไม่ถึง',job:'อาชีพไม่ตรง',weapon:'ประเภทอาวุธไม่ตรง',
+  hands:'อาวุธสองมือต้องใช้มือรองว่าง',stats:'ค่าสถานะพื้นฐานไม่พอ',duplicate:'อุปกรณ์ซ้ำ',
+}
+export type GearError=keyof typeof rejection
+
+// Requirements use allocated points so items cannot satisfy their own requirements.
+export function checkGear(rule:Gear,place:Position,who:Wearer):GearError|undefined {
+  if(!rule.slots.includes(place))return 'slot'
+  if(!Number.isInteger(who.level) || who.level<rule.level)return 'level'
+  if(rule.classes && !rule.classes.includes(who.classId))return 'job'
+  if(rule.weapon && !who.weapons.includes(rule.weapon))return 'weapon'
+  if(rule.hands===2 && place!=='mainHand')return 'hands'
+  for(const [key,n] of Object.entries(rule.requires??{}))
+    if(!(who.attributes[key as keyof Attributes]>=n))return 'stats'
+}
+
+export function checkLoadout(loadout:Loadout,who:Wearer):GearError|undefined {
+  const seen=new Set<string>()
+  for(const place of places){
+    const s=loadout[place]
+    if(!s)continue
+    const rule=gear[s.id]
+    if(!rule || !s.instance || s.quantity!==1)return 'invalid'
+    if(seen.has(s.instance))return 'duplicate'
+    seen.add(s.instance)
+    const error=checkGear(rule,place,who)
+    if(error)return error
+    if(rule.hands===2 && loadout.offHand)return 'hands'
+  }
+}
+
+export function bonuses(loadout:Loadout) {
+  const attributes:Partial<Attributes>={}, flat:Partial<Derived>={}
+  for(const place of places) {
+    const item=loadout[place]
+    if(!item)continue
+    const rule=gear[item.id]!
+    for(const k of Object.keys(rule.attributes??{}) as (keyof Attributes)[])
+      attributes[k]=(attributes[k]??0)+rule.attributes![k]!
+    for(const k of Object.keys(rule.flat??{}) as (keyof Derived)[])
+      flat[k]=(flat[k]??0)+rule.flat![k]!
+  }
+  return {attributes,flat}
+}

@@ -1,12 +1,10 @@
+import { checkLoadout, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
   name:string
   category:'material'|'consumable'|'equipment'
   rarity:'Common'|'Uncommon'|'Rare'
-  slot?:'weapon'|'armor'|'ring'
-  requiredClass?:string
-  requiredLevel?:number
   recovery?:{resource:'hp'|'sp',amount:number}
 }
 export type ItemId = 'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
@@ -17,10 +15,10 @@ export const items:Record<ItemId,Definition>={
   wolf_fang:{name:'Wolf Fang',category:'material',rarity:'Common'},
   small_hp:{name:'Small HP Potion',category:'consumable',rarity:'Common',recovery:{resource:'hp',amount:100}},
   small_sp:{name:'Small SP Potion',category:'consumable',rarity:'Common',recovery:{resource:'sp',amount:30}},
-  wooden_sword:{name:'Wooden Sword',category:'equipment',slot:'weapon',rarity:'Common'},
-  iron_sword:{name:'Iron Sword',category:'equipment',slot:'weapon',rarity:'Uncommon'},
-  leather_armor:{name:'Leather Armor',category:'equipment',slot:'armor',rarity:'Uncommon'},
-  silver_ring:{name:'Silver Ring',category:'equipment',slot:'ring',rarity:'Rare'},
+  wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
+  iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Uncommon'},
+  leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Uncommon'},
+  silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Rare'},
 }
 
 type Table={gold:[number,number],rolls:[ItemId,number][]}
@@ -44,6 +42,31 @@ export const capacity=40, stackLimit=999
 export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string }
 export class Inventory {
   private content:Slot[]=[]
+  private worn:Loadout=Object.freeze({})
+  get equipped():Readonly<Loadout>{return this.worn}
+
+  // Validate the whole candidate before moving either item. A swap reuses the incoming bag cell.
+  change(place:Position,item:Slot|null,who:Wearer,busy:boolean,commit=false):GearError|Loadout {
+    if(busy)return 'busy'
+    if(!Object.hasOwn(positions,place))return 'slot'
+    const previous=this.worn[place]
+    const index=item ? this.content.indexOf(item) : -1
+    if(item ? index<0 || !item.instance : item!==null || !previous)return 'invalid'
+    if(!item && this.content.length>=capacity)return 'full'
+    const next={...this.worn}
+    if(item)next[place]=item
+    else delete next[place]
+    const error=checkLoadout(next,who)
+    if(error)return error
+    if(commit){
+      if(previous && item)this.content[index]=previous
+      else if(previous)this.content.push(previous)
+      else this.content.splice(index,1)
+      this.worn=Object.freeze(next)
+      this.revision++
+    }
+    return next
+  }
   private wallet=0
   revision=0
   private readyAt=0
