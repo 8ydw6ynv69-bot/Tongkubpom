@@ -342,6 +342,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     a.impactAt = now+a.stats.impact
     a.readyAt = now+1/a.stats.aspd
     if (a===player) session.hostile()
+    else session.mounts.dismiss()
     events.push({kind:'swing',source:a.id,target:b.id,time:now})
   }
 
@@ -363,6 +364,10 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     else if (target && approach) prepare(target)
     const normal = continuing && target && !approach && !execution && now+epsilon>=session.unlockAt
     if (normal && !pursue(hero,target,now)) cancel()
+    const goal=walker.destination
+    session.mounts.travel(auto.running,goal?Math.hypot(goal.x-player.position.x,goal.y-player.position.y):0,
+      progression.level,session.inCombat || !!execution)
+    walker.setMultiplier(session.mounts.multiplier)
     if (!execution && player.impactAt===null) step(hero,tick,input)
     spawns.update(player,now,tick)
     auto.guard(now)
@@ -408,7 +413,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       return !active || auto.running || session.inCombat || continuing || !!(approach || buffered || execution)
         || spawns.slots.some(s=>s.unit.alive && s.unit.target===player.id)
     },
-    leave() { auto.stop('map'); if (active) cancel(); active=false },
+    leave() { session.mounts.dismiss(); auto.stop('map'); if (active) cancel(); active=false },
     cooldown(id:string) { return session.cooldowns.remaining(id,now) },
     get execution() { return execution }, get pending() { return approach ?? buffered },
     get rejection() { return rejection }, get time() { return now }, get attacking() { return continuing } }

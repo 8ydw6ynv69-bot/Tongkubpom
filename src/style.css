@@ -477,7 +477,7 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   color:#ffe9a7; background:#142636ed; padding:5px 10px; text-align:center; border-radius:6px;
   font:bold 13px system-ui; pointer-events:none;
 }
-:is(#guild,#smith,#shop,#warehouse),#pets,#bag {
+:is(#guild,#smith,#shop,#warehouse),:is(#pets,#mounts),#bag {
   pointer-events:auto; color:#fff1c7; border:2px solid #ebbf74; border-radius:12px;
   background:linear-gradient(#223249,#111c2a); padding:8px 12px 12px;
   width:min(676px,calc(100% - var(--left) - env(safe-area-inset-right,0px) - var(--gap)));
@@ -485,11 +485,11 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   font:14px system-ui; touch-action:pan-y;
 }
 #bag[open] { display:flex; flex-direction:column; gap:6px; }
-:is(#guild,#smith,#shop,#warehouse)::backdrop,#pets::backdrop,#bag::backdrop { background:#06101c80; }
+:is(#guild,#smith,#shop,#warehouse)::backdrop,:is(#pets,#mounts)::backdrop,#bag::backdrop { background:#06101c80; }
 #bag header,#filters { display:flex; align-items:center; gap:5px; }
 #bag header strong { font-size:17px; margin-right:auto; }
 #wallet { color:#ffda86; margin-right:6px; }
-:is(#guild,#smith,#shop,#warehouse) button,#pets button,#bag button {
+:is(#guild,#smith,#shop,#warehouse) button,:is(#pets,#mounts) button,#bag button {
   min-height:44px; min-width:44px; border:1px solid #637891; border-radius:7px;
   color:#ffedc1; background:#263c54; font:bold 14px system-ui; cursor:pointer;
 }
@@ -588,3 +588,12 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #pets progress:last-of-type { accent-color:#86e1b1; }
 #pets output { color:#98efd1; }
 @media(max-width:540px) { .pet-grid { grid-template-columns:1fr; } }
+
+#mounts { width:min(420px,92vw); height:auto; overflow:auto; }
+#mounts header,#mounts label { display:flex; align-items:center; gap:10px; min-height:44px; }
+#mounts header { justify-content:space-between; font-size:18px; }
+#mounts section { background:#101f32; padding:12px; border-radius:8px; }
+#mounts section button { width:100%; margin-top:6px; }
+#mounts button:disabled { opacity:.6; }
+#mounts input { width:22px; height:22px; }
+#mounts output { color:#a9e7da; }

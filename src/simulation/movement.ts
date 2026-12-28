@@ -32,12 +32,12 @@ function canStandAt(x: number, y: number, bounds: Rect, obstacles: readonly Rect
   return true
 }
 
-export function move(start: Point, input: Point, seconds: number, world: World): Point {
+export function move(start: Point, input: Point, seconds: number, world: World, multiplier=1): Point {
   if (!Number.isFinite(seconds) || seconds <= 0) return start
   const d = direction(input)
   if (!d.x && !d.y) return start
   // Limit resumed frames, then walk at most one pixel per step to prevent tunneling.
-  const distance = speed * Math.min(seconds, 0.1)
+  const distance = speed * multiplier * Math.min(seconds, 0.1)
   const steps = Math.ceil(distance)
   const dx = d.x * distance / steps, dy = d.y * distance / steps
   let { x, y } = start

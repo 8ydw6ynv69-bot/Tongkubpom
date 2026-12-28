@@ -1,3 +1,4 @@
+import {Mounts,type MountSave} from "./mounts.ts"
 import { Pets,type PetSave,type FeedReport } from "./pets.ts"
 import { gear,checkLoadout,wearer,type Position } from './equipment.ts'
 import type { Inventory,Slot } from './items.ts'
@@ -39,8 +40,10 @@ export class Session {
   private allocation:Attributes=initial
   private derived=derive(initial)
 
+  readonly mounts:Mounts
   readonly pets:Pets
-  constructor(level=1, attributes:Attributes=initial, bag?:Inventory,saved?:PetSave) {
+  constructor(level=1, attributes:Attributes=initial, bag?:Inventory,saved?:PetSave,mounts?:MountSave) {
+    this.mounts=new Mounts(mounts)
     this.pets=new Pets(saved,()=>this.install(this.attributes))
     this.bag=bag
     if(validAllocation(level,attributes))this.install(attributes)
@@ -133,7 +136,7 @@ export class Session {
     p.sp=Math.min(p.sp,p.stats.maxSp)
   }
 
-  hostile() { this.lastHostile = this.time }
+  hostile() { this.mounts.dismiss(); this.lastHostile = this.time }
 
   advance(dt:number,report?:FeedReport) {
     if (!Number.isFinite(dt) || dt<=0 || !this.player.alive) return

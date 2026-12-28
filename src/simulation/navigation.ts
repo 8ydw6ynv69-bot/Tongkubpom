@@ -107,15 +107,16 @@ export function createWalker(world: World, start: Point, pace = speed, plan = cr
     index = 0
   }
 
+  let multiplier=1
   function update(input: Point, seconds: number) {
     if (input.x || input.y) {
       cancel()
-      position = move(position, input, seconds, world)
+      position = move(position, input, seconds, world,multiplier)
       return
     }
     if (!route || !Number.isFinite(seconds)) return
     // Spend leftover distance on the next segment, even at low frame rates.
-    let budget = Math.min(seconds, 0.1) * pace
+    let budget = Math.min(seconds, 0.1) * pace * multiplier
     while (route && budget > 0) {
       const target = route[index]!
       const length = distance(position, target)
@@ -143,6 +144,7 @@ export function createWalker(world: World, start: Point, pace = speed, plan = cr
       if (allowed && route && !route.every(allowed)) cancel()
       return route !== null
     },
+    setMultiplier(value:number){multiplier=Number.isFinite(value)&&value>0?value:1},
     cancel, update,
   }
 }
