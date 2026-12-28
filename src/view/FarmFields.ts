@@ -2,6 +2,10 @@ import {areas,metrics,priorities,validFarm,type Farm} from '../simulation/farm.t
 import {monsters,type Species} from '../simulation/entities.ts'
 import {prototypeSkills} from '../simulation/skills.ts'
 import type {Point} from '../simulation/movement.ts'
+import {categories,type Supply} from '../simulation/supply.ts'
+import {rarities} from '../simulation/rarity.ts'
+import {gradeBonus,type Grade} from '../simulation/equipment.ts'
+import {ranges} from '../simulation/affixes.ts'
 
 export function fields(parent:Element,changed:()=>void){
   function label(title:string){
@@ -103,10 +107,6 @@ export function farmFields(root:Element,f:Farm,position:()=>Point|undefined,chan
   render()
 }
 
-import {categories,type Supply} from '../simulation/supply.ts'
-import {rarities} from '../simulation/rarity.ts'
-import {gradeBonus,type Grade} from '../simulation/equipment.ts'
-import {ranges} from '../simulation/affixes.ts'
 
 export function supplyFields(root:Element,s:Supply,changed:()=>void){
   const loot=fields(root.querySelector('#filter')!,changed)

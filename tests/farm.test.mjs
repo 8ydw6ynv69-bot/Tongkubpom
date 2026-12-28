@@ -101,3 +101,54 @@ test('low stock requests safe town and keeps session counters on return',()=>{
  f.auto.stop('pause')
  assert.equal(f.auto.trip,undefined)
 })
+
+import {validateSave} from '../src/persistence.ts'
+import {prototypeSkills,skillBook} from '../src/simulation/skills.ts'
+test('profiles are isolated, bounded, validated and never load a running controller',()=>{
+ const settings={...defaults,running:true,farm:{...defaults.farm,points:[start]}}
+ const record={version:7,map:'greenleaf_meadow',position:start,zoom:1,
+   auto:{...settings,profiles:[{name:' Route ',settings},{name:'Route',settings},
+    {name:'Invalid',settings:{...defaults,supply:{...supplyDefaults,budget:-1}}}]}}
+ const {auto}=validateSave(record)
+ assert.equal(auto.profiles.length,1)
+ assert.equal(auto.profiles[0].name,'Route')
+ assert.equal(auto.profiles[0].settings.running,undefined)
+ auto.farm.points[0].x=0
+ assert.equal(auto.profiles[0].settings.farm.points[0].x,-219)
+ const f=createCombat(createWalker(maps.greenleaf_meadow,start))
+ assert.equal(f.auto.phase,'stopped')
+})
+test('frozen patrol replans then stops, death and Job rate are counted once',()=>{
+ const f=createCombat(createWalker(maps.greenleaf_meadow,start,0))
+ for(const s of f.slots){s.unit.hp=0;s.respawnAt=100}
+ f.auto.start({...defaults,farm:{...defaults.farm,area:'route',points:[{x:-180,y:13}]}},0)
+ for(let i=0;i<20;i++)f.update(.5)
+ assert.equal(f.auto.reason,'failed')
+ const g=fight({})
+ g.player.hp=0
+ g.auto.guard(1)
+ g.auto.guard(2)
+ assert.equal(g.auto.report.deaths,1)
+ g.auto.report.jobExp=5
+ g.auto.report.seconds=30
+ assert.equal(g.auto.report.jobPerHour,600)
+})
+test('smart rules skip missing weapons and preserve priority for eligible skills',()=>{
+ const skills=skillBook([...prototypeSkills.values()].map(s=>s.id==='quick_slash'?
+   {...s,requirements:{equipment:['sword']}}:s))
+ const f=fight({conditions:['quick_slash','rising_strike'].map(skill=>({skill,metric:'hp',above:true,value:1}))},{skills})
+ f.update(.05)
+ assert.equal(f.execution.skill.id,'rising_strike')
+})
+test('full map prioritizes high levels, gathering yields to HP safety',()=>{
+ const f=fight({area:'map',priority:'level'})
+ f.update(.05)
+ assert.equal(f.selected().unit.type,'meadow_wolf')
+ const g=createCombat(createWalker(maps.greenleaf_meadow,{x:120,y:-22}))
+ g.auto.start({...defaults,farm:{...defaults.farm,area:'map',gather:2}},0)
+ g.update(.05)
+ assert.equal(g.auto.phase,'gather')
+ g.player.hp=80
+ g.update(.05)
+ assert.equal(g.auto.reason,'low')
+})
