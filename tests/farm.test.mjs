@@ -143,7 +143,7 @@ test('smart rules skip missing weapons and preserve priority for eligible skills
 test('full map prioritizes high levels, gathering yields to HP safety',()=>{
  const f=fight({area:'map',priority:'level'})
  f.update(.05)
- assert.equal(f.selected().unit.type,'meadow_wolf')
+ assert.equal(f.selected().unit.type,'elite_meadow_wolf')
  const g=createCombat(createWalker(maps.greenleaf_meadow,{x:120,y:-22}))
  g.auto.start({...defaults,farm:{...defaults.farm,area:'map',gather:2}},0)
  g.update(.05)

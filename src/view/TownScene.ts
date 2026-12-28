@@ -1,3 +1,5 @@
+import { QuestBook } from '../simulation/quests.ts'
+import { guild,guildHud } from './GuildHud.ts'
 import {townPlan} from '../simulation/supply.ts'
 import {reasons,type Reason} from '../simulation/auto.ts'
 import { keeper,warehouseHud } from './WarehouseHud.ts'
@@ -13,13 +15,13 @@ import { jobHud } from './JobHud.ts'
 import { statusHud } from './StatusHud.ts'
 import { Progression } from '../simulation/progression.ts'
 import { autoHud } from './AutoHud.ts'
-import { defaults, copyConfig, newReport } from '../simulation/auto.ts'
+import { classPreset, defaults, copyConfig, newReport } from '../simulation/auto.ts'
 import Phaser from 'phaser'
 import { controls } from '../controls.ts'
 import { characterSave, clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
 import { createWalker } from '../simulation/navigation.ts'
 import type { Point } from '../simulation/movement.ts'
-import { inPortal, maps, type MapId } from '../simulation/maps.ts'
+import { portalAt, portals, maps, type MapId } from '../simulation/maps.ts'
 import { battleView } from './BattleView.ts'
 import { Session } from '../simulation/session.ts'
 import { createCombat, type Combat } from '../simulation/combat.ts'
@@ -53,7 +55,10 @@ export class TownScene extends Phaser.Scene {
   private preferences = copyConfig(defaults)
   private report = newReport()
   private refreshAuto!: ()=>void
+  private quests:QuestBook
+  private refreshQuest!:()=>void
   private progression:Progression
+  private grounds=new Map<MapId,Ground>()
   private ground:Ground
   private bagHud!:ReturnType<typeof inventoryHud>
   private session:Session
@@ -90,6 +95,7 @@ export class TownScene extends Phaser.Scene {
     this.walker = createWalker(maps[this.area], settings.saved.position)
     if(settings.saved.auto)this.preferences=settings.saved.auto
     this.characterId=settings.saved.characterId
+    this.quests=new QuestBook(settings.saved.journal)
     this.progression=Progression.restore(settings.saved.progression,settings.saved.job)
     const owner=wearer(this.progression.level,this.progression.job.profile.id,settings.saved.attributes??initial)
     this.ground=new Ground(Inventory.restore(settings.saved.inventory,Date.now(),owner))
@@ -98,6 +104,7 @@ export class TownScene extends Phaser.Scene {
     this.save = createAutosave(value=>{
       const record=characterSave(value,this.preferences,this.progression,this.session.attributes,this.ground.bag)
       if(this.characterId)record.characterId=this.characterId
+      record.journal=this.quests.snapshot()
       settings.write(record)
     })
   }
@@ -125,7 +132,6 @@ export class TownScene extends Phaser.Scene {
     }
     this.mapObjects.length = this.scenery.length = 0
     const area = maps[this.area]
-    const {at,to} = area.portal
     const town = area.id === 'silverhaven'
     document.querySelector('.location strong')!.textContent = area.title
     document.querySelector('.location small')!.textContent = area.label
@@ -142,7 +148,7 @@ export class TownScene extends Phaser.Scene {
         p.ctx.drawImage(tree, x-tree.width/2+p.random(10), y-frames.tree[1]+p.random(8))
       }
     })
-    this.mapObjects.push(this.add.image(0,0,area.id).setDepth(-1000))
+    this.mapObjects.push(this.add.image(0,0,area.id).setTint(area.tint??0xffffff).setDepth(-1000))
     for (const { x, y, kind } of area.props) {
       if (!this.textures.exists(kind)) this.propTexture(kind)
       const image = this.add.existing(new Scenery(this,x,y,kind)).setDepth(y)
@@ -151,14 +157,18 @@ export class TownScene extends Phaser.Scene {
       this.mapObjects.push(image)
     }
 
-    const portal = this.add.image(at.x,at.y,'portal').setDisplayOrigin(32,61).setDepth(at.y-1)
-    const label = this.add.text(at.x,at.y-41,maps[to].title+' ›', {
-      font:'bold 12px system-ui', color:'#fff2c4', backgroundColor:'#132f41ed',
-      padding:{x:6,y:2}, resolution:2,
-    }).setOrigin(.5,1).setDepth(450)
-    this.mapObjects.push(portal,label)
-    if (!town) {
-      this.fight = createCombat(this.walker,{
+    for(const {at,to} of portals(this.area)){
+      const portal = this.add.image(at.x,at.y,'portal').setDisplayOrigin(32,61).setDepth(at.y-1)
+      const label = this.add.text(at.x,at.y-41,maps[to].title+' ›', {
+        font:'bold 12px system-ui', color:'#fff2c4', backgroundColor:'#132f41ed',
+        padding:{x:6,y:2}, resolution:2,
+      }).setOrigin(.5,1).setDepth(450)
+      this.mapObjects.push(portal,label)
+    }
+    if (area.id!=='silverhaven') {
+      this.ground=this.grounds.get(area.id)??new Ground(this.ground.bag)
+      this.grounds.set(area.id,this.ground)
+      this.fight = createCombat(this.walker,{field:area.id,quests:this.quests,
         ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
         ground:this.ground,session:this.session,report:this.report,progression:this.progression})
       this.battle = battleView(this,this.fight)
@@ -184,7 +194,12 @@ export class TownScene extends Phaser.Scene {
     const warehouse=this.add.text(keeper.x,keeper.y-40,'Warehouse · คลัง',{
       font:'bold 12px system-ui',color:'#9debd6',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
     }).setOrigin(.5,1).setDepth(450)
-    this.mapObjects.push(mentor,hall,smith,forge,vendor,shop,clerk,warehouse)
+    const guide=this.add.image(guild.x,guild.y,novice.fallback)
+      .setDisplayOrigin(20,61).setTint(0x94f7df).setDepth(guild.y)
+    const board=this.add.text(guild.x,guild.y-40,'Adventurer Guild · ภารกิจ',{
+      font:'bold 12px system-ui',color:'#9debd6',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
+    }).setOrigin(.5,1).setDepth(450)
+    this.mapObjects.push(guide,board,mentor,hall,smith,forge,vendor,shop,clerk,warehouse)
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
     const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
@@ -211,6 +226,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   private resupply(trip:NonNullable<Combat['auto']['trip']>){
+    const origin=this.area
     const position={...this.walker.position}
     this.tripActive=true
     this.fight?.auto.stop('town')
@@ -223,7 +239,7 @@ export class TownScene extends Phaser.Scene {
         this.report.gold+=plan.net
         this.report.spent+=plan.cost
         if(!this.tripActive || document.hidden)return this.cancelTrip('pause')
-        this.travel('greenleaf_meadow',position,false,()=>{
+        this.travel(origin,position,false,()=>{
           if(this.tripActive && !document.hidden && this.fight)
             this.fight.auto.start(trip.config,this.fight.time,trip)
           this.tripActive=false
@@ -312,13 +328,18 @@ export class TownScene extends Phaser.Scene {
       return true
     }
     const locked=()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat)
-    const writeInventory=(inventory:InventorySave,done:(ok:boolean)=>void)=>{
+    const writeInventory=(inventory:InventorySave,done:(ok:boolean)=>void,
+      claim?:NonNullable<ReturnType<QuestBook['plan']>>)=>{
       // Drain older movement saves and freeze simulation until IndexedDB commits.
       this.save.flush()
       this.loading=true
-      const record=characterSave({version:7,map:this.area,position:this.walker.position,
+      const record=characterSave({version:7,journal:this.quests.snapshot(),map:this.area,position:this.walker.position,
         zoom:this.zoom,characterId:this.characterId},this.preferences,this.progression,
         this.session.attributes,this.ground.bag)
+      if(claim){
+        record.progression=claim.progression
+        record.journal=claim.journal
+      }
       this.settings.write({...record,inventory},ok=>{
         this.loading=false
         done(ok)
@@ -331,6 +352,15 @@ export class TownScene extends Phaser.Scene {
     const takeOver=()=>this.cancelTrip('manual')
     window.addEventListener('keydown',takeOver,true)
     window.addEventListener('pointerdown',takeOver,true)
+    const guildPanel=guildHud(this.quests,this.progression,this.ground.bag,()=>this.area,saveSettings,(plan,done)=>{
+      const before=this.progression.level
+      writeInventory(plan.inventory,ok=>{
+        if(ok&&!plan.commit())return window.location.reload()
+        if(ok)this.showProgress(plan.gain,this.progression.level>before)
+        done(ok)
+      },plan)
+    })
+    this.refreshQuest=guildPanel.refresh
     const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,writeInventory)
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
     const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings,{locked,writeInventory})
@@ -346,7 +376,8 @@ export class TownScene extends Phaser.Scene {
       this.ground.bag.issueStarter(wearer(this.progression.level,job.profile.id,this.session.attributes))
       this.session.bindJob(job)
       this.character?.equip(this.session.equipped)
-      if(!job.warrior){
+      if(job.first)Object.assign(this.preferences,classPreset(job,this.preferences))
+      else if(!job.warrior){
         this.preferences.skills=job.kit.active.filter(key=>job.unlocked(key))
         this.preferences.farm.conditions=[]
       }
@@ -417,7 +448,13 @@ export class TownScene extends Phaser.Scene {
       tap: (screenX, screenY) => {
         if (this.loading) return
         const point = camera.getWorldPoint(screenX, screenY)
-        if(this.area==='silverhaven' && Math.abs(point.x-keeper.x)<(point.y<keeper.y-38?62:24)
+        if(this.area==='silverhaven'&&Math.abs(point.x-guild.x)<(point.y<guild.y-38?88:24)
+          &&point.y>guild.y-64&&point.y<guild.y+6){
+          this.walker.cancel()
+          guildPanel.open()
+          return
+        }
+        if(this.area==='silverhaven' && point.x<138 && Math.abs(point.x-keeper.x)<(point.y<keeper.y-38?62:24)
           && point.y>keeper.y-64 && point.y<keeper.y+6){
           this.walker.cancel()
           openWarehouse()
@@ -438,7 +475,7 @@ export class TownScene extends Phaser.Scene {
         if(this.area==='silverhaven' && Math.abs(point.x-jobHall.x)<(point.y<jobHall.y-38?58:24)
           && point.y>jobHall.y-64 && point.y<jobHall.y+6) {
           this.walker.cancel()
-          this.career.show()
+          this.career.trainer()
           return
         }
         if (this.fight) {
@@ -457,9 +494,8 @@ export class TownScene extends Phaser.Scene {
             return
           }
         }
-        const {at} = maps[this.area].portal
-        const portalTap = distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-65)
-        const goal = portalTap ? at : { x: point.x, y: point.y }
+        const portalTap = portals(this.area).find(({at})=>distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-65))
+        const goal = portalTap ? portalTap.at : { x: point.x, y: point.y }
         if (portalTap) this.armed = true
         if (this.fight ? this.fight.command({kind:'walk',point:goal}) : this.walker.select(goal)) {
           this.marker.setPosition(goal.x, goal.y).setVisible(true)
@@ -490,7 +526,7 @@ export class TownScene extends Phaser.Scene {
         ready:()=>!this.loading, pause:()=>this.controller.reset(),
         fight:()=>this.fight, session:()=>this.session, bag:this.ground.bag,
         travel:to=>this.travel(to,maps[to].spawn), save:saveSettings,
-        snapshot:()=>characterSave({version:7,map:this.area,position:this.walker.position,
+        snapshot:()=>characterSave({version:7,journal:this.quests.snapshot(),map:this.area,position:this.walker.position,
           zoom:this.zoom,characterId:this.characterId},this.preferences,this.progression,
           this.session.attributes,this.ground.bag),
         write:this.settings.write,
@@ -517,10 +553,14 @@ export class TownScene extends Phaser.Scene {
       }
     }
     camera.setLerp(1 - Math.exp(-delta / 95))
+    for(const ground of this.grounds.values()){
+      if(ground!==this.ground)ground.advance(Math.min(.5,delta/1000))
+    }
     const before = this.walker.position
     const input = this.controller.read()
     if (this.fight) {
       const {total,level}=this.progression
+      const beforeQuest=this.quests.revision
       const beforeJob=this.progression.job.total
       const bagRevision=this.ground.bag.revision
       this.fight.update(delta/1000,input)
@@ -529,7 +569,7 @@ export class TownScene extends Phaser.Scene {
       if(total!==this.progression.total || beforeJob!==this.progression.job.total) {
         this.showProgress(this.progression.total-total,this.progression.level>level)
       }
-      if(total!==this.progression.total || beforeJob!==this.progression.job.total || bagRevision!==this.ground.bag.revision){
+      if(total!==this.progression.total || beforeJob!==this.progression.job.total || beforeQuest!==this.quests.revision || bagRevision!==this.ground.bag.revision){
         this.save.changed(this.walker.position,this.zoom,this.area)
         this.save.flush()
       }
@@ -546,14 +586,16 @@ export class TownScene extends Phaser.Scene {
     if(time-this.lastHud>=125) {
       this.lastHud=time
       if(this.fight)this.refreshAuto()
+      this.refreshQuest()
       this.bagHud.refresh()
       this.status.refresh()
       this.career.refresh()
     }
     const next = this.walker.position
-    if (!inPortal(this.area,next)) this.armed = true
+    const gate=portalAt(this.area,next)
+    if (!gate) this.armed = true
     else if (this.armed) {
-      const {to,landing} = maps[this.area].portal
+      const {to,landing} = gate
       return this.travel(to,landing)
     }
     const dx = next.x - before.x, dy = next.y - before.y

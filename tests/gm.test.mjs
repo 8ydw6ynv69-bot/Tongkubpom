@@ -23,15 +23,15 @@ test('GM requires explicit mode and refuses production and arbitrary previews',(
 })
 test('level edits honor advancement, cap and allocation validation',()=>{
   const s=fresh()
-  for(const n of [0,-1,11,NaN,1.2])assert.equal(editSave(s,'base',n),undefined)
+  for(const n of [0,-1,61,NaN,1.2])assert.equal(editSave(s,'base',n),undefined)
   assert.equal(editSave(s,'job',2),undefined)
-  const max=editSave(s,'baseExp',99999)
-  assert.equal(max.progression.level,10)
+  const max=editSave(s,'baseExp',999999)
+  assert.equal(max.progression.level,60)
   assert.equal(editSave(max,'jobExp',1),undefined)
   const job=editSave(max,'job',3)
   assert.equal(job.job.total,140)
   const capped=editSave(job,'jobExp',99999)
-  assert.equal(Job.restore(10,capped.job).available,9)
+  assert.equal(Job.restore(10,capped.job).available,39)
   capped.attributes.STR=28
   const low=editSave(capped,'base',2)
   assert.deepEqual(low.attributes,initial)
@@ -42,7 +42,7 @@ test('level edits honor advancement, cap and allocation validation',()=>{
 test('unique kits, capacity, clear and reset scope',()=>{
   const b=new Inventory()
   b.deposit(50)
-  for(let i=0;i<9;i++)assert.ok(giveEquipment(b))
+  for(let i=0;i<4;i++)assert.ok(giveEquipment(b))
   b.add('silver_ring')
   assert.equal(giveEquipment(b),false)
   assert.equal(new Set(b.slots.map(s=>s.instance)).size,37)

@@ -19,12 +19,19 @@
           <path fill="#132536" d="M25 44v-5a3 3 0 0 1 6 0v5zm2-17h2v6h-2z"/>
           <path fill="#79e3dc" d="m28 54-9-7h18z"/>
         </svg>
-        <div><strong data-text="townName"></strong><small lang="en">SILVERHAVEN</small></div>
+        <div><strong data-text="townName"></strong><small lang="en">SILVERHAVEN</small><div id="objective"></div></div>
       </div>
       <div id="experience" class="meter"><span></span></div>
       <output id="reward"></output>
       <button id="bag-open" class="panel" aria-haspopup="dialog">กระเป๋า</button>
       <output id="pickup-note" hidden></output>
+      <dialog id="guild" aria-label="Adventurer Guild">
+        <header><strong>Adventurer Guild · สมาคมนักผจญภัย</strong><button aria-label="ปิด">×</button></header>
+        <select aria-label="ภารกิจ"></select>
+        <section></section>
+        <button id="quest-action"></button>
+        <output aria-live="polite"></output>
+      </dialog>
       <dialog id="warehouse" aria-label="คลัง">
         <header><strong>Warehouse · คลัง</strong><button aria-label="ปิด">×</button></header>
         <nav><button id="deposit">ฝาก</button><button id="withdraw">ถอน</button></nav>

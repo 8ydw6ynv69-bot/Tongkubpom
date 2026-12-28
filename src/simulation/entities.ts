@@ -8,21 +8,24 @@ export const noviceStats = {
   level: 1, maxHp:base.maxHp, maxSp:base.maxSp, atk:base.atk, def:base.def, aspd:base.aspd,
   range: 36, speed, impact: 0.25,
 }
+import { profiles,type Species } from './bestiary.ts'
+export type { Species }
 export const monsters = {
-  greenleaf_slime: {
+  ...profiles,
+  greenleaf_slime: { ...profiles.greenleaf_slime,
     name: 'สไลม์กรีนลีฟ', level: 3, maxHp: 120, maxSp: 0, atk: 8, def: 5, aspd: 0.8,
     range: 24, speed: 24, impact: 0.35, behavior: 'passive', respawn: 5, aggro: 0, leash: 90,
   },
-  horn_rabbit: {
+  horn_rabbit: { ...profiles.horn_rabbit,
     name: 'กระต่ายเขาเดี่ยว', level: 5, maxHp: 200, maxSp: 0, atk: 15, def: 8, aspd: 1,
     range: 29, speed: 61, impact: 0.28, behavior: 'retaliatory', respawn: 8, aggro: 0, leash: 168,
   },
-  meadow_wolf: {
+  meadow_wolf: { ...profiles.meadow_wolf,
     name: 'หมาป่าทุ่งหญ้า', level: 8, maxHp: 350, maxSp: 0, atk: 25, def: 15, aspd: 1.1,
     range: 32, speed: 72, impact: 0.31, behavior: 'aggressive', respawn: 12, aggro: 124, leash: 212,
   },
 } as const
-export type Species = keyof typeof monsters
+
 export type State = 'idle' | 'wander' | 'chase' | 'attack' | 'return' | 'dead'
 export interface Actor {
   id: string

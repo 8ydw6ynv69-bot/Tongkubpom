@@ -3,6 +3,7 @@ import { offer,stock,type Product } from './shop.ts'
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
 import { checkLoadout, gear, gradePlan, isGrade, type Grade, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
+import { armor,profiles } from './bestiary.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
@@ -11,8 +12,8 @@ interface Definition {
   rarity:'Common'|'Uncommon'|'Rare'
   recovery?:{resource:'hp'|'sp',amount:number}
 }
-export type ItemId = CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
-  'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
+export type ItemId = typeof armor[number]| CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
+  'starter_dual_daggers'|'starter_dagger'|'starter_gun'|'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
   slime_card:{name:cards.slime_card.name,category:'card',rarity:'Rare'},
@@ -26,6 +27,9 @@ export const items:Record<ItemId,Definition>={
   wolf_fang:{name:'Wolf Fang',category:'material',rarity:'Common'},
   small_hp:{name:'Small HP Potion',category:'consumable',rarity:'Common',recovery:{resource:'hp',amount:100}},
   small_sp:{name:'Small SP Potion',category:'consumable',rarity:'Common',recovery:{resource:'sp',amount:30}},
+  starter_dual_daggers:{name:'Twin Daggers',category:'equipment',rarity:'Common'},
+  starter_dagger:{name:'Dealer Dagger',category:'equipment',rarity:'Common'},
+  starter_gun:{name:'Field Musket',category:'equipment',rarity:'Common'},
   starter_staff:{name:'Apprentice Staff',category:'equipment',rarity:'Common'},
   starter_wand:{name:'Dawn Wand',category:'equipment',rarity:'Common'},
   starter_throwing:{name:'Throwing Knives',category:'equipment',rarity:'Common'},
@@ -35,12 +39,27 @@ export const items:Record<ItemId,Definition>={
   starter_pan:{name:'Iron Pan',category:'equipment',rarity:'Common'},
   wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
   iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Common'},
+  bark_mail:{name:'Bark Mail',category:'equipment',rarity:'Common'},
+  quartz_mail:{name:'Quartz Mail',category:'equipment',rarity:'Common'},
+  sun_mail:{name:'Sun Mail',category:'equipment',rarity:'Common'},
+  frost_mail:{name:'Frost Mail',category:'equipment',rarity:'Common'},
+  dragon_mail:{name:'Dragon Mail',category:'equipment',rarity:'Common'},
   leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Common'},
   silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Common'},
 }
 
 type Table={gold:[number,number],rolls:[ItemId,number][]}
+function fieldDrops(id:Species):Table {
+  const {tier,level,rank,shape}=profiles[id]
+  const rate={normal:.04,elite:.2,rare:.4,boss:1}[rank]
+  const material={greenleaf_slime:'slime_jelly',horn_rabbit:'rabbit_horn',meadow_wolf:'wolf_fang'} as const
+  return {gold:[level*3,level*5],rolls:[[material[shape],.6],['small_hp',.2],['small_sp',.12],
+    [armor[tier]!,rate],['refinement_stone',Math.max(.08,rate)],['grade_stone',rate/2]]}
+}
+const expanded={} as Record<Species,Table>
+for(const id of Object.keys(profiles) as Species[])expanded[id]=fieldDrops(id)
 export const tables:Record<Species,Table>={
+  ...expanded,
   greenleaf_slime:{gold:[5,10],rolls:[['slime_jelly',.65],['small_hp',.12],['small_sp',.08],
     ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03],['grade_stone',.01],['slime_card',.005]]},
   horn_rabbit:{gold:[10,20],rolls:[['rabbit_horn',.60],['small_hp',.15],['small_sp',.10],
@@ -92,7 +111,17 @@ export class Inventory {
   // Called only on confirmed advancement. Keep a compatible sword in place.
   issueStarter(who:Wearer){
     const previous=this.worn.mainHand
-    if(previous && !checkLoadout(this.worn,who))return
+    if(previous && !checkLoadout(this.worn,who)){
+      // A Clown may already be wearing the primary Assassin weapon.
+      if(who.classId==='assassin' && previous.id==='starter_throwing'){
+        const kit=new Inventory(this.random)
+        kit.add('starter_dual_daggers',1,'Common')
+        this.recovery.push(...kit.content)
+        this.recover()
+        this.revision++
+      }
+      return
+    }
     const kit=new Inventory(this.random)
     for(const weapon of who.weapons){
       const id=weapon==='sword'?'wooden_sword':`starter_${weapon}` as ItemId
@@ -366,6 +395,22 @@ export class Inventory {
       item.sockets=sockets
       return true
     }}
+  }
+
+  turnIn(id:ItemId,quantity:number){
+    if(items[id]?.category!=='material'||!Number.isSafeInteger(quantity)||quantity<1)return false
+    const stacks=this.content.filter(s=>s.id===id&&!s.locked)
+    if(stacks.reduce((n,s)=>n+s.quantity,0)<quantity)return false
+    for(const stack of stacks){
+      const used=Math.min(quantity,stack.quantity)
+      stack.quantity-=used
+      quantity-=used
+      if(!quantity)break
+    }
+    this.content=this.content.filter(s=>s.quantity>0)
+    this.recover()
+    this.revision++
+    return true
   }
 
   deposit(amount:number) {

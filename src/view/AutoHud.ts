@@ -1,7 +1,7 @@
 import {farmFields,supplyFields} from './FarmFields.ts'
 import { items,type ItemId } from '../simulation/items.ts'
 import { classPreset,copyConfig, reasons, defaults, type Config } from '../simulation/auto.ts'
-import { monsters } from '../simulation/entities.ts'
+import { monsters,type Species } from '../simulation/entities.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
 import type { Combat } from '../simulation/combat.ts'
 
@@ -24,7 +24,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
         <div id="limits"></div><h4>ใช้ HP ก่อน · ร่วมคูลดาวน์ 3 วิ.</h4><div id="recovery"></div>
       </section>
       <section data-tab="พื้นที่"><div id="path"></div><div id="points"></div>
-        <h4>เลือกเป้าหมาย · งดมีผลก่อน</h4><div id="species"></div>
+        <h4>เลือกเป้าหมาย · งดมีผลก่อน · เลือกบอสเพื่อสู้</h4><div id="species"></div>
       </section>
       <section data-tab="ทักษะ">
         <button id="class-preset"></button><h4>ทักษะ · ใช้จากบนลงล่าง</h4>
@@ -97,7 +97,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     mode.value=config.mode
     mode.onchange=()=>{config.mode=mode.value==='smart'?'smart':'basic';changed()}
     supplyFields(root,config.supply,changed)
-    const learned=()=>current()?.progression.job.kit.active.filter(id=>current()!.progression.job.unlocked(id))??[]
+    const learned=()=>current()?.progression.job.active.filter(id=>current()!.progression.job.unlocked(id))??[]
     const renderRules=farmFields(root,config.farm,()=>current()?.player.position,changed,learned)
     const preset=root.querySelector<HTMLButtonElement>('#class-preset')!
     preset.onclick=()=>{
@@ -129,7 +129,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       parent.append(label)
     }
     option(root.querySelector('#pickup-settings')!,'เก็บของอัตโนมัติ · Auto Loot',config.loot,on=>config.loot=on)
-    for(const type of defaults.types)option(root.querySelector('#species')!,monsters[type].name,
+    for(const type of Object.keys(monsters) as Species[])option(root.querySelector('#species')!,monsters[type].name,
       config.types.includes(type),on=>{
         if(on)config.types.push(type)
         else config.types=config.types.filter(t=>t!==type)
@@ -139,7 +139,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       renderRules()
       const job=current()?.progression.job
       preset.textContent='ใช้ชุดทักษะ '+(job?.profile.name??'')+' · แทนที่กฎ'
-      combo.parentElement!.hidden=!!job?.advanced && !job.warrior
+      combo.parentElement!.hidden=!job?.combo
       order.replaceChildren()
       for(const id of new Set([...config.skills,...learned()])) {
         if(!current()?.progression.job.unlocked(id))continue

@@ -2,7 +2,7 @@ import { wearer } from '../simulation/equipment.ts'
 import { initial } from '../simulation/status.ts'
 import { validateSave, type Settings } from '../persistence.ts'
 import { Progression, requirements, levelCap } from '../simulation/progression.ts'
-import { jobCosts, jobMaximum, jobCap } from '../simulation/jobs.ts'
+import { paths } from '../simulation/classes.ts'
 import { items, capacity, Inventory, type ItemId } from '../simulation/items.ts'
 import { monsters, type Species } from '../simulation/entities.ts'
 import { safeEdge } from '../simulation/maps.ts'
@@ -25,18 +25,27 @@ export function editSave(save:Settings['saved'],edit:Edit,n=1,classId?:string) {
     return validateSave({...save,progression:next.snapshot()})
   }
   if(edit!=='job' && edit!=='jobExp')return
-  if(edit==='job' && n>jobCap)return
-  if(edit==='job' && (!p.job.advanced || (classId && classId!==p.job.profile.id))){
-    const next=Progression.restore(save.progression)
-    if(!next.job.advance(next.level,save.map!,classId??'warrior',true,()=>{}))return
-    const who=wearer(next.level,next.job.profile.id,save.attributes??initial)
-    const bag=Inventory.restore(save.inventory,Date.now(),who)
+  let job=p.job
+  let inventory=save.inventory
+  if(edit==='job' && (!job.advanced || (classId && classId!==job.profile.id))){
+    const id=classId??'warrior'
+    const path=paths.find(c=>c.id===id)
+    const parent=path?.parent??id
+    const first=job.first??job
+    job=Progression.restore(save.progression,first.profile.id===parent?first.snapshot():undefined).job
+    if(save.map!=='silverhaven')return
+    if(!job.advanced && !job.advance(p.level,save.map,parent,true,()=>{}))return
+    if(path && !job.advance(p.level,save.map,id,true,()=>{}))return
+    const who=wearer(p.level,job.profile.id,save.attributes??initial)
+    const bag=Inventory.restore(inventory,Date.now(),who)
     bag.issueStarter(who)
-    return validateSave({...save,inventory:bag.snapshot(),job:{...next.job.snapshot(),total:cost(jobCosts,n)}})
+    inventory=bag.snapshot()
   }
-  if(!p.job.advanced)return
-  const total=edit==='job' ? cost(jobCosts,n) : Math.min(jobMaximum,p.job.total+n)
-  return validateSave({...save,job:{...p.job.snapshot(),total}})
+  if(!job.advanced || (edit==='job' && n>job.kit.cap))return
+  const record=job.snapshot()
+  const tier=record.second??record
+  tier.total=edit==='job'?cost(job.costs,n):Math.min(job.maximum,job.total+n)
+  return validateSave({...save,inventory,job:record})
 }
 
 export function giveEquipment(bag:Inventory) {

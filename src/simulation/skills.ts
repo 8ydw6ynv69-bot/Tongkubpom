@@ -1,4 +1,4 @@
-import {classes,type ClassId} from "./classes.ts"
+import {careers,type CareerId} from "./classes.ts"
 // The runtime admits only the supported subset. Future definitions can add
 // delivery and outcome handlers without branching on an actor's class.
 export interface SkillDefinition {
@@ -34,7 +34,7 @@ export interface SkillDefinition {
 }
 
 export type Rejection = 'invalid' | 'dead' | 'map' | 'target' | 'hostility' | 'unreachable'
-  | 'locked' | 'unknownSkill' | 'sp' | 'cooldown' | 'busy' | 'expired'
+  | 'weapon' | 'locked' | 'unknownSkill' | 'sp' | 'cooldown' | 'busy' | 'expired'
 export type Command =
   | { kind:'pickup'; id:number }
   | { kind:'select'; id:string }
@@ -118,7 +118,23 @@ function supported(s:SkillDefinition){
 }
 
 type Move=[id:string,th:string,kind:'hit'|'area'|'heal'|'guard'|'power']
-const moves:Record<Exclude<ClassId,'beginner'|'warrior'>,[Move,Move,Move]>={
+const moves:Record<Exclude<CareerId,'beginner'|'warrior'>,[Move,Move,Move]>={
+  defender:[['bulwark_blow','ชนโล่','hit'],['bastion','ป้อมปราการ','guard'],['rally','รวมพล','heal']],
+  renegade:[['outlaw_cut','ฟันแหวก','hit'],['revolt','ก่อกบฏ','area'],['defiance','ท้าทาย','power']],
+  swordmaster:[['flash_cut','ฟันแสง','hit'],['moon_cut','จันทร์เสี้ยว','hit'],['zenith_cut','ดาบสวรรค์','hit']],
+  berserker:[['frenzy','คลั่ง','hit'],['blood_rush','เดือดดาล','power'],['maelstrom','พายุคลั่ง','area']],
+  fire_wizard:[['fire_lance','หอกไฟ','hit'],['inferno','ทะเลเพลิง','area'],['solar_flare','สุริยะ','hit']],
+  ice_wizard:[['ice_shard','เกล็ดน้ำแข็ง','hit'],['ice_shell','เกราะเย็น','guard'],['blizzard','พายุหิมะ','area']],
+  apostle:[['radiance','รัศมี','hit'],['miracle','ปาฏิหาริย์','heal'],['benediction','พรพิทักษ์','guard']],
+  templar:[['oath_bolt','ศรศักดิ์สิทธิ์','hit'],['sanctuary','เขตคุ้มภัย','guard'],['judgement','พิพากษา','area']],
+  assassin:[['shadow_edge','คมเงา','hit'],['knife_rain','ฝนมีด','area'],['twin_fang','เขี้ยวคู่','hit']],
+  gambler:[['ace_draw','จั่วเอซ','hit'],['double_down','ทบเดิมพัน','hit'],['royal_flush','ไพ่ราชา','hit']],
+  artisan:[['precision_blow','ทุบแม่น','hit'],['temper','ชุบแข็ง','guard'],['masterwork','งานชั้นครู','hit']],
+  demolitionist:[['blast_cap','จุดชนวน','area'],['shaped_charge','ระเบิดเจาะ','hit'],['chain_blast','ระเบิดต่อ','area']],
+  archer:[['wind_arrow','ศรลม','hit'],['arrow_storm','พายุศร','area'],['eagle_eye','ตาเหยี่ยว','power']],
+  gunner:[['snap_shot','ยิงเร็ว','hit'],['overload','อัดกระสุน','power'],['rail_shot','ยิงทะลุ','hit']],
+  chef:[['saute','ผัดร้อน','hit'],['banquet','งานเลี้ยง','heal'],['spice_mix','เครื่องเทศ','power']],
+  food_fighter:[['pan_spin','กระทะหมุน','area'],['heavy_serving','จานหนัก','hit'],['second_helping','เติมพลัง','heal']],
   knight:[['shield_bash','กระแทก','hit'],['iron_wall','กำแพงเหล็ก','guard'],['royal_sweep','กวาดดาบ','area']],
   mage:[['ember','ลูกไฟ','hit'],['frost_burst','พายุน้ำแข็ง','area'],['meteor','อุกกาบาต','hit']],
   priest:[['smite','แสงพิฆาต','hit'],['mend','รักษา','heal'],['halo','วงแสง','area']],
@@ -130,24 +146,32 @@ const moves:Record<Exclude<ClassId,'beginner'|'warrior'>,[Move,Move,Move]>={
 export function title(id:string){
   return id.split('_').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ')
 }
-export function activeIds(id:ClassId){
+export function activeIds(id:CareerId){
   return id==='warrior'||id==='beginner' ? [...blades.keys()] : moves[id].map(m=>m[0])
 }
 const active=[...blades.values()]
-for(const {id:job,range,power} of classes){
+for(const profile of careers){
+  const {id:job,power}=profile
   if(job==='beginner'||job==='warrior')continue
   moves[job].forEach(([id,th,kind],i)=>{
     const {combo,...template}=[...blades.values()][i]!
     const boost=kind==='guard'||kind==='power'?kind:undefined
     const self=!!boost||kind==='heal'
     const name={th,en:title(id)}
+    const advanced='parent' in profile
+    const range=id==='twin_fang'?36:profile.range
+    const equipment=id==='knife_rain'?['throwing']:id==='twin_fang'?['dual_daggers']:profile.weapons
+    const chain=job==='gambler'||job==='swordmaster'
+    const strength=boost?(boost==='guard'?.3:.2):self?2:kind==='area'?1.45:template.multiplier
     active.push({...template,id,name,level:1+2*i,range,
+      ...(advanced?{requirements:{equipment}}:{}),
+      ...(chain?{combo:{chain:job,stage:i+1,window:3}}:{}),
       description:{en:name.en,th:th+({hit:' เป้าหมายเดียว',area:' รอบเป้าหมาย 72 px',heal:' ฟื้น HP',guard:' ลดความเสียหาย 6 วิ',power:' เพิ่มพลังโจมตี 6 วิ'})[kind]},
       delivery:self?'instant':range>50?'projectile':'melee',
       target:self?'self':kind==='area'?'area':'hostile',
       damageType:boost?'buff':self?'healing':power==='matk'?'magical':'physical',
       boost,radius:kind==='area'?72:undefined,
-      multiplier:boost?(boost==='guard'?.3:.2):self?2:kind==='area'?1.45:template.multiplier,
+      multiplier:advanced?Math.round(strength*(boost?115:110+5*i))/100:strength,
       cooldown:boost?12:self?7:template.cooldown})
   })
 }

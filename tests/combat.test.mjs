@@ -84,7 +84,7 @@ test('each impact applies once, a kill clears the target and a fresh ID respawns
   assert.notEqual(s.unit.id,old.id)
   assert.equal(s.unit.hp,120)
   assert.equal(hero.target,null)
-  assert.equal(f.slots.length,13)
+  assert.equal(f.slots.length,16)
 })
 
 test('rabbits retaliate after impact and their fatal strike prevents all further attacks',()=>{

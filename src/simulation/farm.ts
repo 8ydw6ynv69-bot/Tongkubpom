@@ -18,7 +18,7 @@ export function validFarm(f:Farm){
   return !!f && Object.hasOwn(areas,f.area) && Object.hasOwn(priorities,f.priority)
     && typeof f.useHp==='boolean' && typeof f.useSp==='boolean'
     && integer(f.hpAt) && integer(f.spAt) && integer(f.gather,5,1)
-    && Array.isArray(f.exclude) && f.exclude.length<=3 && f.exclude.every(t=>Object.hasOwn(monsters,t))
+    && Array.isArray(f.exclude) && f.exclude.length<=Object.keys(monsters).length && f.exclude.every(t=>Object.hasOwn(monsters,t))
     && Array.isArray(f.points) && f.points.length<=12 && f.points.every(q=>q && Number.isFinite(q.x)
       && Number.isFinite(q.y) && q.x>safeEdge && canStand(q,maps.greenleaf_meadow))
     && Array.isArray(f.conditions) && f.conditions.length<=12 && f.conditions.every(r=>r &&

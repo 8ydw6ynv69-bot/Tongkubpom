@@ -4,11 +4,11 @@ import { actor, distance } from '../src/simulation/entities.ts'
 import { createSpawns, habitat } from '../src/simulation/spawns.ts'
 import { canStand } from '../src/simulation/movement.ts'
 
-test('13 unique walkable spawns stay out of the sanctuary while wandering',()=>{
+test('16 unique walkable spawns stay out of the sanctuary while wandering',()=>{
   const a=createSpawns()
   const p=actor('p','player',{x:-320,y:14})
-  assert.equal(a.slots.length,13)
-  assert.equal(new Set([...a.slots,...createSpawns().slots].map(s=>s.unit.id)).size,26)
+  assert.equal(a.slots.length,16)
+  assert.equal(new Set([...a.slots,...createSpawns().slots].map(s=>s.unit.id)).size,32)
   for(let i=0;i<1000;i++){
     a.update(p,i/30,1/30)
     for(const {unit,zone} of a.slots) {
@@ -26,7 +26,7 @@ test('only wolves aggro on sight and leash back to their home',()=>{
     a.update(p,index,1/60)
     assert.equal(s.unit.target!==null,s.zone.type==='meadow_wolf')
   }
-  const w=a.slots.at(-1)
+  const w=a.slots[12]
   p.position={x:w.home.x-62,y:w.home.y}
   for(let i=0;i<120;i++)a.update(p,1000+i/60,1/60)
   assert.equal(w.unit.state,'attack')

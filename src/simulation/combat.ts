@@ -36,6 +36,8 @@ interface Execution extends Request {
   struck:boolean
 }
 interface Options {
+  quests?:import('./quests.ts').QuestBook
+  field?:import('./maps.ts').Field
   clock?:()=>number
   invulnerable?:()=>boolean
   ground?:Ground
@@ -53,7 +55,10 @@ export const bufferSeconds = .4
 
 export function createCombat(walker: ReturnType<typeof createWalker>, options:Options = {}) {
   const ground=options.ground ?? new Ground()
-  const spawnLoot=(victim:Actor)=>ground.drop(victim,options.dropRandom ?? Math.random)
+  const spawnLoot=(victim:Actor)=>{
+    if(victim.type!=='player')options.quests?.killed(options.field??'greenleaf_meadow',victim.type)
+    ground.drop(victim,options.dropRandom ?? Math.random)
+  }
   const receipts:Receipt[]=[]
   let pickup:Pile|undefined
   const session = options.session ?? new Session()
@@ -62,7 +67,17 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   session.bindJob(progression.job)
   const skills = options.skills ?? prototypeSkills
   const combo = new Combo(skills)
-  const spawns = createSpawns(session.time)
+  const spawns = createSpawns(session.time,options.field)
+  // A field has one natural spawn of each special species. Preserve its timer across travel.
+  const natural=new Set(spawns.slots.filter(s=>monsters[s.zone.type].rank!=='normal'))
+  for(const slot of natural){
+    const remaining=session.cooldowns.remaining('spawn:'+slot.zone.type,session.time)
+    if(remaining){
+      slot.unit.hp=0
+      stop(slot,'dead')
+      slot.respawnAt=session.time+remaining
+    }
+  }
   const player = session.player
   player.position = walker.position
   const hero: Fighter = {unit:player,walker,planAt:0}
@@ -103,15 +118,25 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       if (!target?.alive || target.id!==player.target) return 'target'
       if (target.faction===player.faction) return 'hostility'
     }
+    if(progression.job.first && !session.equipped.mainHand)return 'weapon'
     if (skill) {
       const required=skill.requirements?.equipment
       const hand=session.equipped.mainHand
-      if(required?.length && (!hand || !required.includes(gear[hand.id]?.weapon??'')))return 'locked'
+      if(required?.length && (!hand || !required.includes(gear[hand.id]?.weapon??'')))return 'weapon'
       if ((progression.job.advanced || prototypeSkills.has(skill.id)) && !progression.job.unlocked(skill.id)) return 'locked'
       if (session.cooldowns.remaining(skill.id,now)>0) return 'cooldown'
       if (!Number.isFinite(player.sp) || player.sp+epsilon<skill.cost || (auto.running && player.sp-skill.cost<auto.floor)) return 'sp'
     }
     return null
+  }
+
+  function equippedSkill(id:string){
+    const skill=skills.get(id)
+    if(skill && progression.job.profile.id==='assassin' && player.stats.range===36 &&
+       (id==='shadow_edge'||progression.job.first?.unlocked(id)) && skill.target!=='self'){
+      return {...skill,range:36,delivery:'melee' as const}
+    }
+    return skill
   }
 
   function request(skill:SkillDefinition) {
@@ -163,7 +188,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     if(approach || buffered || execution || player.impactAt!==null || now<session.unlockAt)return !!execution
     const preferred=config.combo ? combo.current?.next.id : undefined
     function available(id:string) {
-      const skill=skills.get(id)
+      const skill=equippedSkill(id)
       if(!skill || validate(target,skill))return false
       if(skill.damageType==='healing')return player.hp<player.stats.maxHp &&
         (config.farm.conditions.length>0 || player.hp<=player.stats.maxHp*.7)
@@ -230,7 +255,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         return true
       }
       case 'cast': {
-        const skill = skills.get(c.skill)
+        const skill=equippedSkill(c.skill)
         return skill ? request(skill) : reject('unknownSkill')
       }
       default: return reject('invalid')
@@ -253,7 +278,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function hit(a:Actor, b:Actor, skill?:SkillDefinition,secondary=false) {
     const critical = a===player && criticalHit(session.stats.crit,random)
     const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
-    const byWeapon=!skill || progression.job.profile.id==='clown'
+    const byWeapon=!skill || progression.job.profile.id==='clown' || progression.job.profile.id==='gambler'
     const magical=a===player && (byWeapon ?
       (attackProfile(session.equipped)?.attack??progression.job.profile.power)==='matk' :
       skill.damageType==='magical')
@@ -275,7 +300,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')
-        slot.respawnAt = now+monsters[slot.zone.type].respawn
+        const delay=monsters[slot.zone.type].respawn
+        slot.respawnAt = now+delay
+        if(natural.has(slot))session.cooldowns.start('spawn:'+slot.zone.type,now,delay)
         if(player.target===b.id)cancel()
       }
     } else if (b.type !== 'player' && monsters[b.type].behavior !== 'passive' && b.state !== 'return') {

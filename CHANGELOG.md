@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 06G · Advanced classes
+
+- Confirm a permanent second job at Silverhaven Job Hall from Base Lv.50. All 16 paths retain first-job skills and use a separate Lv.1–50 tree in v7 saves.
+- Added 48 actives, 32 passives, switchable skill bars, weapon requirements, AUTO presets and isolated GM testing. See [advanced jobs](docs/SKILLS.md#phase-06g--advanced-jobs).
+
 ## Phase 06BC · Class and skill expansion
 
 - Choose any of eight first jobs at Base Lv.10. Each has three active skills and two passives. Existing Warrior ranks and saves carry over.
@@ -135,3 +140,8 @@
 - Added AUTO recovery, routes, targeting and conditional skills.
 - Added filtered loot, optional rare locking and budgeted Silverhaven trips.
 - Added named AUTO profiles, mobile tabs, extended reports, stop reasons and stalled route recovery.
+
+## 06DEF
+- Five connected fields and configurable Base 60 / Job 40 curves.
+- Added six field populations, boss warnings, AUTO filters, GM spawns and five armor tiers.
+- Added Adventurer Guild quests with persistent objectives and transactional rewards.

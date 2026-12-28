@@ -13,7 +13,7 @@ import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
   supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:activeIds('beginner'),
-  radius:15, hp:30, types:Object.keys(monsters) as Species[],
+  radius:15, hp:30, types:(Object.keys(monsters) as Species[]).filter(t=>monsters[t].rank!=='boss'),
 }
 type Preset=typeof defaults
 export interface Profile {name:string,settings:Preset}
@@ -58,21 +58,21 @@ export function classPreset(job:Job,source:Config){
   const config=copyConfig(source)
   const {profile,kit}=job
   config.mode='smart'
-  config.combo=job.warrior || !job.advanced
+  config.combo=kit.active.some(id=>prototypeSkills.get(id)?.combo)
   config.skills=kit.active.filter(id=>job.unlocked(id))
   config.farm.conditions=[]
+  if(job.first || !config.combo)config.reserve=profile.power==='matk'?10:15
   if(config.combo)return config
-  config.reserve=profile.power==='matk'?10:15
   const add=(skill:string,metric:'hp'|'cluster'|'sp',above:boolean,value:number)=>{
     config.farm.conditions.push({skill,metric,above,value})
   }
   for(const id of config.skills){
     const skill=prototypeSkills.get(id)!
-    if(skill.damageType==='healing')add(id,'hp',false,profile.id==='cook'?60:70)
-    if(skill.boost==='guard')add(id,'hp',false,80)
-    if(skill.boost==='power')add(id,'sp',true,40)
+    if(skill.damageType==='healing')add(id,'hp',false,profile.id==='cook'?60:profile.id==='apostle'?80:profile.id==='chef'?75:70)
+    if(skill.boost==='guard')add(id,'hp',false,profile.id==='defender'?90:80)
+    if(skill.boost==='power')add(id,'sp',true,profile.id==='berserker'?25:40)
   }
-  for(const id of config.skills)if(prototypeSkills.get(id)?.radius)add(id,'cluster',true,2)
+  for(const id of config.skills)if(prototypeSkills.get(id)?.radius)add(id,'cluster',true,job.first && id===kit.active[0]?1:2)
   for(const id of [...config.skills].reverse())if(prototypeSkills.get(id)?.target==='hostile')add(id,'sp',true,0)
   return config
 }
@@ -84,8 +84,8 @@ export function validConfig(c:Config) {
     new Set(c.skills).size===c.skills.length && c.skills.every(id=>prototypeSkills.has(id)) &&
     Number.isInteger(c.radius) && c.radius>=5 && c.radius<=50 &&
     Number.isInteger(c.hp) && c.hp>=0 && c.hp<=100 &&
-    Array.isArray(c.types) && c.types.length<=defaults.types.length &&
-    new Set(c.types).size===c.types.length && c.types.every(t=>defaults.types.includes(t))
+    Array.isArray(c.types) && c.types.length<=Object.keys(monsters).length &&
+    new Set(c.types).size===c.types.length && c.types.every(t=>typeof t==='string' && Object.hasOwn(monsters,t))
 }
 
 export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boolean,
@@ -233,7 +233,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(f.gather<2 || f.area==='still' || p.hp*100<=Math.max(config.hp,60)*p.stats.maxHp)return false
     const engaged=slots.filter(s=>s.unit.alive && s.unit.target===p.id).length
     if(engaged>=f.gather || (gatherUntil && now>=gatherUntil))return false
-    const mob=slots.map(s=>s.unit).filter(a=>eligible(a) && !a.target && a.type==='meadow_wolf' &&
+    const mob=slots.map(s=>s.unit).filter(a=>eligible(a) && !a.target && a.type!=='player' && monsters[a.type].behavior==='aggressive' &&
       !skipped.has(a.id) && distance(a.position,p.position)<=180)
       .sort((a,b)=>score('near',a,p)-score('near',b,p))[0]
     if(!mob)return false

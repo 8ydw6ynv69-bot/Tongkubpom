@@ -1,3 +1,4 @@
+import { prototypeSkills } from '../simulation/skills.ts'
 import { items } from '../simulation/items.ts'
 import { tiers } from '../simulation/rarity.ts'
 import type Phaser from 'phaser'
@@ -49,6 +50,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
   const mana = element('mana')
   const skills = skillHud(fight)
   const effects = slashEffects(scene)
+  let cardStart=-Infinity,cardDuration=0
   let basicFlash = -Infinity
   let maxHp = -1, maxSp = -1, shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
 
@@ -119,6 +121,13 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       marks.fillStyle(0xffdb4d).fillTriangle(x-6,top-8,x+6,top-8,x,top-1)
     }
     for (const event of fight.events) {
+      if(event.kind==='swing' && event.source===player.id && fight.progression.job.profile.id==='gambler'){
+        const move=event.skill && prototypeSkills.get(event.skill)
+        if(!move || move.target!=='self'){
+          cardStart=event.time
+          cardDuration=move?move.impact:player.stats.impact
+        }
+      }
       if (event.kind !== 'impact') continue
       const hit = event.target === player.id ? player : slots.find(s=>s.unit.id===event.target)?.unit
       if (!hit) continue
@@ -151,7 +160,17 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
       if (!image.visible) continue
       const bob = Math.sin(i+now*(u.state==='idle'?3:11))
       const lunge = u.impactAt===null ? 0 : Math.sin(Math.PI*(u.impactAt-now)/u.stats.impact)
-      image.setPosition(x,y-lunge*4).setScale(1/3,(1+bob*.04+lunge*.09)/3)
+      if(u.type==='player')continue
+      const {rank}=monsters[u.type]
+      const scale=(rank==='boss'?1.55:rank==='normal'?1:1.2)/3
+      image.setTint(({boss:0xff7064,elite:0xffc953,rare:0x93abff,normal:0xffffff})[rank])
+      image.setPosition(x,y-lunge*4).setScale(scale,(1+bob*.04+lunge*.09)*scale)
+      if(rank==='boss' && u.impactAt!==null){
+        const r=u.stats.range
+        marks.fillStyle(0xff432d,.2).fillCircle(x,y,r)
+        marks.lineStyle(2,0xff5533).strokeCircle(x,y,r)
+        marks.lineStyle(2,0xffdf8b).strokeCircle(x,y,r*(1-(u.impactAt-now)/u.stats.impact))
+      }
       if (image.depth!==y) image.setDepth(y)
       if (u.facing.includes('W')) image.flipX = true
       else if (u.facing.includes('E')) image.flipX = false
@@ -160,6 +179,13 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
         marks.fillStyle(0x382638).fillRoundedRect(x-18,y-48,36,5,2)
         marks.fillStyle(0xff6263).fillRect(x-17,y-47,34*u.hp/u.stats.maxHp,3)
       }
+    }
+    if(locked && now-cardStart<cardDuration){
+      const t=(now-cardStart)/cardDuration
+      const x=player.position.x+(locked.position.x-player.position.x)*t
+      const y=player.position.y-20+(locked.position.y-player.position.y)*t
+      marks.fillStyle(0xfff4da).fillRoundedRect(x-5,y-7,10,14,2)
+      marks.fillStyle(0xba2549).fillTriangle(x-4,y,x,y-5,x+4,y).fillTriangle(x-4,y,x,y+5,x+4,y)
     }
     if (locked && now-basicFlash<=.16 && flash.has(locked.id)) {
       const {x,y} = locked.position
