@@ -5,7 +5,7 @@ import type { Session } from '../simulation/session.ts'
 
 const labels:Record<keyof Derived,string>={
   atk:'ATK',matk:'MATK*',aspd:'ASPD',hit:'HIT*',maxHp:'HP',def:'DEF',
-  maxSp:'SP',mdef:'MDEF*',regen:'ฟื้น SP',crit:'CRIT',flee:'FLEE*',
+  maxSp:'SP',mdef:'MDEF*',healing:'รักษา*',regen:'ฟื้น SP',crit:'CRIT',flee:'FLEE*',
 }
 function format(key:keyof Derived,value:number) {
   if(key==='crit')return Number((value*100).toFixed(1))+'%'

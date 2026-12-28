@@ -15,7 +15,7 @@ export interface GearControls {
 }
 const label:Record<keyof Derived,string>={
   atk:'ATK',def:'DEF',maxHp:'MaxHP',maxSp:'MaxSP',crit:'CRIT',flee:'FLEE',
-  matk:'MATK',hit:'HIT',aspd:'ASPD',mdef:'MDEF',regen:'SP regen',
+  matk:'MATK',hit:'HIT',aspd:'ASPD',mdef:'MDEF',healing:'พลังรักษา',regen:'SP regen',
 }
 export function itemName(item:Slot){
   return items[item.id].name+(gear[item.id]?.refine?' +'+(item.refinement??0):'')

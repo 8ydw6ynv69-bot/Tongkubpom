@@ -1,3 +1,4 @@
+import { attackProfile } from './status.ts'
 import {choose} from './farm.ts'
 import {gear} from './equipment.ts'
 import { Ground,type Pile,type Receipt } from './loot.ts'
@@ -237,7 +238,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
     const critical = a===player && criticalHit(session.stats.crit,random)
     const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
-    const amount = b===player && options.invulnerable?.() ? 0 : damage(a.stats.atk,b.stats.def,multiplier,critical ? criticalRules.multiplier : 1)
+    const magical=a===player && !skill && attackProfile(session.equipped)?.attack==='matk'
+    const power=magical ? session.stats.matk : a.stats.atk
+    const amount = b===player && options.invulnerable?.() ? 0 : damage(power,b.stats.def,multiplier,critical ? criticalRules.multiplier : 1)
     b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))
     session.hostile()
     // Capture the final skill stage before a killing blow clears the target.
