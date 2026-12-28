@@ -19,7 +19,7 @@ function profile(id:Species,tier:number,index:number){
   const level=tier*10+[2,5,8,9,7,10][index]!
   const factor=[1,1,1,2,1.5,6][index]!
   return {
-    name:id.split('_').map(w=>w[0]!.toUpperCase()+w.slice(1)).join(' '),
+    name:(boss?'Boss · ':'')+id.split('_').map(w=>w[0]!.toUpperCase()+w.slice(1)).join(' '),
     tier,rank,level,shape:shapes[index]!,maxSp:0,
     maxHp:Math.round((80+level*level*1.5+level*30)*factor),
     atk:Math.round((8+level*2.4)*(boss?2:rank==='elite'?1.4:1)),

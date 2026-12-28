@@ -58,6 +58,7 @@ export class TownScene extends Phaser.Scene {
   private quests:QuestBook
   private refreshQuest!:()=>void
   private progression:Progression
+  private grounds=new Map<MapId,Ground>()
   private ground:Ground
   private bagHud!:ReturnType<typeof inventoryHud>
   private session:Session
@@ -165,6 +166,8 @@ export class TownScene extends Phaser.Scene {
       this.mapObjects.push(portal,label)
     }
     if (area.id!=='silverhaven') {
+      this.ground=this.grounds.get(area.id)??new Ground(this.ground.bag)
+      this.grounds.set(area.id,this.ground)
       this.fight = createCombat(this.walker,{field:area.id,quests:this.quests,
         ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
         ground:this.ground,session:this.session,report:this.report,progression:this.progression})
@@ -549,6 +552,9 @@ export class TownScene extends Phaser.Scene {
       }
     }
     camera.setLerp(1 - Math.exp(-delta / 95))
+    for(const ground of this.grounds.values()){
+      if(ground!==this.ground)ground.advance(Math.min(.5,delta/1000))
+    }
     const before = this.walker.position
     const input = this.controller.read()
     if (this.fight) {

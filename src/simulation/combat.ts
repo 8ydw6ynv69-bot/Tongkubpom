@@ -68,6 +68,16 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   const skills = options.skills ?? prototypeSkills
   const combo = new Combo(skills)
   const spawns = createSpawns(session.time,options.field)
+  // A field has one natural spawn of each special species. Preserve its timer across travel.
+  const natural=new Set(spawns.slots.filter(s=>monsters[s.zone.type].rank!=='normal'))
+  for(const slot of natural){
+    const remaining=session.cooldowns.remaining('spawn:'+slot.zone.type,session.time)
+    if(remaining){
+      slot.unit.hp=0
+      stop(slot,'dead')
+      slot.respawnAt=session.time+remaining
+    }
+  }
   const player = session.player
   player.position = walker.position
   const hero: Fighter = {unit:player,walker,planAt:0}
@@ -280,7 +290,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')
-        slot.respawnAt = now+monsters[slot.zone.type].respawn
+        const delay=monsters[slot.zone.type].respawn
+        slot.respawnAt = now+delay
+        if(natural.has(slot))session.cooldowns.start('spawn:'+slot.zone.type,now,delay)
         if(player.target===b.id)cancel()
       }
     } else if (b.type !== 'player' && monsters[b.type].behavior !== 'passive' && b.state !== 'return') {

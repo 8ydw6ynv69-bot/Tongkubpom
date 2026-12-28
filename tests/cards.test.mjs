@@ -16,7 +16,7 @@ test('legacy gear, invalid grants and malformed saves cannot add bonuses',()=>{
   data.slots[1].sockets=['constructor','small_hp',null]
   data.slots[2].sockets=Array(4).fill('wolf_card')
   assert.deepEqual(Inventory.restore(data).slots.map(s=>s.sockets),[[],[null,null,null],[]])
-  assert.deepEqual(Object.values(tables).map(t=>t.rolls.filter(([id])=>isCard(id))),[
+  assert.deepEqual(Object.values(tables).map(t=>t.rolls.filter(([id])=>isCard(id))).filter(list=>list.length),[
     [['slime_card',.005]],[['rabbit_card',.003]],[['wolf_card',.002]]])
 })
 

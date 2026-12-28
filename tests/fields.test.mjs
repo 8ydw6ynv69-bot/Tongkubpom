@@ -35,3 +35,18 @@ test('boss windup allows leaving the marked radius before impact',()=>{
     assert.equal(f.player.hp===300,evade)
   }
 })
+test('portal travel cannot reset the field boss timer',async()=>{
+  const {Session}=await import('../src/simulation/session.ts')
+  const session=new Session(),home=createSpawns().slots.at(-1).home
+  const fight=()=>createCombat(createWalker(maps.greenleaf_meadow,home),{session})
+  const f=fight(),boss=f.slots.at(-1).unit
+  boss.hp=1
+  f.command({kind:'select',id:boss.id})
+  f.command({kind:'attack'})
+  f.update(.4)
+  assert.equal(boss.alive,false)
+  f.leave()
+  assert.equal(fight().slots.at(-1).unit.alive,false)
+  session.advance(241)
+  assert.ok(fight().slots.at(-1).unit.alive)
+})

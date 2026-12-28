@@ -34,7 +34,7 @@ test('gold endpoints and independent rolls, including exact probability boundari
   }
 })
 test('confirmed lethal hit at both caps creates exactly one valid pile',()=>{
-  const p=Progression.restore({level:10,total:maxTotal,exp:0},{classId:'warrior',total:jobMaximum,ranks:free})
+  const p=Progression.restore({level:60,total:maxTotal,exp:0},{classId:'warrior',total:jobMaximum,ranks:free})
   const f=setup({progression:p})
   const v=f.slots[1].unit
   v.hp=1
@@ -120,7 +120,7 @@ test('manual potions share cooldown, clamp and reject full, dead, stale or locke
   assert.ok(!b.use(b.slots[0],hero,9000))
 })
 test('v5 migration preserves progression and v6 snapshots wallet, locks and gear together',()=>{
-  const p=Progression.restore({level:10,total:maxTotal,exp:0},{classId:'warrior',total:390,ranks:free})
+  const p=Progression.restore({level:60,total:maxTotal,exp:0},{classId:'warrior',total:390,ranks:free})
   const legacy={version:5,map:'greenleaf_meadow',position:start,zoom:1.4,progression:p.snapshot(),job:p.job.snapshot(),
     attributes:{STR:2,VIT:1,WIS:1,AGI:1,LUK:1,INT:1},characterId:'hero',auto:{...defaults}}
   delete legacy.auto.loot
