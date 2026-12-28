@@ -1,3 +1,4 @@
+import { recipes,craftCost,type RecipeId } from '../simulation/crafting.ts'
 import { options as optionText,type GearControls } from './EquipmentHud.ts'
 import { baseStats,gear,gradePlan,refinementPlan } from '../simulation/equipment.ts'
 import { items,removalCost,type Inventory,type Slot } from '../simulation/items.ts'
@@ -6,7 +7,7 @@ import type { MapId } from '../simulation/maps.ts'
 
 export const blacksmith={x:-72,y:82}
 
-export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,save:()=>void,control:Pick<GearControls,'locked'|'writeInventory'>){
+export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,save:()=>void,control:Pick<GearControls,'locked'|'writeInventory'|'progression'>){
   const panel=document.querySelector<HTMLDialogElement>('#smith')!
   const select=panel.querySelector('select')!
   const preview=panel.querySelector('section')!
@@ -22,8 +23,42 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
   panel.querySelector('button')!.onclick=()=>panel.close()
   select.onchange=()=>render(select.selectedIndex)
 
+  const crafting=panel.querySelector<HTMLElement>('#crafting')!
+  function showRecipe(id:RecipeId){
+    const {level,job}=control.progression
+    const recipe=recipes[id]
+    const cost=craftCost(id,job.profile.id)
+    const label='คราฟ '+items[id].name+' ×1 · Lv.'+recipe.level+' · '+cost+' Gold'+
+      (cost<recipe.gold?' (สาย Craftsman −10%)':'')
+    const materials=recipe.materials.map(([key,n])=>items[key].name+' '+bag.available(key)+'/'+n).join(' · ')
+    const plan=()=>bag.planCraft(id,control.progression.level,control.progression.job.profile.id,
+      map(),control.locked() || session().inCombat)
+    const check=plan()
+    const reasons={invalid:'ยังคราฟไม่ได้',level:'เลเวลไม่ถึง',gold:'Gold ไม่พอ',materials:'วัตถุดิบไม่พอ',full:'กระเป๋าเต็ม'}
+    const button=document.createElement('button')
+    button.disabled=typeof check==='string'
+    button.textContent=label
+    const info=document.createElement('small')
+    info.textContent='Lv.'+level+' · มี '+bag.gold+' Gold · ใช้ได้/ต้องใช้ · '+materials+
+      (typeof check==='string'?' · '+reasons[check]:'')
+    button.onclick=()=>{
+      if(panel.inert || !window.confirm(label+'?\nใช้ได้/ต้องใช้ · '+materials))return
+      const transaction=plan()
+      const index=Math.max(0,select.selectedIndex)
+      if(typeof transaction==='string'){render(index,reasons[transaction]);return}
+      panel.inert=true
+      control.writeInventory(transaction.data,ok=>{
+        panel.inert=false
+        render(index,ok && transaction.commit()?'คราฟสำเร็จ · '+items[id].name+' ×1':'บันทึกไม่สำเร็จ · ไม่ได้คราฟ')
+      })
+    }
+    crafting.append(button,info)
+  }
+
   function render(index:number,message='',protect=false){
     panel.querySelectorAll('[data-remove]').forEach(button=>button.remove())
+    crafting.replaceChildren()
+    for(const id of Object.keys(recipes) as RecipeId[])showRecipe(id)
     upgrade.hidden=true
     attempt.hidden=false
     protection.hidden=true
@@ -121,5 +156,18 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
     render(index,(result.success?'สำเร็จ':result.level===old?'พลาด · คงระดับ':'พลาด · ลดระดับ')+
       ' +'+old+' → +'+result.level)
   }
-  return ()=>{render(0);panel.showModal()}
+  // The canvas pointerup can generate a touch click over the newly opened dialog.
+  let pressedInside=false
+  panel.onpointerdown=()=>{pressedInside=true}
+  panel.addEventListener('click',event=>{
+    if(!pressedInside && event.detail>0){
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+  },true)
+  return ()=>{
+    pressedInside=false
+    render(0)
+    panel.showModal()
+  }
 }

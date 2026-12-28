@@ -62,3 +62,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07D.3 — Mount System Foundation
 
 [Ember Hare and HD handoff](docs/MOUNTS.md) cover collection, ground travel, combat dismounts and optional Auto Farm travel. Temporary standing pose. Physical iOS review pending. Stop at 07D.3.
+
+## Phase 07D.4 — Card & Crafting Review
+
+[Cards and Blacksmith crafting](docs/CARDS_CRAFTING.md) covers existing sockets and one all-career stone recipe with a Craftsman family discount. Physical Safari checks and economy review remain pending. Stop at 07D.4.

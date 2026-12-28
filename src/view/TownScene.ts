@@ -196,7 +196,7 @@ export class TownScene extends Phaser.Scene {
     }).setOrigin(.5,1).setDepth(450)
     const smith=this.add.image(blacksmith.x,blacksmith.y,novice.fallback)
       .setDisplayOrigin(20,61).setFlipX(true).setDepth(blacksmith.y)
-    const forge=this.add.text(blacksmith.x,blacksmith.y-40,'Blacksmith · ตีบวก',{
+    const forge=this.add.text(blacksmith.x,blacksmith.y-40,'Blacksmith · ตีบวก · คราฟ',{
       font:'bold 12px system-ui',color:'#ffda86',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
     }).setOrigin(.5,1).setDepth(450)
     const vendor=this.add.image(merchant.x,merchant.y,novice.fallback)
@@ -395,7 +395,7 @@ export class TownScene extends Phaser.Scene {
     this.refreshQuest=guildPanel.refresh
     const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,writeInventory)
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
-    const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings,{locked,writeInventory})
+    const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings,{locked,writeInventory,progression:this.progression})
     this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
       this.character?.equip(this.session.equipped,this.ground.bag.hideAccessory)
       saveSettings()
