@@ -23,16 +23,20 @@ Clown throwing knives use STR + AGI for physical damage. Throwing cards use INT 
 
 STR, AGI, INT, VIT, WIS and LUK each start at 1. Every Base Level gained grants three points. Each increase costs one point and a full reset is free. For each formula below, n is the attribute value minus one.
 
-| Attribute | Derived values |
-| --- | --- |
-| STR | ATK = 30 + 3n |
-| AGI | ASPD = 1.2 + 0.025n attacks/sec, HIT = 100 + 2n |
-| INT | MATK = 20 + 3n, future healing scales with INT |
-| VIT | MaxHP = 300 + 25n, DEF = 10 + n |
-| WIS | MaxSP = 100 + 8n, MDEF = 10 + n, SP regeneration multiplier = 1 + 0.02n |
-| LUK | CRIT = 5% + 0.3n percentage points, FLEE = 2n |
+Phase 06A uses the following gains per point above 1, including equipment attributes. Each derived value starts at its base once. The coefficients live in `src/simulation/status.ts`.
 
-MATK, HIT, MDEF, FLEE and healing are informational in Phase 03B. Committing or resetting attributes preserves current HP and SP up to their new maximums.
+| Attribute | Primary formula | Additional gain per point |
+| --- | --- | --- |
+| STR | ATK = 30 + 3n | 2 HP |
+| AGI | ASPD = 1.2 + 0.025n attacks/sec, HIT = 100 + 2n | 0.3 ATK (Warrior 0.4), 0.05 percentage points CRIT, 0.5 FLEE |
+| INT | MATK = 20 + 3n, healing power = n | 1 SP |
+| VIT | MaxHP = 300 + 25n, DEF = 10 + n | 0.2 MDEF |
+| WIS | MaxSP = 100 + 8n, MDEF = 10 + n, SP regeneration multiplier = 1 + 0.02n | 0.3 MATK |
+| LUK | CRIT = 5% + 0.3n percentage points, FLEE = 2n | 0.1 ATK, 0.1 MATK |
+
+Equipment flat bonuses precede passives and percentage bonuses. Recalculation clamps current HP and SP to the new limits. Healing power is informational and does not affect potions. HIT, MDEF, FLEE and MATK remain informational for current weapons.
+
+Future main-hand profiles replace specific rates once. Throwing weapons and dual daggers use 1 and 1.5 ATK per AGI respectively. Cards add 1 MATK per AGI and use MATK for normal attacks. Monsters currently have a single defense value. No new weapons are available.
 
 ## Progression
 Prototype cap 10, alpha 30, beta 60, release target 100; expansions 150/200. Basic job cap 40, advanced 50. CP informational, not combat authority. EXP multiplier by monster level difference: -20 or less 10%, -19..-11 40%, -10..-6 75%, -5..5 100%, 6..10 110%, 11+ 120%. No level-based reduction to base loot rate. Death: no EXP penalty through 10, then 1% of level requirement, no level loss or equipment drop. The prototype EXP curve is documented in docs/COMBAT.md.

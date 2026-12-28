@@ -1,5 +1,5 @@
 import { bonuses } from '../simulation/equipment.ts'
-import { derive, keys, remaining, type Attributes, type Derived } from '../simulation/status.ts'
+import { derive, scaling, keys, remaining, type Attributes, type Derived } from '../simulation/status.ts'
 import type { Progression } from '../simulation/progression.ts'
 import type { Session } from '../simulation/session.ts'
 
@@ -8,8 +8,8 @@ const labels:Record<keyof Derived,string>={
   maxSp:'SP',mdef:'MDEF*',healing:'รักษา*',regen:'ฟื้น SP',crit:'CRIT',flee:'FLEE*',
 }
 function format(key:keyof Derived,value:number) {
-  if(key==='crit')return Number((value*100).toFixed(1))+'%'
-  return key==='regen' ? '×'+value : String(value)
+  if(key==='crit')return Number((value*100).toFixed(2))+'%'
+  return key==='regen' ? '×'+value : String(Number(value.toFixed(5)))
 }
 
 export function statusHud(progression:Progression,current:()=>Session,locked:()=>boolean,save:()=>void) {
@@ -22,14 +22,23 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
   let draft:Attributes={...current().attributes}
   let confirming=false, lastLevel=0, lastBusy=false, lastAvailable=-1
 
+  const hint=document.createElement('aside')
+  hint.id='stat-hint'
+  hint.setAttribute('aria-live','polite')
+  panel.querySelector('header')!.after(hint)
+  let selected:keyof Attributes|undefined
+
   const rows=keys.map(key=>{
     const row=document.createElement('div')
-    row.innerHTML=`<b>${key}</b><button aria-label="ลด ${key}">−</button><output></output><button aria-label="เพิ่ม ${key}">+</button>`
-    const minus=row.querySelector('button')!, plus=row.querySelectorAll('button')[1]!
+    row.innerHTML=`<button class="stat-help" aria-controls="stat-hint">${key} ⓘ</button><button aria-label="ลด ${key}">−</button><output></output><button aria-label="เพิ่ม ${key}">+</button>`
+    const buttons=row.querySelectorAll('button')
+    const help=buttons[0]!, minus=buttons[1]!, plus=buttons[2]!
+    help.onclick=()=>{selected=selected===key?undefined:key;render()}
+
     minus.onclick=()=>{if(draft[key]>current().attributes[key])draft[key]--; render()}
     plus.onclick=()=>{if(remaining(progression.level,draft)>0)draft[key]++; render()}
     panel.querySelector('#attributes')!.append(row)
-    return {key,minus,plus,value:row.querySelector('output')!}
+    return {key,help,minus,plus,value:row.querySelector('output')!}
   })
 
   function render(confirm=false) {
@@ -41,7 +50,16 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
     const available=remaining(lastLevel,session.attributes)
     budget.textContent='Lv.'+lastLevel+' · แต้มคงเหลือ '+left
     const bonus=bonuses(session.equipped).attributes
-    for(const {key,minus,plus,value} of rows){
+    const {id,rates}=scaling(progression.job,session.equipped)
+    hint.hidden=!selected
+    for(const {key,help,minus,plus,value} of rows){
+      const effects=Object.entries(rates[key]).map(([stat,n])=>{
+        const gain=stat==='regen'?n*100+'%':format(stat as keyof Derived,n)
+        return labels[stat as keyof Derived]+' +'+gain
+      })
+      help.title=key+' +1 · '+effects.join(' · ')
+      help.setAttribute('aria-expanded',String(selected===key))
+      if(selected===key)hint.textContent=(id==='warrior'?'Warrior':'Beginner')+' · '+help.title+' (ก่อนโบนัส %)'
       const changed=draft[key]!==session.attributes[key]
       value.textContent=String(draft[key])+(bonus[key]?'+'+bonus[key]:'')
       value.classList.toggle('preview',changed)
@@ -62,7 +80,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
       stats.append(row)
     }
     const note=document.createElement('small')
-    note.textContent='* แสดงค่าเท่านั้น · พลังรักษาอิง INT ในอนาคต'
+    note.textContent='* แสดงค่าเท่านั้น · แตะ ⓘ ดูผลต่อแต้ม'
     stats.append(note)
     apply.disabled=lastBusy || left===available || confirming
     reset.disabled=lastBusy || !keys.some(k=>session.attributes[k]>1)
@@ -86,6 +104,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
     if(panel.open && (lastLevel!==progression.level || lastBusy!==locked()))render()
   }
   open.onclick=()=>{
+    selected=undefined
     draft={...current().attributes}
     render()
     panel.showModal()

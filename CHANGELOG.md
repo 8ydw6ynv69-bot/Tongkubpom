@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 06A · Advanced Status V2
+
+- Tap an attribute name in สถานะ to see class-specific gains per point. The preview includes secondary bonuses and healing power. Existing allocations, equipment, passives and saves carry over.
+- Added scaling profiles for future throwing weapons, dual daggers and magical cards.
+
 ## Phase 04F.4 · Grade crafting
 
 - Upgrade unlocked weapons and armor at the Blacksmith with 100% success. Normal → G costs 10 Grade Stones and 10,000 Gold, G → DG costs 25 and 30,000, and DG → XG costs 50 and 100,000. Payment and the grade save together.
