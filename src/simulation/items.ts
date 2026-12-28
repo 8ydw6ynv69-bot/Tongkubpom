@@ -1,3 +1,4 @@
+import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
 import { checkLoadout, gear, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
@@ -40,7 +41,7 @@ export function rollDrops(type:Species,random:()=>number) {
 }
 
 export const capacity=40, stackLimit=999
-export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity }
+export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes }
 export interface InventorySave {
   gold:number
   readyAt:number
@@ -52,6 +53,8 @@ function instanceId(){return crypto.getRandomValues(new Uint32Array(4)).join('-'
 const validInstance=(id:unknown):id is string=>typeof id==='string' && /^\d{1,10}(-\d{1,10}){3}$/.test(id)
 
 export class Inventory {
+  private readonly random:()=>number
+  constructor(random=Math.random){this.random=random}
   private content:Slot[]=[]
   private recovery:Slot[]=[]
   get pending(){return this.recovery.length}
@@ -130,6 +133,8 @@ export class Inventory {
         if(typeof s.instance==='string')seen.add(s.instance)
         entry.instance=validInstance(s.instance)?s.instance:instanceId()
         entry.rarity=isRarity(s.rarity)?s.rarity:'Common'
+        const affixes=readAffixes(gear[s.id]!.slots[0]!,entry.rarity,s.affixes)
+        if(affixes)entry.affixes=affixes
         entry.quantity=1
       } else if(s.instance!==undefined || !Number.isInteger(s.quantity) || s.quantity<1 || s.quantity>stackLimit)return
       return entry
@@ -191,7 +196,8 @@ export class Inventory {
       const slot:Slot={id,quantity,locked:false}
       if(equip){
         slot.instance=instanceId()
-        slot.rarity=rarity??rollRarity()
+        slot.rarity=rarity??rollRarity(this.random)
+        slot.affixes=rollAffixes(gear[id]!.slots[0]!,slot.rarity,this.random)
       }
       this.content.push(slot)
       left-=quantity

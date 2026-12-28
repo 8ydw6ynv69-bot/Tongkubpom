@@ -13,7 +13,7 @@ import { defaults } from '../src/simulation/auto.ts'
 import { damage } from '../src/simulation/entities.ts'
 
 function setup(level=10){
-  const b=new Inventory(), s=new Session(level,initial,b)
+  const b=new Inventory(()=>0), s=new Session(level,initial,b)
   function add(id){assert.equal(b.add(id),1);return b.slots.at(-1)}
   const move=(place,item,busy=false)=>s.equipment(level,place,item,busy,true)
   return {b,s,add,move}
