@@ -282,3 +282,15 @@ A · Checkpoint e1635e6. Grade Stone uses the shared GM registry and independent
 B · Checkpoint 533076d. Blacksmith confirms one guaranteed grade step for unlocked bag or worn weapons and armor. Existing v7 save and stat calculations retained. All 165 tests, strict typecheck and production and GM builds passed with the existing chunk warning. Production excludes GM markers. Isolated Chromium touch emulation at 844×390 and 1024×768 checked simulated write failure, retry, each grade, final balances, XG cap and horizontal fit.
 
 Pending physical iPhone and iPad Safari playtests · Verify landscape scrolling, GM grants and monster pickups, locked stacks, worn stats, rapid taps and backgrounding during IndexedDB writes, reload and warehouse round trips with cards and pity. Stop before 05A.
+
+# Phase 05 · Advanced Auto Farm
+
+05A–B · From main 733ecd3 (165 baseline tests). Added potion thresholds with shared cooldown, bounded wolf gathering, four movement modes, exclusions and priority, and ordered skill conditions using the active combo timer. Typecheck and 13 targeted tests passed. Physical iPhone/iPad checks pending for route capture, attack interruption and potion timing.
+
+05C–D · Combat checkpoint 9830cfd. AUTO filters rolled drops before pickup. Town service waits for safety and stages sales of unlocked jelly, horns and fangs only (off by default), deposits and potion orders in one character write. Spending cap spans the session. Typecheck, 36 targeted and 171 total tests passed. Physical Safari checks pending for storage errors, interruption during travel, low supplies and full bags.
+
+05E–F · Loot and town checkpoint 3b0387e. Added named profiles, six Thai touch tabs, session rates, deaths, potion counts, net Gold, explicit controller states and stalled movement recovery. See docs/COMBAT.md. Strict typecheck, 175 tests and production and GM builds passed with the existing chunk warning. Production JS excludes GM database and God Mode markers.
+
+Chromium touch emulation at 844×390 and 1024×768 verified tab fit, profile save/load, 900 Gold restock, meadow return and AUTO off on reload. Simulated IndexedDB abort and blur during travel both left the original wallet in town.
+
+Pending physical iPhone and iPad Safari playtests · Check landscape tabs and keyboard, waypoint capture, stationary range, gathering near obstacles, low HP and death, locked and full storage, repeated trips at the budget limit, interrupted writes, reload and sustained performance. Stop before Phase 06.

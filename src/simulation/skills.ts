@@ -51,7 +51,10 @@ export function skillBook(definitions: readonly SkillDefinition[]) {
     if (!s || s.version!==1 || !id(s.id) || book.has(s.id) || !localized(s.name) ||
         !localized(s.description) || !id(s.icon) || !id(s.animation) || !id(s.effect) ||
         s.category!=='active' || s.delivery!=='melee' || s.damageType!=='physical' ||
-        s.target!=='hostile' || s.element!==undefined || s.requirements!==undefined ||
+        s.target!=='hostile' || s.element!==undefined || (s.requirements!==undefined &&
+          (!s.requirements || Object.keys(s.requirements).some(k=>k!=='equipment') ||
+           !Array.isArray(s.requirements.equipment) || !s.requirements.equipment.length ||
+           !s.requirements.equipment.every(id))) ||
         !Number.isInteger(s.level) || s.level<1 || !Number.isInteger(s.cost) || s.cost<0 ||
         ![s.multiplier,s.range,s.cooldown,s.windup,s.impact,s.recovery].every(positive) ||
         s.impact<s.windup || s.interruptible!==true ||
