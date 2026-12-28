@@ -406,3 +406,9 @@ All 272 tests passed, including five pet tests for switching, hunger, bonus remo
 Started from main e89bb9b. The unused wings position now holds one all-class accessory. The old necklace cell toggles visuals. [Three field drops](docs/ACCESSORIES.md) reuse equipment, smith, affixes, GM grants and v7 inventory validation. The optional hide flag leaves stats and companions intact. Temporary procedural art shares the pose clock and bag placement. FLEE remains informational.
 
 277 tests passed, including five accessory tests covering drops, all careers, forge, swap, stats, reload, manual combat, AUTO with a pet and directional motion. Strict TypeScript and both builds passed with the existing chunk warning. Local Chromium touch checks covered production at 1180 × 820 and GM at 844 × 390, including GM grants, equip, switching, walking, hide, reload and removal. A local renderer harness checked eight directions, layer indices, motion and hiding in idle and walk for seven HD packs and layered Assassin. Physical iPhone and iPad Safari touch, combat overlap, heat, memory and sustained Auto Farm remain pending. Stop at 07D.2.
+
+# 07D.3 · Mount System Foundation
+
+Audited main a6f9700. DESIGN reserved travel mounts and the existing mount identifiers referred to HUD setup or accessory placement. No owned rides or speed modifiers for rides existed. [Ember Hare](docs/MOUNTS.md) uses unlocked materials, the shared walker, combat events, an optional v7 collection and a procedural placeholder.
+
+285 tests passed including eight mount cases. Strict TypeScript and production and GM builds passed with the existing chunk warning. Local touch Chromium checked production at 1180 × 820 with a seeded Lv.20 exchange, Night Bat Wings and Mist pet visible together, and GM at 844 × 390 with grant, summon, walking, reload and dismissal. Physical iPhone and iPad Safari touch, sustained Auto Farm, heat, memory and clipping across careers remain pending. Stop at 07D.3.

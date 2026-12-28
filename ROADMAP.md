@@ -58,3 +58,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07D.2 — Accessory System Part 1
 
 [Shared Accessory slot and Art Studio specification](docs/ACCESSORIES.md) cover three drops, reusable anchors, temporary motion and visual hiding. Five further designs remain planned only. Physical iOS review is pending. Stop at 07D.2.
+
+## Phase 07D.3 — Mount System Foundation
+
+[Ember Hare and HD handoff](docs/MOUNTS.md) cover collection, ground travel, combat dismounts and optional Auto Farm travel. Temporary standing pose. Physical iOS review pending. Stop at 07D.3.

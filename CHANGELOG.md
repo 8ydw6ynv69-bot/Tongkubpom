@@ -1,3 +1,7 @@
+## 07D.3 · Mount System Foundation
+
+Exchange ten Slime Jelly in กระเป๋า → พาหนะ for the Ember Hare. Ride 35% faster between fights and optionally let Auto Farm summon for long trips. Ownership and selection survive reload.
+
 ## 07D.2 · Accessory System Part 1
 
 Quartz Bats, Sun Jackals and Rime Wolves can drop Night Bat Wings, Spirit Fox Tail and Shadow Ninja Necklace respectively. All classes share one Accessory slot. Compare, equip and refine them like other gear. In กระเป๋า → สวมอยู่ use ซ่อนเครื่องประดับ to hide the art and keep the bonuses.
