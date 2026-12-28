@@ -125,6 +125,28 @@ export class Inventory {
     return true
   }
 
+  // Isolate a batch of shop and warehouse commands behind one revision check.
+  stage(){
+    const revision=this.revision
+    const draft=new Inventory(this.random)
+    const data=this.snapshot()
+    draft.content=data.slots
+    draft.stored=data.warehouse??[]
+    draft.recovery=data.recovery??[]
+    draft.worn=this.worn
+    draft.wallet=this.wallet
+    draft.readyAt=this.readyAt
+    return {draft,commit:()=>{
+      if(this.revision!==revision)return false
+      this.content=draft.content
+      this.stored=draft.stored
+      this.recovery=draft.recovery
+      this.wallet=draft.wallet
+      this.revision++
+      return true
+    }}
+  }
+
   snapshot():InventorySave {
     const data:InventorySave={gold:this.wallet,slots:this.content.map(s=>({...s})),readyAt:this.readyAt}
     if(Object.keys(this.worn).length)
@@ -332,31 +354,34 @@ export class Inventory {
   }
 
   // Return the quantity actually accepted, leaving any remainder with the caller.
-  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0,grade:Grade='Normal',socketCount?:number) {
+  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0,grade:Grade='Normal',socketCount?:number,options?:{affixes?:Affixes,lock?:boolean,unlockedOnly?:boolean}) {
     if(socketCount!==undefined && (!Number.isInteger(socketCount) || socketCount<0 || socketCount>maxSockets || (socketCount && !gear[id])))return 0
     if(!isGrade(grade) || (grade!=='Normal' && !gear[id]))return 0
     if(!validRefinement(refinement) || (refinement && !gear[id]?.refine))return 0
     if(rarity!==undefined && !isRarity(rarity))return 0
     if(!Object.hasOwn(items,id) || !Number.isSafeInteger(amount) || amount<=0)return 0
     const equip=items[id].category==='equipment'
+    const rolled=options?.affixes && rarity && equip ? readAffixes(gear[id]!.slots[0]!,rarity,options.affixes):undefined
+    if(options?.affixes && !rolled)return 0
     let left=amount
     if(!equip)for(const slot of this.content) {
-      if(slot.id!==id || slot.quantity===stackLimit)continue
+      if(slot.id!==id || (options?.unlockedOnly && slot.locked) || slot.quantity===stackLimit)continue
       const n=Math.min(left,stackLimit-slot.quantity)
       slot.quantity+=n
+      if(options?.lock)slot.locked=true
       left-=n
       if(!left)break
     }
     while(left && this.content.length<capacity) {
       const quantity= equip ? 1 : Math.min(left,stackLimit)
-      const slot:Slot={id,quantity,locked:false}
+      const slot:Slot={id,quantity,locked:!!options?.lock}
       if(equip){
         slot.sockets=readSockets(Array(socketCount??rollSockets(this.random)).fill(null))
         slot.grade=grade
         if(refinement)slot.refinement=refinement
         slot.instance=instanceId()
         slot.rarity=rarity??rollRarity(this.random)
-        slot.affixes=rollAffixes(gear[id]!.slots[0]!,slot.rarity,this.random)
+        slot.affixes=rolled??rollAffixes(gear[id]!.slots[0]!,slot.rarity,this.random)
       }
       this.content.push(slot)
       left-=quantity
@@ -365,16 +390,16 @@ export class Inventory {
     return amount-left
   }
 
-  buy(id:Product,quantity:number,map:string) {
+  buy(id:Product,quantity:number,map:string,unlockedOnly=false) {
     if(map!=='silverhaven' || typeof id!=='string' || !Object.hasOwn(stock,id) ||
        !Number.isSafeInteger(quantity) || quantity<1)return 'invalid'
     const cost=stock[id]*quantity
     if(!Number.isSafeInteger(cost) || cost>this.wallet)return 'funds'
     // add accepts partial stacks, so reserve room for the whole order first.
-    const room=this.content.reduce((n,s)=>n+(s.id===id?stackLimit-s.quantity:0),
+    const room=this.content.reduce((n,s)=>n+(s.id===id && !(unlockedOnly && s.locked)?stackLimit-s.quantity:0),
       (capacity-this.content.length)*stackLimit)
     if(quantity>room)return 'full'
-    this.add(id,quantity)
+    this.add(id,quantity,undefined,0,"Normal",undefined,{unlockedOnly})
     this.wallet-=cost
     return 'ok'
   }

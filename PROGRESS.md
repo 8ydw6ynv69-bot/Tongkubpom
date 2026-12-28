@@ -286,3 +286,5 @@ Pending physical iPhone and iPad Safari playtests · Verify landscape scrolling,
 # Phase 05 · Advanced Auto Farm
 
 05A–B · From main 733ecd3 (165 baseline tests). Added potion thresholds with shared cooldown, bounded wolf gathering, four movement modes, exclusions and priority, and ordered skill conditions using the active combo timer. Typecheck and 13 targeted tests passed. Physical iPhone/iPad checks pending for route capture, attack interruption and potion timing.
+
+05C–D · Combat checkpoint 9830cfd. AUTO filters rolled drops before pickup. Town service waits for safety and stages sales of unlocked jelly, horns and fangs only (off by default), deposits and potion orders in one character write. Spending cap spans the session. Typecheck, 36 targeted and 171 total tests passed. Physical Safari checks pending for storage errors, interruption during travel, low supplies and full bags.

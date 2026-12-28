@@ -310,7 +310,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     for (const s of spawns.slots) if (s.unit.target) basic(s.unit,player)
     auto.guard(now)
     if(pickup) {
-      const result=ground.collect(pickup,player)
+      const result=ground.collect(pickup,player,auto.filter)
       if(result)receipts.push(result)
       if(result || !ground.piles.has(pickup.id) || !walker.destination){
         auto.collected(pickup,result,now)

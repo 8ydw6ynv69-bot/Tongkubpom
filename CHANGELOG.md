@@ -122,3 +122,4 @@
 
 ## Phase 05
 - Added AUTO recovery, routes, targeting and conditional skills.
+- Added filtered loot, optional rare locking and budgeted Silverhaven trips.

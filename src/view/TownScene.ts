@@ -1,3 +1,5 @@
+import {townPlan} from '../simulation/supply.ts'
+import {reasons,type Reason} from '../simulation/auto.ts'
 import { keeper,warehouseHud } from './WarehouseHud.ts'
 import { merchant,shopHud } from './ShopHud.ts'
 import { blacksmith,blacksmithHud } from './BlacksmithHud.ts'
@@ -194,7 +196,43 @@ export class TownScene extends Phaser.Scene {
     }
   }
 
-  private travel(to: MapId, landing: Point, defeated=false) {
+  private tripActive=false
+  private writeBatch!:(inventory:InventorySave,done:(ok:boolean)=>void)=>void
+
+  private cancelTrip(reason:Reason){
+    if(!this.tripActive)return
+    this.tripActive=false
+    this.report.reason=reason
+    const notice=document.createElement('output')
+    notice.className='panel farm-notice'
+    notice.textContent='AUTO · '+reasons[reason]
+    document.body.append(notice)
+    window.setTimeout(()=>notice.remove(),5000)
+  }
+
+  private resupply(trip:NonNullable<Combat['auto']['trip']>){
+    const position={...this.walker.position}
+    this.tripActive=true
+    this.fight?.auto.stop('town')
+    this.travel('silverhaven',maps.silverhaven.spawn,false,()=>{
+      if(!this.tripActive || document.hidden)return this.cancelTrip('pause')
+      const plan=townPlan(this.ground.bag,trip.config.supply,this.report.spent,this.area)
+      if(typeof plan==='string')return this.cancelTrip(plan)
+      this.writeBatch(plan.data,ok=>{
+        if(!ok || !plan.commit())return this.cancelTrip('write')
+        this.report.gold+=plan.net
+        this.report.spent+=plan.cost
+        if(!this.tripActive || document.hidden)return this.cancelTrip('pause')
+        this.travel('greenleaf_meadow',position,false,()=>{
+          if(this.tripActive && !document.hidden && this.fight)
+            this.fight.auto.start(trip.config,this.fight.time,trip)
+          this.tripActive=false
+        })
+      })
+    })
+  }
+
+  private travel(to: MapId, landing: Point, defeated=false,arrived?:()=>void) {
     if (this.loading) return
     this.loading = true
     this.fight?.leave()
@@ -228,6 +266,7 @@ export class TownScene extends Phaser.Scene {
       this.centerCamera()
       this.loading = false
       overlay.hidden = true
+      arrived?.()
     })
   }
 
@@ -285,6 +324,13 @@ export class TownScene extends Phaser.Scene {
         done(ok)
       })
     }
+    this.writeBatch=writeInventory
+    const pauseTrip=()=>this.cancelTrip('pause')
+    for(const event of ['blur','pagehide','resize'])window.addEventListener(event,pauseTrip)
+    document.addEventListener('visibilitychange',pauseTrip)
+    const takeOver=()=>this.cancelTrip('manual')
+    window.addEventListener('keydown',takeOver,true)
+    window.addEventListener('pointerdown',takeOver,true)
     const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,writeInventory)
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
     const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings,{locked,writeInventory})
@@ -483,6 +529,8 @@ export class TownScene extends Phaser.Scene {
 
       this.player.alpha = this.battle!.update() ? .5 : 1
       if (!this.fight.player.alive) return this.travel('silverhaven',maps.silverhaven.spawn,true)
+      const trip=this.fight.auto.trip
+      if(trip && !this.session.inCombat)return this.resupply(trip)
     } else {
       this.ground.advance(Math.min(.5,delta/1000))
       this.session.advance(Math.min(.5,delta/1000))

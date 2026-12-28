@@ -49,3 +49,55 @@ test('first matching available skill, buff duration and mob count',()=>{
  assert.equal(choose(conditions,f.player,f.selected().unit,2,2,()=>true),'cross_blade')
  assert.equal(choose(conditions,f.player,f.selected().unit,2,2,id=>id!=='cross_blade'),'rising_strike')
 })
+
+import {townPlan,supplyDefaults,accepts} from '../src/simulation/supply.ts'
+import {Inventory} from '../src/simulation/items.ts'
+test('pickup filters leave rejected loot for manual collection and lock rare rolls',()=>{
+ const f=fight({})
+ const s={...supplyDefaults,lock:true,grade:'G',refine:2,affix:'ATK'}
+ const d={id:'iron_sword',rarity:'Rare',grade:'G',refinement:2,affixes:{ATK:2,STR:1}}
+ for(const patch of [{grade:'Normal'},{refinement:1},{affixes:{}},{id:'iron_sword',rarity:'Common'}])
+   assert.equal(accepts({...s,rarity:'Rare'},{...d,...patch}),false)
+ const pile={id:1,position:start,drops:[d,{id:'wooden_sword'}],gold:1}
+ f.ground.piles.set(1,pile)
+ assert.deepEqual(f.ground.collect(pile,f.player,s).items,['iron_sword'])
+ assert.ok(f.ground.bag.slots[0].locked)
+ assert.equal(pile.drops.length,1)
+ assert.deepEqual(f.ground.collect(pile,f.player).items,['wooden_sword'])
+})
+test('town stages stock, sell and storage atomically within a session budget',()=>{
+ const bag=new Inventory()
+ bag.deposit(1000)
+ bag.add('slime_jelly',5)
+ bag.add('wolf_fang')
+ bag.slots[1].locked=true
+ bag.add('iron_sword',1,'Rare')
+ const before=bag.snapshot()
+ const s={...supplyDefaults,low:true,sell:true,store:true}
+ assert.equal(supplyDefaults.sell,false)
+ assert.equal(townPlan(bag,s,101,'silverhaven'),'budget')
+ const plan=townPlan(bag,s,100,'silverhaven')
+ assert.deepEqual(bag.snapshot(),before)
+ assert.equal(plan.cost,900)
+ assert.equal(plan.net,-885)
+ assert.ok(plan.commit())
+ assert.equal(plan.commit(),false)
+ assert.equal(bag.warehouse[0].id,'iron_sword')
+ assert.equal(bag.slots[0].id,'wolf_fang')
+ assert.deepEqual(bag.snapshot(),plan.data)
+})
+test('low stock requests safe town and keeps session counters on return',()=>{
+ const f=fight({})
+ f.auto.stop('off')
+ const settings={...defaults,supply:{...supplyDefaults,low:true}}
+ f.auto.start(settings,0)
+ f.update(.5)
+ assert.ok(f.auto.trip)
+ const trip=f.auto.trip
+ f.auto.stop('town')
+ f.auto.report.spent=900
+ f.auto.start(settings,f.time,trip)
+ assert.equal(f.auto.report.spent,900)
+ f.auto.stop('pause')
+ assert.equal(f.auto.trip,undefined)
+})

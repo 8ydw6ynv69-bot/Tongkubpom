@@ -1,4 +1,4 @@
-import {farmFields} from './FarmFields.ts'
+import {farmFields,supplyFields} from './FarmFields.ts'
 import { items,type ItemId } from '../simulation/items.ts'
 import { reasons, defaults, type Config } from '../simulation/auto.ts'
 import { monsters } from '../simulation/entities.ts'
@@ -14,7 +14,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     <header><strong>ต่อสู้อัตโนมัติ</strong><button aria-label="ปิด">×</button></header>
     <div id="report"></div>
     <label>โหมด <select><option value="basic">โจมตีปกติ</option><option value="smart">ใช้ทักษะ</option></select></label>
-    <div id="pickup-settings"></div>
+    <div id="pickup-settings"></div><div id="filter"></div><h4>กลับเมือง</h4><div id="supply"></div>
     <div id="limits"></div><div id="recovery"></div><div id="path"></div><div id="points"></div>
     <h4>มอนสเตอร์เป้าหมาย</h4><div id="species"></div>
     <h4>ทักษะ · ใช้จากบนลงล่าง</h4>
@@ -28,6 +28,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
   const mode=root.querySelector('select')!
   mode.value=config.mode
   mode.onchange=()=>{config.mode=mode.value==='smart'?'smart':'basic';changed()}
+  supplyFields(root,config.supply,changed)
   farmFields(root,config.farm,()=>current()?.player.position,changed)
   const combo=root.querySelector<HTMLInputElement>(":scope > label input")!
   combo.checked=config.combo

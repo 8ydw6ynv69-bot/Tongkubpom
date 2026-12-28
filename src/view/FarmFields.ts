@@ -102,3 +102,32 @@ export function farmFields(root:Element,f:Farm,position:()=>Point|undefined,chan
   }
   render()
 }
+
+import {categories,type Supply} from '../simulation/supply.ts'
+import {rarities} from '../simulation/rarity.ts'
+import {gradeBonus,type Grade} from '../simulation/equipment.ts'
+import {ranges} from '../simulation/affixes.ts'
+
+export function supplyFields(root:Element,s:Supply,changed:()=>void){
+  const loot=fields(root.querySelector('#filter')!,changed)
+  for(const k of Object.keys(categories) as (keyof typeof categories)[]){
+    loot.check(categories[k],s.categories.includes(k),on=>{
+      s.categories=on?[...s.categories,k]:s.categories.filter(c=>c!==k)
+    })
+  }
+  const names=(keys:string[])=>Object.fromEntries(keys.map(k=>[k,k]))
+  loot.select<string>('ความหายาก ≥',names(rarities),s.rarity,v=>s.rarity=v as Supply['rarity'])
+  loot.select<string>('เกรด ≥',names(Object.keys(gradeBonus)),s.grade,v=>s.grade=v as Grade)
+  loot.select('โบนัส',{'':'ทั้งหมด',...names(Object.keys(ranges))},s.affix,v=>s.affix=v)
+  loot.number('ตีบวก ≥',s.refine,v=>s.refine=v,15)
+  loot.check('ล็อก Rare ขึ้นไป',s.lock,v=>s.lock=v)
+  const town=fields(root.querySelector('#supply')!,changed)
+  town.check('กลับเมืองเมื่อเต็ม',s.full,v=>s.full=v)
+  town.check('กลับเมืองเมื่อยาใกล้หมด',s.low,v=>s.low=v)
+  town.number('ยาเหลือ ≤',s.threshold,v=>s.threshold=v,998)
+  town.number('เติม HP ถึง (0 ปิด)',s.hpStock,v=>s.hpStock=v,999)
+  town.number('เติม SP ถึง (0 ปิด)',s.spStock,v=>s.spStock=v,999)
+  town.number('งบ Gold ต่อรอบ AUTO',s.budget,v=>s.budget=v,9999999)
+  town.check('ขายเฉพาะ Jelly / Horn / Fang',s.sell,v=>s.sell=v)
+  town.check('ฝากของที่ไม่ล็อก ยกเว้นยา',s.store,v=>s.store=v)
+}

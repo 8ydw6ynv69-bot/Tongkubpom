@@ -1,3 +1,4 @@
+import {supplyDefaults,validSupply,accepts,needsTown} from './supply.ts'
 import {farmDefaults,validFarm,score} from './farm.ts'
 import {reachable} from './spawns.ts'
 import { type ItemId } from './items.ts'
@@ -10,7 +11,7 @@ import { prototypeSkills, type Command } from './skills.ts'
 import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
-  farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()],
+  supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:[...prototypeSkills.keys()],
   radius:15, hp:30, types:Object.keys(monsters) as Species[],
 }
 export type Config = typeof defaults
@@ -18,20 +19,21 @@ export const rules = { pixelsPerMeter:12, interval:.25, timeout:18, exclude:6, f
 export const reasons = {
   off:'ปิดแล้ว', manual:'ควบคุมเอง', low:'HP ต่ำ', dead:'พ่ายแพ้', map:'เปลี่ยนแผนที่',
   unsafe:'ออกจากเขตปลอดภัยก่อน', config:'ตรวจสอบการตั้งค่า', failed:'เข้าถึงเป้าหมายไม่ได้',
+  town:'กลับเมือง',budget:'เกินงบ',trade:'เงินหรือพื้นที่ไม่พอ',storage:'คลังเต็ม',supplies:'ตรวจสอบยาและพื้นที่',write:'บันทึกไม่สำเร็จ',
   pause:'หยุดเมื่อพักเกม',
 }
 export type Reason = keyof typeof reasons
 export function newReport() {
-  return {hpUsed:0,spUsed:0,gold:0,quantities:{} as Partial<Record<ItemId,number>>,rare:[] as ItemId[],
+  return {spent:0,hpUsed:0,spUsed:0,gold:0,quantities:{} as Partial<Record<ItemId,number>>,rare:[] as ItemId[],
     jobExp:0,jobLevels:0,kills:0, seconds:0, exp:0, startLevel:1, level:1,
     get expPerHour(){return this.seconds ? Math.round(this.exp*3600/this.seconds) : 0},
     get levels(){return this.level-this.startLevel}, reason:'off' as Reason}
 }
-export function copyConfig({farm=farmDefaults,loot=false,mode,reserve,combo,skills,radius,hp,types}:Config):Config {
-  return {farm:structuredClone(farm),loot,mode,reserve,combo,skills:[...skills],radius,hp,types:[...types]}
+export function copyConfig({supply=supplyDefaults,farm=farmDefaults,loot=false,mode,reserve,combo,skills,radius,hp,types}:Config):Config {
+  return {supply:structuredClone(supply),farm:structuredClone(farm),loot,mode,reserve,combo,skills:[...skills],radius,hp,types:[...types]}
 }
 export function validConfig(c:Config) {
-  return !!c && (c.farm===undefined || validFarm(c.farm)) && (c.loot===undefined || typeof c.loot==='boolean') && (c.mode==='basic'||c.mode==='smart') && typeof c.combo==='boolean' &&
+  return !!c && (c.supply===undefined || validSupply(c.supply)) && (c.farm===undefined || validFarm(c.farm)) && (c.loot===undefined || typeof c.loot==='boolean') && (c.mode==='basic'||c.mode==='smart') && typeof c.combo==='boolean' &&
     Number.isInteger(c.reserve) && c.reserve>=0 && c.reserve<=100 &&
     Array.isArray(c.skills) && c.skills.length<=prototypeSkills.size &&
     new Set(c.skills).size===c.skills.length && c.skills.every(id=>prototypeSkills.has(id)) &&
@@ -45,6 +47,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
   smart:(config:Config,target:Actor)=>void, progression:Progression, ground:Ground, report=newReport(),clock=Date.now) {
   const p=hero.unit
   let running=false, anchor:Point=p.position, config=defaults
+  let town=false
   let waypoint=0,gatherUntil=0
   let startJob=0,startJobExp=0
   let started=0, next=0, deadline=0, failures=0
@@ -58,7 +61,8 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     let best=Infinity, choice:Pile|undefined
     for(const pile of ground.piles.values()) {
       if((config.farm.area==='still' && !ground.reachable(pile,p)) || !inside(pile.position) || (blocked.get(pile)??0)>now)continue
-      if(full.has(pile) && !pile.drops.some(({id})=>ground.bag.fits(id)))continue
+      if(!pile.gold && !pile.drops.some(d=>accepts(config.supply,d)))continue
+      if(full.has(pile) && !pile.drops.some(d=>accepts(config.supply,d)&&ground.bag.fits(d.id)))continue
       const d=distance(p.position,pile.position)
       if(d<best){best=d;choice=pile}
     }
@@ -100,7 +104,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     target=undefined
     send({kind:'cancel'})
   }
-  function start(settings:Config,now:number) {
+  function start(settings:Config,now:number,resume?:{anchor:Point,waypoint:number}) {
     if(running)return false
     running=true
     if(!validConfig(settings) || !settings.types.some(t=>!settings.farm?.exclude.includes(t)) ||
@@ -112,19 +116,20 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     if(!send({kind:'cancel'})){stop('map');return false}
     config=copyConfig(settings)
     config.skills=config.skills.filter(id=>progression.job.unlocked(id))
-    waypoint=0
+    town=false
+    waypoint=resume?.waypoint??0
     gatherUntil=0
-    report.hpUsed=report.spUsed=0
-    started=now
-    startJob=progression.job.level
-    startJobExp=progression.job.total
-    report.gold=0
-    report.quantities={}
-    report.rare=[]
-    report.jobExp=report.jobLevels=0
-    report.kills=report.seconds=report.exp=0
-    report.startLevel=report.level=progression.level
-    anchor={...p.position}
+    if(!resume){
+      report.spent=report.hpUsed=report.spUsed=report.gold=0
+      report.quantities={}
+      report.rare=[]
+      report.jobExp=report.jobLevels=report.kills=report.seconds=report.exp=0
+      report.startLevel=report.level=progression.level
+    }
+    started=now-report.seconds
+    startJob=progression.job.level-report.jobLevels
+    startJobExp=progression.job.total-report.jobExp
+    anchor={...(resume?.anchor??p.position)}
     hero.walker.limit(config.farm.area==='still'?()=>false:inside)
     skipped.clear()
     failures=0
@@ -192,6 +197,13 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
       if(config.mode==='smart')smart(config,target)
       return
     }
+    if(needsTown(ground.bag,config.supply) && !threatened()){
+      send({kind:'cancel'})
+      collecting=undefined
+      town=true
+      return
+    }
+    town=false
     if(collecting || tryLoot(now))return
     for(const [id,end] of skipped)if(now>=end)skipped.delete(id)
     if(gather(now))return
@@ -227,8 +239,10 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     target=undefined
   }
   return {start,stop,update,guard,killed,collected,report,
+    get filter(){return running && collecting?config.supply:undefined},
+    get trip(){return running && town && !threatened()?{anchor,waypoint,config}:undefined},
     get floor(){return running ? config.reserve*p.stats.maxSp/100 : 0},
     get running(){return running}, get reason(){return report.reason},
-    get state(){return !running?'หยุด':collecting?'เก็บของ':target?p.state==='attack'?'โจมตี':'เข้าหา':hero.walker.destination?'กลับจุดเริ่ม':'ค้นหา'},
+    get state(){return !running?'หยุด':town?'รอกลับเมือง':collecting?'เก็บของ':target?p.state==='attack'?'โจมตี':'เข้าหา':hero.walker.destination?'กลับจุดเริ่ม':'ค้นหา'},
   }
 }

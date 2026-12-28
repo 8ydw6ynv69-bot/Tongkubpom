@@ -550,3 +550,4 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 :is(#shop,#warehouse) button:disabled { opacity:.6; }
 #preferences input[type=number] { width:6em; margin-left:auto; font-size:16px; padding:6px; }
 #preferences fieldset { min-width:0; border:1px solid #466074; margin:6px 0; }
+.farm-notice { position:fixed; top:45%; left:50%; transform:translateX(-50%); z-index:100; padding:12px; pointer-events:none; }
