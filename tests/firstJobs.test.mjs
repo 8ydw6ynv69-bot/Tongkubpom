@@ -28,7 +28,7 @@ test('class trees enforce prerequisites, passives, isolation, reload and free re
     const {active,ids,free}=job.kit
     assert.equal(active.length,3)
     assert.equal(ids.length,5)
-    assert.equal(job.available,5)
+    assert.equal(job.available,35)
     assert.deepEqual(Job.restore(10,job.snapshot()).snapshot(),job.snapshot())
     for(const id of ids.slice(3)){
       const stat=tree[id].stat

@@ -1,7 +1,8 @@
 import { Job, type JobSave } from './jobs.ts'
 import { monsters, type Actor, type Species } from './entities.ts'
 
-export const requirements = [100,130,160,200,240,290,340,400,450] as const
+export {baseCurve as requirements} from './curves.ts'
+import {baseCurve as requirements} from './curves.ts'
 export const levelCap = requirements.length+1
 export const maxTotal = requirements.reduce((sum,n)=>sum+n,0)
 export const rewards:Record<Species,number> = {

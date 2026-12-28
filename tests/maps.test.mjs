@@ -1,16 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { maps, inPortal, safeEdge } from '../src/simulation/maps.ts'
+import { maps, portals, inPortal, safeEdge } from '../src/simulation/maps.ts'
 import { createPlanner } from '../src/simulation/navigation.ts'
 import { validateSave, createAutosave } from '../src/persistence.ts'
 
 test('both portals are reachable and land outside the return trigger',()=>{
   for(const map of Object.values(maps)){
-    const {at,to,landing} = map.portal
+    for(const {at,to,landing} of portals(map.id)){
     assert.ok(createPlanner(map)(map.spawn,at))
     assert.ok(inPortal(map.id,at))
     assert.ok(!inPortal(to,landing))
     assert.ok(createPlanner(maps[to])(landing,maps[to].portal.at))
+    }
   }
   assert.ok(maps.greenleaf_meadow.spawn.x < safeEdge)
 })

@@ -13,33 +13,53 @@ const props = grove.map(([x,y])=>({
   base: {x:x-12,y:y-9,width:24,height:18},
 }))
 export const safeEdge = -252
-export type MapId = 'silverhaven' | 'greenleaf_meadow'
+export const fields=['greenleaf_meadow','whisperwood_forest','crystal_cavern','sunscar_desert','frostpeak_mountains','dragons_abyss'] as const
+export type Field=typeof fields[number]
+export type MapId='silverhaven'|Field
+interface Portal { at:Point; to:MapId; landing:Point }
 interface Area extends Omit<typeof town,'props'> {
   props: readonly (typeof town.props)[number][]
   id: MapId
   title: string
   label: string
   spawn: Point
-  portal: { at: Point; to: MapId; landing: Point }
+  portal: Portal
+  onward?: Portal
+  tint?: number
 }
 const entrance = {x:-320,y:14}
+// Shared collision template for navigation, drops and patrols.
+function field(id:Field,title:string,label:string,tint?:number):Area{
+  const index=fields.indexOf(id), next=fields[index+1]
+  return {
+    bounds: {...town.bounds}, props, obstacles: props.map(p=>p.base),
+    id,title,label,tint,spawn:entrance,
+    portal:{at:{x:-407,y:14},to:fields[index-1]??'silverhaven',landing:{x:index?349:78,y:12}},
+    onward:next?{at:{x:407,y:14},to:next,landing:entrance}:undefined,
+  }
+}
 export const maps: Record<MapId, Area> = {
   silverhaven: {
     ...town, id:'silverhaven', title:'ซิลเวอร์เฮเวน', label:'SILVERHAVEN', spawn,
     portal: {at:{x:144,y:12}, to:'greenleaf_meadow', landing:entrance},
   },
-  greenleaf_meadow: {
-    bounds: {...town.bounds}, props, obstacles: props.map(p=>p.base),
-    id:'greenleaf_meadow', title:'ทุ่งกรีนลีฟ', label:'GREENLEAF · 1–10', spawn:entrance,
-    portal: {at:{x:-407,y:14}, to:'silverhaven', landing:{x:78,y:12}},
-  },
+  greenleaf_meadow:field(fields[0],'ทุ่งกรีนลีฟ','GREENLEAF · 1–10'),
+  whisperwood_forest:field(fields[1],'ป่ากระซิบ','Whisperwood Forest · 10–20',0x83caa2),
+  crystal_cavern:field(fields[2],'ถ้ำผลึก','Crystal Cavern · 20–30',0xb293fa),
+  sunscar_desert:field(fields[3],'ทะเลทรายสุริยัน','Sunscar Desert · 30–40',0xffbc77),
+  frostpeak_mountains:field(fields[4],'ยอดเขาเหมันต์','Frostpeak Mountains · 40–50',0x97daff),
+  dragons_abyss:field(fields[5],'เหวมังกร',"Dragon's Abyss · 50–60",0xe17688),
 }
 export function isMap(id: unknown): id is MapId {
   return typeof id === 'string' && Object.hasOwn(maps,id)
 }
-export const inPortal = (id: MapId, p: Point) => distance(maps[id].portal.at,p) <= 17
-for (const area of Object.values(maps)) {
-  const {to, landing, at} = area.portal
-  if (!canStand(area.spawn,area) || !canStand(at,area) || !canStand(landing,maps[to]) ||
-      inPortal(to,landing)) throw new Error('Unsafe portal in '+area.id)
+export function portals(id:MapId){
+  const {portal,onward}=maps[id]
+  return onward?[portal,onward]:[portal]
+}
+export const portalAt=(id:MapId,p:Point)=>portals(id).find(({at})=>distance(at,p)<=17)
+export const inPortal=(id:MapId,p:Point)=>!!portalAt(id,p)
+for(const area of Object.values(maps))for(const {at,to,landing} of portals(area.id)){
+  if(!canStand(area.spawn,area)||!canStand(at,area)||!canStand(landing,maps[to])||
+    inPortal(to,landing)||!portals(to).some(p=>p.to===area.id))throw Error('Unsafe portal in '+area.id)
 }

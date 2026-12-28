@@ -5,7 +5,8 @@ import { activeIds,title,prototypeSkills } from './skills.ts'
 import { classes, firstJob,type ClassId } from './classes.ts'
 export { classes }
 export const jobHall={x:-127,y:15}
-export const jobCosts=[60,80,100,130,160,200,240,280,320]
+import { jobCurve } from './curves.ts'
+export const jobCosts=jobCurve
 export const jobCap=jobCosts.length+1
 export const jobMaximum=jobCosts.reduce((a,b)=>a+b,0)
 const rewards:Record<Species,number>={greenleaf_slime:15,horn_rabbit:25,meadow_wolf:45}
@@ -85,7 +86,7 @@ export class Job {
   static restore(base:number,data?:JobSave) {
     const job=new Job()
     // Missing or legacy Novice records retain Beginner access.
-    if(base!==10 || !data)return job
+    if(!Number.isInteger(base) || base<10 || !data)return job
     const profile=firstJob(data.classId)
     if(!profile)return job
     job.selected=profile
@@ -101,7 +102,7 @@ export class Job {
 
   advance(base:number,map:MapId,id:string,confirmed:boolean,stopAuto:()=>void) {
     const profile=firstJob(id)
-    if(this.advanced || base!==10 || map!=='silverhaven' || confirmed!==true ||
+    if(this.advanced || !Number.isInteger(base) || base<10 || map!=='silverhaven' || confirmed!==true ||
        !profile)return false
     stopAuto()
     this.selected=profile

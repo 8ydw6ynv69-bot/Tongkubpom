@@ -41,7 +41,7 @@ export function mount(game:Game) {
         <label>Base Lv.<input data-gm="base-lv" type="number" inputmode="numeric" min="1" max="${levelCap}"><button data-gm="base">ตั้งค่า</button></label>
         <label>อาชีพ<select data-gm="class">${classes.slice(1).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
         <label>Job Lv.<input data-gm="job-lv" type="number" inputmode="numeric" min="1" max="${jobCap}"><button data-gm="job">ตั้งค่า</button></label>
-        <small>เปลี่ยนอาชีพ ที่ Silverhaven เมื่อ Base Lv.${levelCap} · ลดเลเวลจะตรวจแต้มและอุปกรณ์ใหม่</small>
+        <small>เปลี่ยนอาชีพ ที่ Silverhaven เมื่อ Base Lv.10+ · ลดเลเวลจะตรวจแต้มและอุปกรณ์ใหม่</small>
         <label>EXP / Gold<input data-gm="amount" type="number" inputmode="numeric" value="100" min="1"></label>
         <div><button data-gm="baseExp">+ Base EXP</button><button data-gm="jobExp">+ Job EXP</button><button data-gm="gold">+ Gold</button></div>
         <div><button data-gm="heal">เต็ม HP / SP</button><button data-gm="god" aria-pressed="false">God Mode · OFF</button></div>

@@ -7,7 +7,7 @@ import { places,gear,checkGear,checkLoadout,wearer } from '../src/simulation/equ
 import { createCombat } from '../src/simulation/combat.ts'
 import { createWalker } from '../src/simulation/navigation.ts'
 import { maps } from '../src/simulation/maps.ts'
-import { Progression,maxTotal } from '../src/simulation/progression.ts'
+import { Progression } from '../src/simulation/progression.ts'
 import { jobMaximum,free } from '../src/simulation/jobs.ts'
 import { defaults } from '../src/simulation/auto.ts'
 import { damage } from '../src/simulation/entities.ts'
@@ -100,7 +100,7 @@ test('HP and SP clamp without healing, including repeated swaps',()=>{
 test('flat ATK precedes mastery and is applied in both combat modes',()=>{
   for(const auto of [false,true]){
     const {s,b,move,add}=setup()
-    const p=Progression.restore({level:10,total:maxTotal,exp:0},{classId:'warrior',total:jobMaximum,ranks:{...free,sword_mastery:5}})
+    const p=Progression.restore({level:10,total:2310,exp:0},{classId:'warrior',total:jobMaximum,ranks:{...free,sword_mastery:5}})
     s.bindJob(p.job)
     move('mainHand',add('iron_sword'))
     const f=createCombat(createWalker(maps.greenleaf_meadow,{x:-219,y:13}),{session:s,progression:p,random:()=>.9})
@@ -121,7 +121,7 @@ import { characterSave,validateSave } from '../src/persistence.ts'
 const record={version:6,map:'silverhaven',position:maps.silverhaven.spawn,zoom:1.1,
   attributes:{...initial,STR:8},characterId:'hero',auto:{...defaults,skills:['quick_slash']},
   job:{classId:'warrior',total:jobMaximum,ranks:{...free,sword_mastery:5}},
-  progression:{level:10,exp:0,total:maxTotal}}
+  progression:{level:10,exp:0,total:2310}}
 test('v6 begins empty, v7 round trip preserves ownership, locks, class, wallet and progression',()=>{
   const {b,add,move}=setup()
   b.deposit(51)

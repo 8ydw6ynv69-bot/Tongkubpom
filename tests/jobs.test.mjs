@@ -56,8 +56,8 @@ test('only new attributed kills earn Job EXP at Base cap, exact boundaries and c
   assert.deepEqual([p.job.level,p.job.exp,p.job.available],[2,0,1])
   p.reward(hero,dead('horn_rabbit'))
   assert.equal(p.job.exp,25)
-  for(let i=0;i<40;i++)p.reward(hero,dead('meadow_wolf'))
-  assert.deepEqual([p.total,p.job.total,p.job.level,p.job.exp,p.job.available],[maxTotal,jobMaximum,10,0,9])
+  for(let i=0;i<jobMaximum/45;i++)p.reward(hero,dead('meadow_wolf'))
+  assert.deepEqual([p.total,p.job.total,p.job.level,p.job.exp,p.job.available],[maxTotal,jobMaximum,40,0,39])
 })
 test('rank costs, gates, prerequisites, cap and percentages',()=>{
   assert.ok(validRanks(1,free))

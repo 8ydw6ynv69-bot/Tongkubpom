@@ -19,7 +19,7 @@ import { controls } from '../controls.ts'
 import { characterSave, clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
 import { createWalker } from '../simulation/navigation.ts'
 import type { Point } from '../simulation/movement.ts'
-import { inPortal, maps, type MapId } from '../simulation/maps.ts'
+import { portalAt, portals, maps, type MapId } from '../simulation/maps.ts'
 import { battleView } from './BattleView.ts'
 import { Session } from '../simulation/session.ts'
 import { createCombat, type Combat } from '../simulation/combat.ts'
@@ -125,7 +125,6 @@ export class TownScene extends Phaser.Scene {
     }
     this.mapObjects.length = this.scenery.length = 0
     const area = maps[this.area]
-    const {at,to} = area.portal
     const town = area.id === 'silverhaven'
     document.querySelector('.location strong')!.textContent = area.title
     document.querySelector('.location small')!.textContent = area.label
@@ -142,7 +141,7 @@ export class TownScene extends Phaser.Scene {
         p.ctx.drawImage(tree, x-tree.width/2+p.random(10), y-frames.tree[1]+p.random(8))
       }
     })
-    this.mapObjects.push(this.add.image(0,0,area.id).setDepth(-1000))
+    this.mapObjects.push(this.add.image(0,0,area.id).setTint(area.tint??0xffffff).setDepth(-1000))
     for (const { x, y, kind } of area.props) {
       if (!this.textures.exists(kind)) this.propTexture(kind)
       const image = this.add.existing(new Scenery(this,x,y,kind)).setDepth(y)
@@ -151,12 +150,14 @@ export class TownScene extends Phaser.Scene {
       this.mapObjects.push(image)
     }
 
-    const portal = this.add.image(at.x,at.y,'portal').setDisplayOrigin(32,61).setDepth(at.y-1)
-    const label = this.add.text(at.x,at.y-41,maps[to].title+' ›', {
-      font:'bold 12px system-ui', color:'#fff2c4', backgroundColor:'#132f41ed',
-      padding:{x:6,y:2}, resolution:2,
-    }).setOrigin(.5,1).setDepth(450)
-    this.mapObjects.push(portal,label)
+    for(const {at,to} of portals(this.area)){
+      const portal = this.add.image(at.x,at.y,'portal').setDisplayOrigin(32,61).setDepth(at.y-1)
+      const label = this.add.text(at.x,at.y-41,maps[to].title+' ›', {
+        font:'bold 12px system-ui', color:'#fff2c4', backgroundColor:'#132f41ed',
+        padding:{x:6,y:2}, resolution:2,
+      }).setOrigin(.5,1).setDepth(450)
+      this.mapObjects.push(portal,label)
+    }
     if (!town) {
       this.fight = createCombat(this.walker,{
         ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
@@ -211,6 +212,7 @@ export class TownScene extends Phaser.Scene {
   }
 
   private resupply(trip:NonNullable<Combat['auto']['trip']>){
+    const origin=this.area
     const position={...this.walker.position}
     this.tripActive=true
     this.fight?.auto.stop('town')
@@ -223,7 +225,7 @@ export class TownScene extends Phaser.Scene {
         this.report.gold+=plan.net
         this.report.spent+=plan.cost
         if(!this.tripActive || document.hidden)return this.cancelTrip('pause')
-        this.travel('greenleaf_meadow',position,false,()=>{
+        this.travel(origin,position,false,()=>{
           if(this.tripActive && !document.hidden && this.fight)
             this.fight.auto.start(trip.config,this.fight.time,trip)
           this.tripActive=false
@@ -457,9 +459,8 @@ export class TownScene extends Phaser.Scene {
             return
           }
         }
-        const {at} = maps[this.area].portal
-        const portalTap = distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-65)
-        const goal = portalTap ? at : { x: point.x, y: point.y }
+        const portalTap = portals(this.area).find(({at})=>distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-65))
+        const goal = portalTap ? portalTap.at : { x: point.x, y: point.y }
         if (portalTap) this.armed = true
         if (this.fight ? this.fight.command({kind:'walk',point:goal}) : this.walker.select(goal)) {
           this.marker.setPosition(goal.x, goal.y).setVisible(true)
@@ -551,9 +552,10 @@ export class TownScene extends Phaser.Scene {
       this.career.refresh()
     }
     const next = this.walker.position
-    if (!inPortal(this.area,next)) this.armed = true
+    const gate=portalAt(this.area,next)
+    if (!gate) this.armed = true
     else if (this.armed) {
-      const {to,landing} = maps[this.area].portal
+      const {to,landing} = gate
       return this.travel(to,landing)
     }
     const dx = next.x - before.x, dy = next.y - before.y

@@ -314,3 +314,7 @@ Pending physical iPhone and iPad Safari playtests · Check Thai label fit and sc
 Strict typecheck and all 188 tests passed, including a solo kill per class, full-bag metadata recovery, buffs, Clown scaling and AUTO. Production and GM builds passed with the existing large chunk warning. GM markers absent in production. Isolated Chromium touch emulation at 844×390 checked GM Mage selection, reload, job training, Meadow hotbar and preset rules.
 
 Pending physical iPhone and iPad Safari playtests · Verify Hall confirmation, hotbar labels, rapid taps, full bags and background reload. Compare sustained solo wolf survival, SP use, ranged pursuit near obstacles, group pulls, healing thresholds and Job EXP per hour across all eight classes. Stop before 06DE.
+
+# Phase 06DEF · World and adventure
+
+1 · From main 023af42. Added five linked fields using the Meadow collision template and tinted original placeholders. West returns, east advances. Level bands are recommendations. AUTO resupply returns to the originating field. Provisional Base/Job costs after Lv.10 rise by 100/70 per level to caps 60/40. Legacy totals unchanged. Strict typecheck and 43 targeted tests passed after updating cap fixtures. Pending device portal taps, resupply travel and leveling pace.
