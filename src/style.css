@@ -539,3 +539,6 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #smith output { color:#ffda86; min-height:1.5em; }
 #smith #refine { background:#235b60; border-color:#9debd6; }
 #smith #refine:disabled { opacity:.6; }
+#smith label { min-height:44px; align-content:center; cursor:pointer; }
+#smith input { width:20px; height:20px; vertical-align:middle; }
+#smith output:empty { display:none; }

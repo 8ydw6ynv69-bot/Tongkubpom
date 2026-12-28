@@ -218,3 +218,7 @@ Pending physical iPhone and iPad Safari playtests · Check touch targets and saf
 Rollback 31a443f11576e67b14418c013a57793ea555bcab matched origin/main and passed 144 baseline tests.
 
 A · Registered Protection Scrolls and atomic payment. Missing or invalid pity loads as zero in v7. Eight refinement tests passed.
+
+B · Checkpoint A 1c3086d. Blacksmith displays base, pity and final chance. Protection resets after each attempt or selection change. All 147 tests, strict type checking and both builds passed with the existing chunk size warning. No lint script. Production JS excludes GM controls and database name. Chromium touch component checks at 844×390 and 1024×768 verified a two-scroll GM grant, protected failure, one scroll spent, toggle reset and 50% → 52% preview.
+
+Pending physical iPhone and iPad Safari playtests · Check landscape safe areas and touch, protected success and failure, unprotected downgrade, worn and bagged item pity after backgrounding and reload. Stop before 04E.1.

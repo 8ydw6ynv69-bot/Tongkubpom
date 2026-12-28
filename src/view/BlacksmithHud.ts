@@ -12,12 +12,17 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
   const preview=panel.querySelector('section')!
   const feedback=panel.querySelector('output')!
   const attempt=panel.querySelector<HTMLButtonElement>('#refine')!
+  const protection=panel.querySelector('label')!
+  const toggle=protection.querySelector('input')!
+  toggle.onchange=()=>render(select.selectedIndex,'',toggle.checked)
   let choices:Slot[]=[]
   panel.onkeydown=e=>e.stopPropagation()
   panel.querySelector('button')!.onclick=()=>panel.close()
   select.onchange=()=>render(select.selectedIndex)
 
-  function render(index:number,message=''){
+  function render(index:number,message='',protect=false){
+    protection.hidden=true
+    toggle.checked=false
     const worn=Object.values(bag.equipped)
     choices=[...worn,...bag.slots].filter(s=>gear[s.id]?.refine)
     select.replaceChildren(...choices.map((s,i)=>new Option(
@@ -39,10 +44,14 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
       preview.textContent=`ระดับสูงสุด · ${key.toUpperCase()} ${baseStats(item)[key]} · ${options}`
       return
     }
-    const risk=plan.failure===plan.level?'คงระดับ':'ลดเหลือ +'+plan.failure
+    protection.hidden=false
+    toggle.disabled=!bag.scrolls
+    toggle.checked=protect && !toggle.disabled
+    protection.querySelector('span')!.textContent=String(bag.scrolls)
+    const risk=toggle.checked || plan.failure===plan.level?'คงระดับ':'ลดเหลือ +'+plan.failure
     preview.innerHTML=`<b>+${plan.level} → +${plan.target} · ${plan.key.toUpperCase()} ${plan.before} → ${plan.after}</b>
       <small>${options}</small>
-      <div>สำเร็จ ${plan.chance}% ${plan.chance<100?' · หากพลาด'+risk:''}</div>
+      <div>พื้นฐาน ${plan.base}% · พิตี +${plan.pity}% · สำเร็จ ${plan.chance}% ${plan.chance<100?' · หากพลาด'+risk:''}</div>
       <div>Gold ${plan.gold} / มี ${bag.gold} · Refinement Stone ${plan.stones} / ใช้ได้ ${bag.stones}</div>`
     attempt.disabled=bag.gold<plan.gold || bag.stones<plan.stones
     attempt.textContent=attempt.disabled?'Gold หรือหินไม่พอ':'ตีบวก +'+plan.target
@@ -52,7 +61,7 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
     const index=select.selectedIndex,item=choices[index]
     if(!item)return
     const old=item.refinement??0
-    const result=session().refine(item,map(),false)
+    const result=session().refine(item,map(),false,undefined,toggle.checked)
     if(!result){feedback.textContent='ยังตีบวกไม่ได้ กรุณาลองใหม่';return}
     save()
     render(index,(result.success?'สำเร็จ':result.level===old?'พลาด · คงระดับ':'พลาด · ลดระดับ')+
