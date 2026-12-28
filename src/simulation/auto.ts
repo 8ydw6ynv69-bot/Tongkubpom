@@ -1,4 +1,4 @@
-import { items,type ItemId } from './items.ts'
+import { type ItemId } from './items.ts'
 import type { Ground,Pile,Receipt } from './loot.ts'
 import type { Progression } from './progression.ts'
 import { distance, monsters, type Actor, type Species } from './entities.ts'
@@ -55,7 +55,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     let best=Infinity, choice:Pile|undefined
     for(const pile of ground.piles.values()) {
       if(!inside(pile.position) || (blocked.get(pile)??0)>now)continue
-      if(full.has(pile) && !pile.drops.some(id=>ground.bag.fits(id)))continue
+      if(full.has(pile) && !pile.drops.some(({id})=>ground.bag.fits(id)))continue
       const d=distance(p.position,pile.position)
       if(d<best){best=d;choice=pile}
     }
@@ -75,7 +75,7 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
     report.gold+=result.gold
     for(const id of result.items) {
       report.quantities[id]=(report.quantities[id]??0)+1
-      if(items[id].rarity==='Rare'){
+      if(result.rare?.includes(id)){
         report.rare.push(id)
         if(report.rare.length>20)report.rare.shift()
       }

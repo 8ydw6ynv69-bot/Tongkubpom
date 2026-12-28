@@ -1,3 +1,4 @@
+import { tiers,isRarity } from '../simulation/rarity.ts'
 import type { Settings } from '../persistence.ts'
 import type { Session } from '../simulation/session.ts'
 import type { Combat } from '../simulation/combat.ts'
@@ -45,6 +46,7 @@ export function mount(game:Game) {
       <div>
         <strong>กระเป๋าทดสอบ</strong>
         <label><select aria-label="Item ID" data-gm="item"></select><input aria-label="จำนวน" data-gm="qty" type="number" inputmode="numeric" min="1" value="1"><button data-gm="give">รับ</button></label>
+        <label>Rarity<select data-gm="tier"><option value="">สุ่ม · Random</option></select></label>
         <div><button data-gm="kit">อุปกรณ์ทุกชิ้น</button><button data-gm="fill">เติมเต็ม</button><button data-gm="clear">ล้างกระเป๋า</button></div>
         <strong>แผนที่และมอนสเตอร์</strong>
         <label><select aria-label="Map" data-gm="map"></select><button data-gm="warp">ย้ายแผนที่</button></label>
@@ -61,6 +63,9 @@ export function mount(game:Game) {
     return select
   }
   const item=menu('item',items),map=menu('map',maps),mob=menu('mob',monsters)
+  const tier=menu('tier',tiers)
+  item.onchange=()=>{tier.disabled=items[item.value as ItemId].category!=='equipment'}
+  tier.disabled=true
   let god=false,busy=false
   function show(message:string){
     const save=game.snapshot()
@@ -106,7 +111,7 @@ export function mount(game:Game) {
   function changed(message:string){game.save();show(message)}
   bind('gold',()=>bag.deposit(number('amount')) ? changed('เพิ่ม Gold แล้ว') : show('จำนวนไม่ถูกต้อง'))
   bind('give',()=>{
-    const n=bag.add(item.value as ItemId,number('qty'))
+    const n=bag.add(item.value as ItemId,number('qty'),isRarity(tier.value)?tier.value:undefined)
     if(n)changed(`รับ ${item.value} × ${n}`)
     else show('ตรวจจำนวนหรือพื้นที่ว่าง')
   })

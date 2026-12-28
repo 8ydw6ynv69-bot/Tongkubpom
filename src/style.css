@@ -493,8 +493,6 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 #slots i { background:#0b182678; border:1px solid #445468; border-radius:7px; }
 #slots button { padding:0; }
 #slots small,#detail small { display:block; color:#cde3f6; }
-#slots .Rare { color:#e1baff; border-color:#be8aff; }
-#slots .Uncommon { color:#7de7ca; }
 #slots .small_hp { color:#ff9393; }
 #slots .small_sp { color:#88caff; }
 #detail { background:#0f1f30; border-radius:7px; padding:10px; line-height:1.6; }

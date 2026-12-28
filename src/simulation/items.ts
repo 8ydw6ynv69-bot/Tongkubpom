@@ -1,3 +1,4 @@
+import { isRarity,rollRarity,type Rarity } from './rarity.ts'
 import { checkLoadout, gear, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
@@ -16,9 +17,9 @@ export const items:Record<ItemId,Definition>={
   small_hp:{name:'Small HP Potion',category:'consumable',rarity:'Common',recovery:{resource:'hp',amount:100}},
   small_sp:{name:'Small SP Potion',category:'consumable',rarity:'Common',recovery:{resource:'sp',amount:30}},
   wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
-  iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Uncommon'},
-  leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Uncommon'},
-  silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Rare'},
+  iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Common'},
+  leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Common'},
+  silver_ring:{name:'Silver Ring',category:'equipment',rarity:'Common'},
 }
 
 type Table={gold:[number,number],rolls:[ItemId,number][]}
@@ -39,7 +40,7 @@ export function rollDrops(type:Species,random:()=>number) {
 }
 
 export const capacity=40, stackLimit=999
-export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string }
+export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity }
 export interface InventorySave {
   gold:number
   readyAt:number
@@ -128,6 +129,7 @@ export class Inventory {
         if(typeof s.instance==='string' && seen.has(s.instance))return
         if(typeof s.instance==='string')seen.add(s.instance)
         entry.instance=validInstance(s.instance)?s.instance:instanceId()
+        entry.rarity=isRarity(s.rarity)?s.rarity:'Common'
         entry.quantity=1
       } else if(s.instance!==undefined || !Number.isInteger(s.quantity) || s.quantity<1 || s.quantity>stackLimit)return
       return entry
@@ -172,7 +174,8 @@ export class Inventory {
   }
 
   // Return the quantity actually accepted, leaving any remainder with the caller.
-  add(id:ItemId,amount=1) {
+  add(id:ItemId,amount=1,rarity?:Rarity) {
+    if(rarity!==undefined && !isRarity(rarity))return 0
     if(!Object.hasOwn(items,id) || !Number.isSafeInteger(amount) || amount<=0)return 0
     const equip=items[id].category==='equipment'
     let left=amount
@@ -186,7 +189,10 @@ export class Inventory {
     while(left && this.content.length<capacity) {
       const quantity= equip ? 1 : Math.min(left,stackLimit)
       const slot:Slot={id,quantity,locked:false}
-      if(equip)slot.instance=instanceId()
+      if(equip){
+        slot.instance=instanceId()
+        slot.rarity=rarity??rollRarity()
+      }
       this.content.push(slot)
       left-=quantity
     }
