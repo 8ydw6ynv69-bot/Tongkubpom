@@ -180,3 +180,5 @@ Owner approved Phase 04A. Rollback bcfbeb5f0910a293790cfb8954398d334f8f532a matc
 A · Added ten positions, four item profiles, requirements, transactional swaps, ring identity checks and derived bonuses before passives. All 44 focused equipment, loot, status, job and auto tests passed.
 
 B · v0.0.11 comparison, ten-slot mobile preview, existing layered visuals and v7 save recovery integrated. All 126 tests passed including nine new equipment tests. Strict type checking and production build passed with the existing Vite chunk warning. No lint script configured. Chromium touch emulation at 844×390 and 1024×768 checked level rejection, a locked sword swap, both rings, armor HP, reload, removal and AUTO lock. Default outfit remains cosmetic. Sword and coat reuse scaled atlas layers. Physical iPhone and iPad checks pending.
+
+Deployment verified · GitHub main f8b8624853027684618bfa06245b4ac6199f6e25. Vercel DDsCuZHHfGnXPsVi7Zdga19QFs9u succeeded. Production HTML, CSS and JS returned HTTP 200 and matched the local build byte for byte at https://project-fantasy-camp.vercel.app. This entry remains on phase-04b. Await Game Owner approval.
