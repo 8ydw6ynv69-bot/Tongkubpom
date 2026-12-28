@@ -110,7 +110,7 @@ export function supportContact(layer:ReturnType<typeof placement>){
 }
 
 export function spellOrigin(layer:ReturnType<typeof placement>){
-  const xy=layer.orb??layer.tip
+  const xy=layer.orb && Number.isFinite(layer.orb[0]) && Number.isFinite(layer.orb[1])?layer.orb:layer.tip
   if(!xy || !Number.isFinite(xy[0]) || !Number.isFinite(xy[1]))return
   return attachmentPoint(layer,{x:xy[0]!,y:xy[1]!})
 }

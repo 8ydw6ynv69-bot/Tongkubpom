@@ -42,3 +42,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07C.5 — Mage HD integration
 
 [Mage ART-011](docs/CHARACTERS.md#mage-male-lv10--art-011) is the fourth HD pack. Review staff overlap, mirrored accessories, spell visibility and sustained Auto Farm on iPhone and iPad. Stop at 07C.5 for owner review.
+
+## Phase 07C.6 — Priest HD integration
+
+[Priest ART-012](docs/CHARACTERS.md#priest-male-lv10--art-012) is the fifth HD pack. Review hand changes, wand visibility, healing feedback and sustained Auto Farm on physical iPhone and iPad. Stop at 07C.6 for owner review.

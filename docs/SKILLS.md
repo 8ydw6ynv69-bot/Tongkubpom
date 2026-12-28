@@ -107,3 +107,9 @@ Compatible equipment stays equipped. Displaced weapons and spare Assassin dagger
 Ember, Frost Burst and Meteor retain their existing magical projectile definitions, resource costs, targets and deadlines. The shared cast profile uses a fraction of the time to impact for preparation and flight. Frost Burst emits a contact effect at each confirmed victim. Only simulation events generate damage labels and critical overlays. The visual bolt cannot select victims, trigger damage or extend recovery.
 
 The v1 skill validator rejects explicit element values. All three spells therefore use the neutral magic palette. The renderer reads optional element tags for color when available and never assigns an element from a skill name, inherited blade effect or class. No elemental multipliers were added.
+
+## Priest presentation · 07C.6
+
+Priest uses the shared four-pose cast clock for wand attacks, Smite, Mend and Halo in manual play and Auto Farm. White and gold indicate the visual profile only. Smite targets one enemy. Halo launches at the primary and displays a burst for each confirmed hit within the existing area attack. The projectile cannot select victims or apply damage.
+
+Mend targets the caster. Its preparation follows the wand and has no projectile. A confirmed HP result draws the green ring and rising lights at the recipient and shows the actual HP delta in green, including +0 at full HP. Neither a canceled cast nor a damage event triggers healing. Priest has no active Guard or Power skill. The existing support events still select a shield or gold ring and text on the recipient. Passive Faith and Meditation do not emit activation events. Future caster packs can reuse these profiles without adding a new combat path.

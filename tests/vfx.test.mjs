@@ -130,3 +130,35 @@ test('unarmed skill falls back to chest and interrupted preparation cancels pend
   effects.update(.15,player,false,false)
   assert.deepEqual(calls,[['clear'],['clear']])
 })
+
+test('Mend charges at the rendered wand without a projectile or speculative healing',()=>{
+  const {effects,calls,player}=fixture()
+  const skill=prototypeSkills.get('mend')
+  effects.show({kind:'swing',time:0,skill:'mend'},player,player,'priest','wand')
+  effects.update(skill.impact*.3,player,false,true,{x:17,y:-38})
+  assert.deepEqual(calls.filter(c=>c[0]==='translateCanvas'),[['translateCanvas',0,22],['translateCanvas',17,-16]])
+  assert.ok(!calls.some(c=>c[0]==='fillRect'))
+  calls.length=0
+  effects.update(skill.impact*.8,player,false,true)
+  assert.ok(calls.filter(c=>c[0]==='save').length<=1)
+  calls.length=0
+  effects.update(skill.impact*.9,player,false,false)
+  assert.deepEqual(calls,[['clear']])
+})
+
+test('confirmed support follows the recipient and stays bounded at both quality levels',()=>{
+  for(const low of [false,true])for(const support of ['HP','Guard','Power']){
+    const {effects,calls,player,target}=fixture(low)
+    for(let i=0;i<1000;i++)effects.show({kind:'impact',time:0,support,amount:support==='HP'?12:0},player,target,'priest','wand')
+    target.position.x=97
+    effects.update(.1,player,false,false)
+    const slots=low?6:16
+    assert.deepEqual(calls.filter(c=>c[0]==='translateCanvas'),Array(slots).fill(['translateCanvas',97,support==='Guard'?0:17]))
+    const symbol=support==='HP'?'fillRect':support==='Guard'?'strokeTriangle':'strokeEllipse'
+    assert.ok(calls.some(c=>c[0]===symbol))
+    assert.equal(calls.filter(c=>c[0]==='fillCircle').length,!low&&support==='HP'?slots*6:0)
+    calls.length=0
+    effects.update(1,player,false,false)
+    assert.deepEqual(calls,[['clear']])
+  }
+})

@@ -40,8 +40,15 @@ export const vfx = {
 // Version 1 accepts no elemental tags. Never infer them from translated names.
 const elements=new Map(Object.entries({fire:0xff7636,ice:0x85ecff,water:0x5eaaff,
   wind:0x78ffd3,earth:0xce985f,light:0xffed91,dark:0xb678ff}).map(([name,color])=>
-  [name,{bolt:{...vfx.bolt,color},magic:{...vfx.magic,color},charge:{...vfx.charge,color}}]))
-export function magicEffects(skill?:SkillDefinition){
+  [name,{cast:vfx.cast,bolt:{...vfx.bolt,color},magic:{...vfx.magic,color},charge:{...vfx.charge,color}}]))
+const holy={
+  cast:{...vfx.cast,color:0xffecac},
+  charge:{...vfx.charge,color:0xffdf78},
+  bolt:{...vfx.bolt,color:0xffdb63},
+  magic:{...vfx.magic,color:0xffdd73},
+}
+export function magicEffects(skill?:SkillDefinition,job?:string){
+  if(job==='priest')return holy
   return elements.get(skill?.element??'')??vfx
 }
 const shots:Partial<Record<string,Profile>> = {
@@ -49,14 +56,14 @@ const shots:Partial<Record<string,Profile>> = {
 }
 export function projectile(job:string,weapon?:string,skill?:SkillDefinition) {
   if(skill && skill.delivery!=='projectile')return
-  if(castingProfile(job) && skill?.damageType==='magical')return magicEffects(skill).bolt
+  if(castingProfile(job) && (skill?.damageType==='magical'||weapon==='wand'))return magicEffects(skill,job).bolt
   if(job==='gambler')return vfx.card
   return weapon ? shots[weapon] : undefined
 }
-export function contact(weapon?:string,skill?:SkillDefinition,support?:string) {
+export function contact(weapon?:string,skill?:SkillDefinition,support?:string,job?:string) {
   if(support)return support==='HP'?vfx.heal:support==='Guard'?vfx.guard:vfx.buff
   if(weapon==='hammer'||weapon==='pan')return vfx.heavy
-  if(weapon==='cards'||weapon==='staff'||weapon==='wand'||skill?.damageType==='magical')return magicEffects(skill).magic
+  if(weapon==='cards'||weapon==='staff'||weapon==='wand'||skill?.damageType==='magical')return magicEffects(skill,job).magic
   if(skill?.delivery==='projectile')return vfx.punch
   if(skill?.effect==='azure_cross')return vfx.cross
   if(skill?.effect==='rising_flare')return vfx.rise
