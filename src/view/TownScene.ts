@@ -1,3 +1,4 @@
+import { keeper,warehouseHud } from './WarehouseHud.ts'
 import { merchant,shopHud } from './ShopHud.ts'
 import { blacksmith,blacksmithHud } from './BlacksmithHud.ts'
 import { wearer } from '../simulation/equipment.ts'
@@ -176,7 +177,12 @@ export class TownScene extends Phaser.Scene {
     const shop=this.add.text(merchant.x,merchant.y-40,'Shop · ร้านค้า',{
       font:'bold 12px system-ui',color:'#9debd6',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
     }).setOrigin(.5,1).setDepth(450)
-    this.mapObjects.push(mentor,hall,smith,forge,vendor,shop)
+    const clerk=this.add.image(keeper.x,keeper.y,novice.fallback)
+      .setDisplayOrigin(20,61).setDepth(keeper.y)
+    const warehouse=this.add.text(keeper.x,keeper.y-40,'Warehouse · คลัง',{
+      font:'bold 12px system-ui',color:'#9debd6',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
+    }).setOrigin(.5,1).setDepth(450)
+    this.mapObjects.push(mentor,hall,smith,forge,vendor,shop,clerk,warehouse)
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
     const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
@@ -267,6 +273,18 @@ export class TownScene extends Phaser.Scene {
       return true
     }
     const locked=()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat)
+    const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,(inventory,done)=>{
+      // Drain older movement saves and freeze simulation until IndexedDB commits.
+      this.save.flush()
+      this.loading=true
+      const record=characterSave({version:7,map:this.area,position:this.walker.position,
+        zoom:this.zoom,characterId:this.characterId},this.preferences,this.progression,
+        this.session.attributes,this.ground.bag)
+      this.settings.write({...record,inventory},ok=>{
+        this.loading=false
+        done(ok)
+      })
+    })
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
     const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings)
     this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
@@ -345,6 +363,12 @@ export class TownScene extends Phaser.Scene {
       tap: (screenX, screenY) => {
         if (this.loading) return
         const point = camera.getWorldPoint(screenX, screenY)
+        if(this.area==='silverhaven' && Math.abs(point.x-keeper.x)<(point.y<keeper.y-38?62:24)
+          && point.y>keeper.y-64 && point.y<keeper.y+6){
+          this.walker.cancel()
+          openWarehouse()
+          return
+        }
         if(this.area==='silverhaven' && Math.abs(point.x-merchant.x)<(point.y<merchant.y-38?48:24)
           && point.y>merchant.y-64 && point.y<merchant.y+6){
           this.walker.cancel()

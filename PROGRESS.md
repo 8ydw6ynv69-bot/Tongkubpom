@@ -232,3 +232,13 @@ A · Checkpoint 68a65c8. Four shop tests passed. Inventory validates whole order
 B · Tap Shop southeast of the fountain. HP and SP potions cost 50 and 80 Gold, Refinement Stones 300 and Protection Scrolls 5000. All 151 tests, strict type checking and production and GM builds passed with the existing chunk size warning. No lint script. Production JS excludes the GM database name and God Mode marker. Chromium touch emulation at 844×390 and 1024×768 verified purchases, rare sale cancellation and confirmation, partial stack sale and IndexedDB reload.
 
 Pending physical iPhone and iPad Safari playtests · Check landscape safe areas, numeric keyboard and item selection, full bag and low funds feedback, locked and worn exclusions, refined sale confirmation and background/reload after trades. Stop before 04E.2.
+
+# Phase 04E.2 · Warehouse
+
+Rollback c4157f619c07caf641e260a5cf393ac87522fbfb matched origin/main and passed 151 baseline tests.
+
+A · Checkpoint 99adfc1. Four warehouse tests passed. Optional v7 warehouse slots share gear identity validation with bag, worn and recovery items. Transfers stage both containers, merge matching locks and reject partial fits.
+
+B · Tap Warehouse east of the fountain. The dialog waits for one character transaction before publishing the move. All 155 tests, strict type checking and production and GM builds passed with the existing chunk size warning. No lint script. Production JS excludes the GM database name and God Mode marker. Chromium touch checks at 844×390 and 1024×768 verified partial locked stack transfers, aborted writes and IndexedDB reload.
+
+Pending physical iPhone and iPad Safari playtests · Verify landscape safe areas, touch selection and numeric keyboard, full containers, worn exclusion, locked gear rolls, refinement and pity after backgrounding and reload. Stop before 04F.1.
