@@ -1,13 +1,15 @@
+import { cards,isCard,type CardId } from '../simulation/cards.ts'
 import { tiers } from '../simulation/rarity.ts'
 import { baseStats,gear,places,positions,rejection,type Position,type Loadout } from '../simulation/equipment.ts'
 import { derive,type Derived } from '../simulation/status.ts'
-import { items,type Slot } from '../simulation/items.ts'
+import { items,type Slot,type InventorySave } from '../simulation/items.ts'
 import type { Session } from '../simulation/session.ts'
 import type { Progression } from '../simulation/progression.ts'
 
 export interface GearControls {
   session:()=>Session
   progression:Progression
+  writeInventory:(data:InventorySave,done:(ok:boolean)=>void)=>void
   locked:()=>boolean
   preview:(canvas:HTMLCanvasElement,worn:Loadout)=>void
 }
@@ -18,10 +20,17 @@ const label:Record<keyof Derived,string>={
 export function itemName(item:Slot){
   return items[item.id].name+(gear[item.id]?.refine?' +'+(item.refinement??0):'')
 }
+export function cardEffect(id:CardId){
+  const {stat,amount}=cards[id]
+  return stat+' +'+amount+(stat==='CRIT'?' จุดเปอร์เซ็นต์':'%')
+}
 export function options(item:Slot) {
-  return Object.entries(item.affixes??{}).map(([key,value])=>
+  const lines=Object.entries(item.affixes??{}).map(([key,value])=>
     key+' +'+value+(key==='ASPD'?'%':key==='CRIT'?' จุดเปอร์เซ็นต์':'')
-  ).join(' · ')
+  )
+  if(item.sockets?.length)lines.push(...item.sockets.map((id,i)=>
+    'ช่อง '+(i+1)+' · '+(id?cards[id].name+' '+cardEffect(id):'ว่าง')))
+  return lines.join(' · ')
 }
 function difference(before:Derived,after:Derived) {
   const changes:string[]=[]
@@ -34,7 +43,7 @@ function difference(before:Derived,after:Derived) {
   return changes.join(' · ') || 'ค่าเท่าเดิม'
 }
 
-export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=>void) {
+export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=>void,insert:(item:Slot,index:number,card:Slot)=>void,inventory:()=>readonly Slot[]) {
   const root=document.querySelector<HTMLElement>('#worn')!
   const canvas=root.querySelector('canvas')!
   let place:Position='mainHand'
@@ -60,6 +69,22 @@ export function equipmentHud(control:GearControls,detail:HTMLElement,changed:()=
       const line=document.createElement('small')
       line.textContent='ออปชัน · '+rolls
       info.append(line)
+    }
+    const index=item.sockets?.indexOf(null)??-1
+    if(index>=0){
+      const hint=document.createElement('small')
+      hint.textContent=item.locked?'ปลดล็อกอุปกรณ์ก่อน':control.locked()?'ออกจากการต่อสู้และหยุด AUTO ก่อน':'ไม่มีการ์ดที่ปลดล็อก'
+      info.append(hint)
+      const seen=new Set<CardId>()
+      for(const card of inventory()){
+        if(item.locked || control.locked() || card.locked || !isCard(card.id) || seen.has(card.id))continue
+        seen.add(card.id)
+        hint.textContent='ใส่การ์ดถาวร · ช่อง '+(index+1)
+        const b=document.createElement('button')
+        b.textContent=cards[card.id].name+' · '+cardEffect(card.id)
+        b.onclick=()=>insert(item,index,card)
+        info.append(b)
+      }
     }
     const level=control.progression.level
     for(const key of worn?[worn]:rule.slots){

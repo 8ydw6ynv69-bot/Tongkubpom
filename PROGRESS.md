@@ -252,3 +252,13 @@ A · Checkpoint 4b27e81. Six grade and warehouse tests passed. Optional v7 grade
 B · Item details and GM grants support Normal/G/DG/XG. All 157 tests, strict type checking and production and GM builds passed with the existing chunk size warning. No lint script. Production JS excludes the GM database and God Mode markers. Chromium touch emulation at 844×390 and 1024×768 verified a Rare XG Iron Sword +5 grant, reload and 22.95 base ATK.
 
 Pending physical iPhone and iPad Safari playtests · Check landscape grade selection and label fit, worn comparisons, blacksmith previews and locked warehouse round trips with affixes and pity after backgrounding and reload. Stop at 04F.1.
+
+# Phase 04F.3A · Cards and sockets
+
+Rollback bd0190f9a8af3ff2d8990ffcf46576c581c1f621 matched origin/main and passed 157 baseline tests.
+
+A · Checkpoint f4489c7. Three card tests passed. Optional v7 sockets retain ordered card IDs or empty slots. Repeated cards stack additively. MaxHP uses the total after flat bonuses, rounded down. Rabbit adds to ASPD affixes. Wolf adds percentage points. Refresh clamps HP without healing.
+
+B · Confirm permanent insertion from unlocked bag or worn gear. One IndexedDB character write precedes consumption and stat refresh. GM grants allow cards and 0–3 sockets. No natural drops of cards or socketed gear, removal or new art. All 160 tests, strict type checking and both builds passed with the existing chunk size warning. Production JS excludes the GM database and God Mode markers. Chromium touch emulation at 844×390 and 1024×768 verified XG grants, aborted insertion, retry, bag and worn insertion, consumption and reload.
+
+Pending physical iPhone and iPad Safari playtests · Check landscape scrolling and confirmations, rapid taps and backgrounding during writes, duplicate cards, HP after gear swaps, locked warehouse transfers and refinement with pity after reload. Stop before 04F.3B.

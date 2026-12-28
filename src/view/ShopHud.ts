@@ -48,7 +48,7 @@ export function shopHud(bag:Inventory,map:()=>MapId,save:()=>void){
     buy.setAttribute('aria-pressed',String(!selling))
     sell.setAttribute('aria-pressed',String(selling))
     wallet.textContent=bag.gold+' Gold'
-    choices=selling?bag.slots.filter(s=>!s.locked):[]
+    choices=selling?bag.slots.filter(s=>!s.locked && offer(s).price>0):[]
     select.replaceChildren(...(selling?choices.map((s,i)=>new Option(
       (i+1)+'. '+items[s.id].name+(s.instance?' +'+(s.refinement??0)+' · '+s.rarity+' · '+(s.grade??'Normal'):' ×'+s.quantity)
     )):products.map(id=>new Option(items[id].name+' · '+stock[id]+' Gold'))))
