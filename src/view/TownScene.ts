@@ -124,7 +124,7 @@ export class TownScene extends Phaser.Scene {
     return this.texture(kind, width, above + below, p => paintProp(p, kind), above)
   }
 
-  preload() { queueAtlas(this, novice) }
+  preload() { queueAtlas(this, novice,this.progression.job.profile.id) }
 
   private drawMap() {
     for (const image of this.mapObjects) {
@@ -175,7 +175,6 @@ export class TownScene extends Phaser.Scene {
       this.battle = battleView(this,this.fight)
       return
     }
-    if(!this.textures.exists(novice.fallback))this.texture(novice.fallback,40,72,p=>paintHero(p,false,0),61)
     const mentor=this.add.image(jobHall.x,jobHall.y,novice.fallback).setDisplayOrigin(20,61).setDepth(jobHall.y)
     const hall=this.add.text(jobHall.x,jobHall.y-40,'Job Hall  ◆  ครูฝึก',{
       font:'bold 12px system-ui',color:'#fff2c4',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
@@ -315,6 +314,7 @@ export class TownScene extends Phaser.Scene {
 
   create() {
     this.showProgress()
+    if(!this.textures.exists(novice.fallback))this.texture(novice.fallback,40,72,p=>paintHero(p,false,0),61)
     this.propTexture('tree')
     this.texture('portal',64,84,paintPortal,61)
     this.texture('glint', 12, 12, p => {
@@ -375,7 +375,12 @@ export class TownScene extends Phaser.Scene {
       this.character?.equip(this.session.equipped)
       saveSettings()
     },{session:()=>this.session,progression:this.progression,locked,writeInventory,
-       preview:(canvas,worn)=>portrait(this,novice,canvas,worn,this.progression.job.profile.id)})
+       preview:(canvas,worn)=>{
+         portrait(this,novice,canvas,worn,this.progression.job.profile.id)
+         if(this.load.isLoading())this.load.once('complete',()=>{
+           portrait(this,novice,canvas,this.session.equipped,this.progression.job.profile.id)
+         })
+       }})
     this.career=jobHud(this.progression,locked,id=>{
       if(this.loading || !this.progression.job.advance(this.progression.level,this.area,id,true,
         ()=>this.fight?.auto.stop('off')))return false

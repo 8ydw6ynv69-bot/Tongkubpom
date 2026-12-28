@@ -14,10 +14,18 @@ export interface Grip {
   angle:number
   depth:'front'|'back'
 }
+export interface Attachment extends Grip {
+  sheet:string
+  frame:string
+  pivot:readonly number[]
+  mirror?:boolean
+}
 export interface Cell {
   sheet:string
   frame:string
   grip?:Grip
+  sword?:Attachment
+  shield?:Attachment
   flip?:boolean
 }
 export interface BodyPack {
@@ -27,7 +35,10 @@ export interface BodyPack {
 
 // Explicit rows win. Reflect the entire socket transform about the foot once at setup.
 export function mirror(row:readonly Cell[],footX:number):Cell[] {
+  const reflect=(part:Attachment)=>({...part,x:2*footX-part.x,angle:-part.angle,mirror:!part.mirror})
   return row.map(({grip,flip,...cell})=>({...cell,flip:!flip,
+    ...(cell.sword && {sword:reflect(cell.sword)}),
+    ...(cell.shield && {shield:reflect(cell.shield)}),
     grip:grip && {...grip,x:2*footX-grip.x,angle:-grip.angle}}))
 }
 
@@ -53,8 +64,10 @@ export function bodyCell(pack:BodyPack, facing:Facing, state:State, frame:number
   const south=pack.clips.idle?.S?.[0]
   if(south && available(south))return south
   // Keep a same-body stance even if the entire locomotion page failed.
-  const stance=pack.clips.punch?.[facing]?.[0]
-  if(stance && available(stance))return stance
+  for(const motion of ['punch','walk','slash'] as const){
+    const stance=pack.clips[motion]?.[facing]?.[0]
+    if(stance && available(stance))return stance
+  }
 }
 
 // Both manual and AUTO set the same impact and next-swing deadlines (seconds).

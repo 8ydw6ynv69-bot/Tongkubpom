@@ -22,3 +22,7 @@ One small original town test map and one placeholder adventurer. 8-direction mov
 ## Phase 07B.4 — Shared character and asset foundation
 
 07B.3 passed owner playtesting. Beginner remains a temporary Lv.1–10 class. The [shared pack and weapon workflow](docs/CHARACTERS.md) targets the eight first jobs and sixteen advanced paths. Review HD fallback, grip alignment, bag parity and sustained Auto Farm on mobile before authorizing further production. Stop at 07B.4.
+
+## Phase 07C.1 — Knight HD vertical slice
+
+Integrated [ART-002 Knight](docs/CHARACTERS.md) as the first HD job after Beginner. Validate grip overlap, walking loops, memory and sustained Auto Farm on physical iPhone and iPad. Stop here for owner review. No additional HD jobs are authorized in this slice.

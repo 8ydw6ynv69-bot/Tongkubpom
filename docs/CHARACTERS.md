@@ -1,4 +1,16 @@
-# Shared character assets · 07B.4
+# Shared character assets · 07C.1
+
+## Knight Male Lv.10 · ART-002
+
+The Game Director approved the supplied `ART-002_Knight_Male_Lv10_Asset_Package.zip` for prototype integration. Archive SHA-256 `42740722b43538f016b200adab099cb8e5ff9237f63100522406111fa74891fd`. The four PNGs under `public/characters/knight-v1/` are unchanged atlas exports. Keep the original package for source and reference material. No new artwork was produced.
+
+- Decoded all 97 PNGs including 11 source images and two references. Verified 80 individual RGBA exports against their atlas rectangles byte for byte after decoding. All have transparent borders and opaque content. The 72 bodies end at Y=244 with nominal anchor (128,244). All supplied non-null hand and equipment pivots lie on visible pixels. No unusable body frames were found.
+- `knight.json` retains names, rectangles, hand coordinates and pivots from `metadata/frames.json` in atlas order. Idle and equipment each use 2048 × 256. Walk and attack each use 2048 × 1024. `knight.ts` adapts all eight explicit facings, including the four attack poses per direction, to the shared clock. Directions, depth and shield views follow the package hints. Only the SW shield is mirrored. Blade rotation compensates for the diagonal exports. The edge-on sword remains available in the atlas.
+- Occluded walking grips use estimated positions for E 01/03 and NE 03 (left), W 01/03 (right). Adjusted blade angles on E 00, W 02 and SW 02, and moved the shield outward on S contact. The flattened art has no finger masks. Some hands overlap hilts and the far blade may be mostly hidden, particularly when stepping west. NE/NW passing poses repeat similar silhouettes. Expect some foot slide, proportions changing between poses and abrupt wrist changes.
+- Both wooden and iron swords use their current visual scales. No shield item exists. An independent cosmetic guard accompanies a compatible sword on Knight only. Removing the sword hides both. This adds no offhand slot contents, stats or save fields. The bag uses the same layer transforms and order at south idle.
+- Unarmed attacks and skills hold directional HD idle. A missing idle page can use the first walking or attack pose. Missing equipment hides attachments. If every body page fails, world and portrait use the existing pixel hero, including when restoring outside town.
+- Only the active job's HD images are queued. Changing job releases the previous HD textures. Knight requires 20 MiB decoded before GPU copies, in addition to the shared Rowan atlas. During a live promotion the pixel hero can appear until loading completes. Check memory, gait, attachment overlap and sustained AUTO on physical iPhone and iPad before wider production.
+
 
 ## What the renderer can reuse
 
@@ -8,7 +20,7 @@ Rowan's original atlas still supplies articulated placeholders for jobs without 
 
 ## Pack contract
 
-- Register a stable job ID in `bodies` and versioned texture key plus JSON in `sheets` in `src/character/renderer.ts`. Compatible jobs can reference one pack. Keep `BodyPack`, `Cell` and `Grip` in `assets.ts` as the source of truth. `beginner.ts` adapts the existing frame names once.
+- Register a stable job ID in `bodies`, select pages in `outfit` and include versioned texture keys plus JSON in `sheets` in `src/character/renderer.ts`. Compatible jobs can reference one pack. Keep `BodyPack`, `Cell` and `Grip` in `assets.ts` as the source of truth. `beginner.ts` adapts the existing frame names once.
 - Export untrimmed transparent 256 × 256 sRGB cells at 1×, Y down, feet (128,244), world scale 0.218, with Phaser frame rectangles and matching meta size/image. Keep pages at most 2048². The older articulated atlas below uses its own foot and 2× density.
 - Index clips by motion, then S, SE, E, NE, N, NW, W, SW, then zero-based cell. Each cell names its sheet and frame. Idle uses one breathing pose, walk uses four cells across eight clock keys. Basic actions use four cells for preparation, extension, contact and recovery. Manual and Auto Farm share impact deadlines. Skill currently holds one pose. Damage never depends on playback.
 - Optional grip coordinates are absolute cell pixels. Angle is clockwise radians from the weapon's exported orientation. Choose front or back per cell. For symmetric poses call `mirror(row, footX)` once for the opposite row. This flips the image and weapon, reflects X and negates angle. Supply explicit rows for asymmetric gear, writing or handedness. Beginner already contains all eight rows.
@@ -34,7 +46,7 @@ Minimum per distinct HD silhouette is eight idle cells, 32 walking cells and mat
 2. Mark feet, grips, occlusion and contacts on a common timeline. Test one sibling job and one advanced swap before multiplying costumes. Keep source, creator, license, versioned PNG and JSON together.
 3. Check bounds and pivots, all turns, contact frames, portrait, missing pages, interrupted skills, reload and sustained Auto Farm. Run tests, strict typecheck and both builds. Verify on iPhone and iPad before bulk export.
 
-Current limits include approximate Beginner grips, possible hand overlap, one rigid weapon with two depth positions and one shared parts page. Support hands, animated weapon pieces, tip-driven projectiles, armor coverage and distinct armed HD attacks still need production work. Unregistered jobs retain Rowan's existing strokes. The two HD pages cost 18 MiB decoded together before Rowan or GPU copies. Load by active outfit and release unused pages before adding volume. Do not preload every class.
+Beginner limits include approximate grips, possible hand overlap, one rigid weapon with two depth positions and one shared parts page. Support hands, animated weapon pieces, tip-driven projectiles, armor coverage and distinct armed HD attacks still need production work. Unregistered jobs retain Rowan's existing strokes. The two Beginner HD pages cost 18 MiB decoded together before Rowan or GPU copies. Load by active outfit and release unused pages before adding volume. Do not preload every class.
 
 ---
 
