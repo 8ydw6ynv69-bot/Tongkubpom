@@ -1,0 +1,25 @@
+import type { ItemId,Slot } from './items.ts'
+import { rarities,type Rarity } from './rarity.ts'
+
+export const stock={
+  small_hp:50,small_sp:80,refinement_stone:300,protection_scroll:5000,
+} as const satisfies Partial<Record<ItemId,number>>
+export type Product=keyof typeof stock
+
+const resale:Record<ItemId,number>={
+  small_hp:25,small_sp:40,refinement_stone:150,protection_scroll:2500,
+  slime_jelly:3,rabbit_horn:6,wolf_fang:10,
+  wooden_sword:30,iron_sword:60,leather_armor:40,silver_ring:50,
+}
+const multiplier:Record<Rarity,number>={
+  Common:1,Uncommon:2,Rare:4,Epic:8,Legendary:16,Mythic:32,Divine:64,
+}
+const perLevel=25
+
+export function offer(item:Slot){
+  const rarity=item.rarity??'Common',level=item.refinement??0
+  return {
+    price:resale[item.id]*multiplier[rarity]+level*perLevel,
+    confirm:level>0 || rarities.indexOf(rarity)>=rarities.indexOf('Rare'),
+  }
+}
