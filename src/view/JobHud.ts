@@ -15,8 +15,8 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
   function hall(choice?:typeof classes[number]) {
     root.innerHTML=`<header><strong>Job Hall · Beginner</strong>Base Lv.${base.level}</header>
       <p>เลือกอาชีพเมื่อ Base Lv.10</p>
-      <section id="classes">${classes.slice(1).map(c=>`<button id="class-${c.id}" ${base.level>=10?'':'disabled'}>${c.name}</button>`).join('')}</section>
-      <p>${choice?choice.name+' · '+choice.weapons.join('/')+' · '+choice.power.toUpperCase()+' · '+choice.range+' px':''} เปลี่ยนอาชีพถาวร เริ่ม Job Lv.1 พร้อมทักษะแรกขั้น 1 ฟรี
+      <section id="classes">${classes.slice(1).map(c=>`<button id="class-${c.id}" aria-pressed="${choice===c}" ${base.level>=10?'':'disabled'}>${c.name}</button>`).join('')}</section>
+      <p>${choice?choice.name+' · '+choice.weapons.join('/')+' · '+(choice.id==='clown'?'ATK/MATK':choice.power.toUpperCase())+' · '+choice.range+' px':''} เปลี่ยนอาชีพถาวร เริ่ม Job Lv.1 พร้อมทักษะแรกขั้น 1 ฟรี
       การใช้ทักษะชั่วคราวของ Beginner จะสิ้นสุดลง </p>
       <footer><button id="job-cancel">ยกเลิก</button>${choice?'<button id="advance">ยืนยันเป็น '+choice.name+'</button>':''}</footer>`
     action('job-cancel',close)

@@ -131,7 +131,7 @@ export class Job {
   }
 
   unlocked(id:string) {
-    if(!this.advanced)return !prototypeSkills.has(id) || this.kit.active.includes(id)
+    if(!this.advanced)return this.kit.active.includes(id)
     return this.kit.active.includes(id) && this.learned[id]!>0
   }
 

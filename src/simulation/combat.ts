@@ -107,7 +107,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       const required=skill.requirements?.equipment
       const hand=session.equipped.mainHand
       if(required?.length && (!hand || !required.includes(gear[hand.id]?.weapon??'')))return 'locked'
-      if (!progression.job.unlocked(skill.id)) return 'locked'
+      if ((progression.job.advanced || prototypeSkills.has(skill.id)) && !progression.job.unlocked(skill.id)) return 'locked'
       if (session.cooldowns.remaining(skill.id,now)>0) return 'cooldown'
       if (!Number.isFinite(player.sp) || player.sp+epsilon<skill.cost || (auto.running && player.sp-skill.cost<auto.floor)) return 'sp'
     }
@@ -147,7 +147,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       walker.cancel()
       return reject(error ?? 'unreachable')
     }
-    if(target===player){walker.cancel();player.state='attack'}
+    if(target===player){pickup=undefined;walker.cancel();player.state='attack'}
     if (player.state!=='attack') return true
     combo.begin(skill,target.id,now)
     player.sp = Math.max(0,player.sp-skill.cost)
@@ -159,23 +159,28 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     return true
   }
 
-  function smart(config:Config,target:Actor) {
-    if(approach || buffered || execution || player.impactAt!==null || now<session.unlockAt)return
+  function smart(config:Config,target?:Actor):boolean {
+    if(approach || buffered || execution || player.impactAt!==null || now<session.unlockAt)return !!execution
     const preferred=config.combo ? combo.current?.next.id : undefined
     function available(id:string) {
       const skill=skills.get(id)
-      return skill && !validate(target,skill) && reachable(player,target,skill.range)
+      if(!skill || validate(target,skill))return false
+      if(skill.damageType==='healing')return player.hp<player.stats.maxHp &&
+        (config.farm.conditions.length>0 || player.hp<=player.stats.maxHp*.7)
+      if(!target)return false
+      return skill.boost ? !bonus(skill.boost) : reachable(player,target,skill.range)
     }
     if(config.farm.conditions.length){
       const count=spawns.slots.filter(({unit})=>unit.alive && distance(unit.position,player.position)<=72).length
       const remaining=Math.max(0,(combo.current?.until??0)-now)
-      const id=choose(config.farm.conditions,player,target,count,remaining,key=>config.skills.includes(key)&&!!available(key))
-      if(id)dispatch({kind:'cast',skill:id})
-      return
+      const cluster=target?1+splash(target,72).length:0
+      const id=choose(config.farm.conditions,player,target??player,count,remaining,
+        key=>config.skills.includes(key)&&available(key),cluster)
+      return !!id && dispatch({kind:'cast',skill:id})
     }
     const id=preferred && config.skills.includes(preferred) && available(preferred)
       ? preferred : config.skills.find(available)
-    if(id)dispatch({kind:'cast',skill:id})
+    return !!id && dispatch({kind:'cast',skill:id})
   }
   const auto = controller(hero,spawns.slots,dispatch,smart,progression,ground,options.report,options.clock)
   function command(c: Command) {
@@ -245,7 +250,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     return best
   }
 
-  function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
+  function hit(a:Actor, b:Actor, skill?:SkillDefinition,secondary=false) {
     const critical = a===player && criticalHit(session.stats.crit,random)
     const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
     const byWeapon=!skill || progression.job.profile.id==='clown'
@@ -266,7 +271,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         for (const s of spawns.slots) if (s.unit.alive) stop(s)
       } else {
         if(a===player) {
-          auto.killed(b,progression.reward(a,b,spawnLoot))
+          auto.killed(b,progression.reward(a,b,spawnLoot),secondary)
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')
@@ -293,7 +298,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   }
 
   function splash(target:Actor,radius:number){
-    return spawns.slots.map(s=>s.unit).filter(unit=>unit!==target &&
+    return spawns.slots.map(s=>s.unit).filter(unit=>unit!==target && (!auto.running || auto.eligible(unit)) &&
       distance(unit.position,target.position)<=radius && reachable(player,unit,Infinity))
   }
 
@@ -341,7 +346,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       else if (target && execution.target===target.id && reachable(player,target,skill.range)){
         const others=skill.radius?splash(target,skill.radius):[]
         hit(player,target,skill)
-        for(const other of others)hit(player,other,skill)
+        for(const other of others)hit(player,other,skill,true)
       }else {
         combo.reset()
         reject('unreachable')

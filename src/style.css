@@ -445,7 +445,7 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   background:#304963; color:#fff1c7; border:1px solid #809399; border-radius:8px;
 }
 #career button:disabled { opacity:.5; cursor:default; }
-#career #advance,#career #job-apply,#career #class-warrior { background:#207055; border-color:#80dfbb; }
+#career #advance,#career #job-apply,#career #classes [aria-pressed="true"] { background:#207055; border-color:#80dfbb; }
 #classes { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
 #career small { display:block; color:#c4d7ea; font-weight:400; }
 #career p { margin:6px 0; }

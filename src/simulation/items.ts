@@ -12,6 +12,7 @@ interface Definition {
   recovery?:{resource:'hp'|'sp',amount:number}
 }
 export type ItemId = CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
+  'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
   slime_card:{name:cards.slime_card.name,category:'card',rarity:'Rare'},
@@ -25,6 +26,13 @@ export const items:Record<ItemId,Definition>={
   wolf_fang:{name:'Wolf Fang',category:'material',rarity:'Common'},
   small_hp:{name:'Small HP Potion',category:'consumable',rarity:'Common',recovery:{resource:'hp',amount:100}},
   small_sp:{name:'Small SP Potion',category:'consumable',rarity:'Common',recovery:{resource:'sp',amount:30}},
+  starter_staff:{name:'Apprentice Staff',category:'equipment',rarity:'Common'},
+  starter_wand:{name:'Dawn Wand',category:'equipment',rarity:'Common'},
+  starter_throwing:{name:'Throwing Knives',category:'equipment',rarity:'Common'},
+  starter_cards:{name:'Trick Cards',category:'equipment',rarity:'Common'},
+  starter_hammer:{name:'Forge Hammer',category:'equipment',rarity:'Common'},
+  starter_bow:{name:'Short Bow',category:'equipment',rarity:'Common'},
+  starter_pan:{name:'Iron Pan',category:'equipment',rarity:'Common'},
   wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
   iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Common'},
   leather_armor:{name:'Leather Armor',category:'equipment',rarity:'Common'},
@@ -80,6 +88,25 @@ export class Inventory {
   }
   private worn:Loadout=Object.freeze({})
   get equipped():Readonly<Loadout>{return this.worn}
+
+  // Called only on confirmed advancement. Keep a compatible sword in place.
+  issueStarter(who:Wearer){
+    const previous=this.worn.mainHand
+    if(previous && !checkLoadout(this.worn,who))return
+    const kit=new Inventory(this.random)
+    for(const weapon of who.weapons){
+      const id=weapon==='sword'?'wooden_sword':`starter_${weapon}` as ItemId
+      if(!kit.add(id,1,'Common'))return
+    }
+    const [mainHand,...extra]=kit.content
+    const next={...this.worn,mainHand}
+    if(!mainHand || checkLoadout(next,who))return
+    if(previous)this.recovery.push(previous)
+    this.worn=Object.freeze(next)
+    this.recovery.push(...extra)
+    this.recover()
+    this.revision++
+  }
 
   // Validate the whole candidate before moving either item. A swap reuses the incoming bag cell.
   change(place:Position,item:Slot|null,who:Wearer,busy:boolean,commit=false):GearError|Loadout {

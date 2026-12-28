@@ -342,7 +342,14 @@ export class TownScene extends Phaser.Scene {
     this.career=jobHud(this.progression,locked,id=>{
       if(this.loading || !this.progression.job.advance(this.progression.level,this.area,id,true,
         ()=>this.fight?.auto.stop('off')))return false
-      this.session.bindJob(this.progression.job)
+      const job=this.progression.job
+      this.ground.bag.issueStarter(wearer(this.progression.level,job.profile.id,this.session.attributes))
+      this.session.bindJob(job)
+      this.character?.equip(this.session.equipped)
+      if(!job.warrior){
+        this.preferences.skills=job.kit.active.filter(key=>job.unlocked(key))
+        this.preferences.farm.conditions=[]
+      }
       return saveJob()
     },draft=>this.session.train(draft,locked()) && saveJob())
     this.character = createCharacter(this,novice)

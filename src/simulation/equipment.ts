@@ -19,12 +19,23 @@ export interface Gear {
   hands?:1|2
   requires?:Partial<Attributes>
   attributes?:Partial<Attributes>
-  refine?:'atk'|'def'
+  refine?:'atk'|'matk'|'def'
   flat?:Partial<Derived>
   visual?:{part:string, scale:number}
 }
 const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior','knight'],weapon:'sword',hands:1} as const
+function starter(job:ClassId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
+  return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'?2:1,
+    refine,flat:refine==='atk'?{atk:10}:{matk:20},visual:{part:'sword',scale:.9}}
+}
 export const gear:Partial<Record<ItemId,Gear>>={
+  starter_staff:starter('mage','staff', 'matk'),
+  starter_wand:starter('priest','wand', 'matk'),
+  starter_throwing:starter('clown','throwing'),
+  starter_cards:starter('clown','cards', 'matk'),
+  starter_hammer:starter('craftsman','hammer'),
+  starter_bow:starter('hunter','bow'),
+  starter_pan:starter('cook','pan'),
   wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
   iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},
   leather_armor:{refine:'def',slots:['chest'],level:3,flat:{def:5,maxHp:30},visual:{part:'coat',scale:1.06}},
@@ -61,7 +72,7 @@ export function baseStats(item:Slot,level=item.refinement??0) {
   const rule=gear[item.id]!
   const flat={...rule.flat}
   const grade=isGrade(item.grade)?gradeBonus[item.grade]:0
-  for(const key of ['atk','def'] as const){
+  for(const key of ['atk','matk','def'] as const){
     const refine=rule.refine===key && validRefinement(level)?percentages[level]!:0
     if(flat[key]!==undefined)flat[key]=flat[key]*(100+grade+refine)/100
   }

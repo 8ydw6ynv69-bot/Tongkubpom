@@ -50,7 +50,7 @@ export function fields(parent:Element,changed:()=>void){
   return {button,select,number,check}
 }
 
-export function farmFields(root:Element,f:Farm,position:()=>Point|undefined,changed:()=>void){
+export function farmFields(root:Element,f:Farm,position:()=>Point|undefined,changed:()=>void,learned:()=>string[]){
   const {check,number}=fields(root.querySelector('#recovery')!,changed)
   check('ใช้ยา HP',f.useHp,v=>f.useHp=v)
   number('เมื่อ HP ≤ %',f.hpAt,v=>f.hpAt=v)
@@ -84,8 +84,9 @@ export function farmFields(root:Element,f:Farm,position:()=>Point|undefined,chan
   }
   route()
   const rules=root.querySelector('#conditions')!
-  const choices=Object.fromEntries([...prototypeSkills].map(([id,s])=>[id,s.name.th]))
   function render(){
+    const available=learned()
+    const choices=Object.fromEntries(available.map(id=>[id,prototypeSkills.get(id)!.name.th]))
     rules.replaceChildren()
     f.conditions.forEach((r,i)=>{
       const box=document.createElement('fieldset')
@@ -94,17 +95,18 @@ export function farmFields(root:Element,f:Farm,position:()=>Point|undefined,chan
       select('ถ้า '+(i+1),metrics,r.metric,v=>r.metric=v)
       select('เงื่อนไข',{low:'≤',high:'≥'},r.above?'high':'low',v=>r.above=v==='high')
       number('ค่า',r.value,v=>r.value=v)
-      select('ใช้',choices,r.skill,v=>r.skill=v)
+      select('ใช้',available.includes(r.skill)?choices:{...choices,[r.skill]:'🔒 '+prototypeSkills.get(r.skill)!.name.th},r.skill,v=>r.skill=v)
       if(i)button('↑',()=>{f.conditions.splice(i,1);f.conditions.splice(i-1,0,r);changed();render()})
       button('ลบ',()=>{f.conditions.splice(i,1);changed();render()})
     })
-    if(f.conditions.length<12)fields(rules,changed).button('+ กฎ',()=>{
-      f.conditions.push({metric:'sp',above:true,value:30,skill:'quick_slash'})
+    if(available.length && f.conditions.length<12)fields(rules,changed).button('+ กฎ',()=>{
+      f.conditions.push({metric:'sp',above:true,value:30,skill:available[0]!})
       changed()
       render()
     })
   }
   render()
+  return render
 }
 
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 06BC · Class and skill expansion
+
+- Choose any of eight first jobs at Base Lv.10. Each has three active skills and two passives. Existing Warrior ranks and saves carry over.
+- Added starter weapons, ranged and magical attacks, healing, area damage, buffs, Guard and learned-skill presets under AUTO → ทักษะ.
+- The isolated GM preview can switch jobs in Silverhaven at Base Lv.10.
+
 ## Phase 06A · Advanced Status V2
 
 - Tap an attribute name in สถานะ to see class-specific gains per point. The preview includes secondary bonuses and healing power. Existing allocations, equipment, passives and saves carry over.

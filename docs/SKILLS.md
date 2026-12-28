@@ -1,6 +1,6 @@
 # Phase 02B · Manual skills and combos
 
-The approved v0.0.4 rollback is `df213a22504bac3728138995b47b391df4a6df0b`. Beginner can try all three level 1 skills in Greenleaf Meadow. Skills do not grant progression or change class. The prototype uses only physical, single-target melee damage.
+The approved v0.0.4 rollback is `df213a22504bac3728138995b47b391df4a6df0b`. Beginner can try all three level 1 skills in Greenleaf Meadow. Skills do not grant progression or change class. The Beginner attacks use physical, single-target melee damage.
 
 ## Controls and balance
 
@@ -48,9 +48,28 @@ Chromium and WebKit completed the chain using emulated touch at 844 × 390. An e
 
 A release smoke trace exposed a possible initial 3.1 s reading from floating-point rounding. The display now uses the same tenth-second rounding for cooldowns and the combo clock. Two early production smoke attempts timed out on the first strike. A trace completed all three stages. The movement allowance now includes the start tick and rounds windup to a full simulation tick, while impact still checks the 36 pixel range. A separate simulation run with critical hits disabled completed 120 of 120 chains with varying slime wander start times. Unrelated obstacles, a late input or an enemy out of reach can still interrupt a chain.
 
+## First jobs
+
+Confirm one permanent choice at the Silverhaven Job Hall at Base Lv.10. The first active starts at rank 1 for free. Active skills unlock at Job levels 1, 3 and 5 in order, each requiring the preceding skill at rank 1. Passives unlock at 2 and 4. Job EXP, point costs, combat locks and resets follow the Warrior rules below.
+
+| Job | Weapon and reach (px) | Active skills in hotbar order | Passive gains per rank |
+| --- | --- | --- | --- |
+| Knight | Sword 40 | Shield Bash, Iron Wall, Royal Sweep | HP 4%, DEF 6% |
+| Warrior | Sword 36 | Quick Slash, Cross Blade, Rising Strike | ATK 3%, ASPD 2% |
+| Mage | Staff 156 | Ember, Frost Burst, Meteor | MATK 4%, SP 5% |
+| Priest | Wand 128 | Smite, Mend, Halo | MATK 3%, SP regen 6% |
+| Clown | Knives or cards 120 | Trick Shot, Encore, Fan Throw | ASPD 3%, HP 3% |
+| Craftsman | Hammer 38 | Hammer Drop, Forge Heat, Quake | ATK 4%, DEF 5% |
+| Hunter | Bow 180 | Aimed Shot, Volley, Pierce | ATK 3%, ASPD 3% |
+| Cook | Pan 36 | Pan Slap, Hot Soup, Flambe | HP 4%, ATK 3% |
+
+A compatible sword stays equipped. Otherwise advancement equips a starter and moves displaced gear to the bag or recovery queue. Clown starts with knives and gets cards in the bag or queue. Staff, wand and cards use MATK for basic and skill damage. Other weapons use ATK. Both use the current monster DEF. Class requirements apply when equipping gear. Skills remain available when unarmed. Projectiles use placeholder impact effects.
+
+AUTO → ทักษะ offers a class preset that replaces skill order, rules and strategy while keeping named profiles, supplies, loot and travel settings. Reapply it after learning new skills. Warrior and Beginner retain optional combo priority. Other presets favor healing or buffs, then area hits against two or more eligible enemies within 72 px of the target, then single attacks. Priest heals at 70% HP, Cook at 60%. The low HP stop takes precedence. Custom rules can use either player-centered or target-centered counts.
+
 ## Warrior
 
-The Silverhaven trainer accepts Beginners at Base Lv.10. Confirming permanently replaces the three temporary attacks with the Warrior tree. Changing jobs preserves current resources and status allocation. Other paths are previews. Both swords are optional. Equipping a sword is not required for advancement or skill use.
+The Silverhaven trainer accepts Beginners at Base Lv.10. Confirming permanently replaces the three temporary attacks with the Warrior tree. Changing jobs preserves current resources and status allocation. Both swords are optional. Equipping a sword is not required for advancement or skill use.
 
 Job levels 1–10 are independent of capped Base EXP. Confirmed player kills give 15 Job EXP for slimes, 25 for rabbits and 45 for wolves. Costs are 60, 80, 100, 130, 160, 200, 240, 280 and 320. The report credits only accepted Job EXP, including the last partial award. Each Job level gained adds one point. Every paid rank costs one point, up to rank 5.
 
