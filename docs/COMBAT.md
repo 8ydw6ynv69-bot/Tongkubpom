@@ -103,4 +103,10 @@ Version 7 records worn instances in the same atomic save as the bag. Earlier sav
 
 ### Phase 04C.1 · Rarity
 
-Equipment rolls once after the drop checks. Common 50%, Uncommon 28%, Rare 14%, Epic 5%, Legendary 2%, Mythic 0.9%, Divine 0.1%. Each v7 equipment slot keeps its tier through pickup, swaps and reloads. Missing or invalid tiers become Common. Rarity has no stat effects. The isolated GM item grant offers Random or a fixed tier for equipment.
+Equipment rolls once after the drop checks. Common 50%, Uncommon 28%, Rare 14%, Epic 5%, Legendary 2%, Mythic 0.9%, Divine 0.1%. Each v7 equipment slot keeps its tier through pickup, swaps and reloads. Missing or invalid tiers become Common. Rarity determines the number of random options on new gear. The isolated GM item grant offers Random or a fixed tier for equipment.
+
+### Random options
+
+When a pickup or GM grant creates an inventory instance, it rolls unique options from the sword, armor or ring pool. In tier order the counts are 0–1, 1–2, 2–3, 3–4, 4–5, 5–6 and 6. Both counts are equally likely where applicable. Options persist with the instance in v7. Missing or invalid sets grant no bonus and never roll on load.
+
+Attributes add 1–5, ATK 1–8, DEF 1–5, HP 10–50 and SP 5–20. ASPD percentages (1–5% each) sum before scaling attack speed. CRIT adds 1–3 percentage points. Swapping changes maximum resources without refilling current values.

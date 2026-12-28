@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 04C.2 · Random options
+
+- New equipment rolls up to six persistent bonuses by rarity and slot. Details and comparisons include options. Existing equipment keeps its previous stats.
+
 ## Phase 04C.1 · Equipment rarity
 
 - Added seven persistent equipment tiers, colored inventory and ground labels, Rare+ pickup history and a protected GM grant selector. Existing gear defaults to Common. Drop chances and stats are unchanged.
