@@ -1,32 +1,50 @@
-import { punch, punchKey, type HDAction, atlas, hdKey, hdFoot, hdFrame, bareOutfit } from './beginner.ts'
+import { punch, punchKey, beginner, atlas, hdKey } from './beginner.ts'
 import { gear,type Loadout } from '../simulation/equipment.ts'
+import { bodyCell, weaponFor, type Cell, type BodyPack, type Action } from './assets.ts'
 import Phaser from 'phaser'
 import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
 import { Pose, standard, type Quality } from './pose.ts'
 
+const bodies:Partial<Record<string,BodyPack>>={beginner}
+const sheets = [[hdKey,atlas],[punchKey,punch]] as const
 export function queueAtlas(scene: Phaser.Scene, manifest: Manifest) {
-  if (!scene.textures.exists(hdKey)) {
-    scene.load.atlas(hdKey,'/characters/'+atlas.meta.image,atlas,{responseType:'blob',timeout:4500})
-  }
-  if (!scene.textures.exists(punchKey)) {
-    scene.load.atlas(punchKey,'/characters/'+punch.meta.image,punch,{responseType:'blob',timeout:4500})
+  for(const [key,data] of sheets){
+    if(!scene.textures.exists(key)){
+      scene.load.atlas(key,'/characters/'+data.meta.image,data,{responseType:'blob',timeout:4500})
+    }
   }
   if (validManifest(manifest) && !scene.textures.exists(manifest.atlas.key)) {
     scene.load.image(manifest.atlas.key, manifest.atlas.url, { responseType: 'blob', timeout: 4500 })
   }
 }
 
-export function createCharacter(scene: Phaser.Scene, m: Manifest) {
-  if (!validManifest(m) || !scene.textures.exists(m.atlas.key)) return null
-  const texture = scene.textures.get(m.atlas.key)
-  const source = texture.getSourceImage()
-  if (!canRender(m,source.width,source.height)) return null
-  texture.setFilter(Phaser.Textures.FilterMode.LINEAR)
-  for (const [id, rect] of Object.entries(m.atlas.parts)) {
-    if (usableFrame(m,id) && !texture.has(id)) texture.add(id,0,rect[0]!,rect[1]!,rect[2]!,rect[3]!)
+function pages(scene:Phaser.Scene) {
+  const valid=new Map<string,Phaser.Textures.Texture>()
+  for(const [key,data] of sheets){
+    const size=data.meta.size
+    if(!scene.textures.exists(key))continue
+    const texture=scene.textures.get(key)
+    const source=texture.getSourceImage()
+    if(source.width!==size.w || source.height!==size.h)continue
+    texture.setFilter(Phaser.Textures.FilterMode.LINEAR)
+    valid.set(key,texture)
   }
-  return new Character(scene,m)
+  return valid
+}
+
+export function createCharacter(scene: Phaser.Scene, m: Manifest) {
+  if (!validManifest(m)) return null
+  const texture = scene.textures.exists(m.atlas.key) && scene.textures.get(m.atlas.key)
+  const source = texture && texture.getSourceImage()
+  const layered=!!source && canRender(m,source.width,source.height)
+  if (texture && layered) {
+    texture.setFilter(Phaser.Textures.FilterMode.LINEAR)
+    for (const [id, rect] of Object.entries(m.atlas.parts)) {
+      if (usableFrame(m,id) && !texture.has(id)) texture.add(id,0,rect[0]!,rect[1]!,rect[2]!,rect[3]!)
+    }
+  }
+  return new Character(scene,m,layered)
 }
 
 class Character {
@@ -39,49 +57,47 @@ class Character {
   private stack: string[] = []
   private scales=visualScales({})
 
-  private hd?: Phaser.GameObjects.Image
-  private punchTexture?: Phaser.Textures.Texture
-  private bare = true
+  private hd: Phaser.GameObjects.Image
+  private weapon?: Phaser.GameObjects.Image
+  private held=weaponFor({})
+  private available:(cell:Cell)=>boolean
+  private layered:boolean
+  private job=''
 
   equip(worn:Loadout) {
-    this.bare=bareOutfit(worn)
-    this.appearance.visible('weapon',!!worn.mainHand)
+    this.held=weaponFor(worn)
+    const visual=this.held.visual
+    if(visual && !usableFrame(this.manifest,visual.part))this.held.visual=undefined
+    if(this.held.visual)this.weapon?.setFrame(this.held.visual.part)
+    applyWeapon(this.appearance,this.held)
     this.appearance.visible('offhand',!!worn.offHand)
     this.scales=visualScales(worn)
     this.appearance.dirty=true
   }
 
-  constructor(scene: Phaser.Scene, m: Manifest) {
+  constructor(scene: Phaser.Scene, m: Manifest, layered:boolean) {
     this.manifest = m
     this.appearance = new Appearance(m)
     this.root = scene.add.container().setScale(m.scale)
     this.pose = new Pose(m)
-    if (scene.textures.exists(hdKey)) {
-      const texture = scene.textures.get(hdKey)
-      const source = texture.getSourceImage()
-      if (source.width===atlas.meta.size.w && source.height===atlas.meta.size.h) {
-        texture.setFilter(Phaser.Textures.FilterMode.LINEAR)
-        this.hd = new Phaser.GameObjects.Image(scene,0,0,hdKey,'S_idle').setVisible(false)
-        this.root.add(this.hd)
-        if (scene.textures.exists(punchKey)) {
-          const sheet = scene.textures.get(punchKey)
-          const image = sheet.getSourceImage()
-          if (image.width===punch.meta.size.w && image.height===punch.meta.size.h) {
-            sheet.setFilter(Phaser.Textures.FilterMode.LINEAR)
-            this.punchTexture = sheet
-          }
-        }
-      }
-    }
+    this.layered=layered
+    const sheets=pages(scene)
+    this.available=cell=>!!sheets.get(cell.sheet)?.has(cell.frame)
+    this.hd = new Phaser.GameObjects.Image(scene,0,0,layered?m.atlas.key:m.fallback).setVisible(false)
+    this.root.add(this.hd)
+    if(!layered)return
+    this.weapon=new Phaser.GameObjects.Image(scene,0,0,m.atlas.key).setVisible(false)
+    this.root.add(this.weapon)
     for (const name of Object.keys(m.parts)) {
       const image = new Phaser.GameObjects.Image(scene,0,0,m.atlas.key)
       this.images.set(name,image)
       this.root.add(image)
     }
-    this.update('S','idle',0)
   }
 
-  update(facing: Facing, state: State, delta: number, action?: HDAction) {
+  update(facing: Facing, state: State, delta: number, action: Action='locomotion', job='') {
+    if(this.job!==job)this.appearance.dirty=true
+    this.job=job
     const turned = facing !== this.pose.facing
     if (!this.pose.advance(facing,state,delta,this.quality,this.appearance.dirty)) return
     const m = this.manifest
@@ -89,25 +105,39 @@ class Character {
     const refresh = turned || this.appearance.dirty || this.stack !== order
     this.appearance.dirty = false
     this.stack = order
-    if (this.hd && this.bare && action !== undefined) {
+    const pack=bodies[job]
+    if (pack || !this.layered) {
       if (!this.hd.visible) {
         for (const image of this.images.values()) image.visible=false
+        this.root.moveTo(this.hd,0)
         this.hd.visible=true
       }
-      const frame = hdFrame(facing,state,this.pose.frame,action)
-      const texture = typeof action==='number' ? this.punchTexture : this.hd.scene.textures.get(hdKey)
-      if (texture?.has(frame)) {
-        if (this.hd.texture !== texture) this.hd.setTexture(texture.key,frame)
-        else this.hd.setFrame(frame)
-      } else {
-        this.hd.setTexture(hdKey,facing+'_idle')
+      const cell=pack && bodyCell(pack,facing,state,this.pose.frame,action,this.held.motion,this.available)
+      if(this.weapon)this.weapon.visible=false
+      if(!pack || !cell){
+        this.hd.setTexture(m.fallback).setFlipX(false).setOrigin(.5,61/72).setScale(1/m.scale)
+        return
       }
-      const breath = action==='locomotion' && state==='idle' ? 1 + this.pose.idleLift/hdFoot[1] : 1
-      this.hd.setDisplayOrigin(...hdFoot).setScale(1,breath)
+      if(this.hd.texture.key!==cell.sheet)this.hd.setTexture(cell.sheet,cell.frame)
+      else this.hd.setFrame(cell.frame)
+      const [fx,fy]=pack.foot
+      const breath = action==='locomotion' && state==='idle' ? 1 + this.pose.idleLift/fy : 1
+      this.hd.setFlipX(!!cell.flip).setDisplayOrigin(fx,fy).setScale(1,breath)
+      const grip=cell.grip, visual=this.held.visual
+      if(this.weapon && grip && visual){
+        const rect=m.atlas.parts[visual.part]!
+        const scale=visual.scale/m.atlas.density
+        this.weapon.setVisible(true).setDisplayOrigin(rect[4]!,rect[5]!)
+          .setPosition(grip.x-fx,(grip.y-fy)*breath).setRotation(grip.angle)
+          .setScale(cell.flip?-scale:scale,scale)
+        const index=grip.depth==='back'?0:1
+        if(this.root.getIndex(this.weapon)!==index)this.root.moveTo(this.weapon,index)
+      }
       return
     }
-    const restore = this.hd?.visible
-    if (this.hd) this.hd.visible=false
+    const restore = this.hd.visible
+    this.hd.visible=false
+    if(this.weapon)this.weapon.visible=false
     let index = 0
     for (const key of order) {
       const image = this.images.get(key)
@@ -133,11 +163,17 @@ class Character {
   }
 }
 
+// Rowan's existing blade socket is named sword, regardless of the replacement frame.
+function applyWeapon(appearance:Appearance,held:ReturnType<typeof weaponFor>){
+  const part=held.visual?.part
+  appearance.visible('weapon',!!part && appearance.replace('sword',part))
+}
+
 function visualScales(worn:Loadout){
   const scales=new Map<string,number>()
   for(const item of Object.values(worn)){
     const visual=gear[item.id]?.visual
-    if(visual)scales.set(visual.part,visual.scale)
+    if(visual)scales.set(gear[item.id]?.weapon?'sword':visual.part,visual.scale)
   }
   return scales
 }
@@ -147,24 +183,48 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
   const ctx=canvas.getContext('2d')
   if(!ctx)return
   ctx.clearRect(0,0,canvas.width,canvas.height)
-  if(job==='beginner' && bareOutfit(worn) && scene.textures.exists(hdKey)){
-    const texture=scene.textures.get(hdKey)
-    const image=texture.getSourceImage() as HTMLImageElement
-    if(texture.has('S_idle') && image.width===atlas.meta.size.w && image.height===atlas.meta.size.h){
-      const {x,y,w,h}=atlas.frames.S_idle.frame
+  const pack=bodies[job]
+  const held=weaponFor(worn)
+  const parts=scene.textures.exists(m.atlas.key) && scene.textures.get(m.atlas.key).getSourceImage()
+  const layered=parts && canRender(m,parts.width,parts.height)
+  if(pack){
+    const sheets=pages(scene)
+    const cell=bodyCell(pack,'S','idle',0,'locomotion',held.motion,c=>!!sheets.get(c.sheet)?.has(c.frame))
+    if(cell){
+      const texture=sheets.get(cell.sheet)!
+      const frame=texture.get(cell.frame)
+      const grip=cell.grip,visual=held.visual
+      const drawWeapon=()=>{
+        if(!grip || !visual || !layered || !usableFrame(m,visual.part))return
+        const [x,y,w,h,ox,oy]=m.atlas.parts[visual.part]!
+        const scale=visual.scale/m.atlas.density
+        ctx.save()
+        ctx.translate(m.foot[0]+grip.x-pack.foot[0],m.foot[1]+grip.y-pack.foot[1])
+        ctx.rotate(grip.angle)
+        ctx.scale(cell.flip?-scale:scale,scale)
+        ctx.drawImage(scene.textures.get(m.atlas.key).getSourceImage() as HTMLImageElement,x!,y!,w!,h!,-ox!,-oy!,w!,h!)
+        ctx.restore()
+      }
       ctx.imageSmoothingEnabled=true
-      ctx.drawImage(image,x,y,w,h,m.foot[0]-hdFoot[0],m.foot[1]-hdFoot[1],w,h)
+      if(grip?.depth==='back')drawWeapon()
+      ctx.save()
+      ctx.translate(...m.foot)
+      if(cell.flip)ctx.scale(-1,1)
+      ctx.drawImage(texture.getSourceImage() as HTMLImageElement,frame.cutX,frame.cutY,frame.cutWidth,frame.cutHeight,
+        -pack.foot[0],-pack.foot[1],frame.cutWidth,frame.cutHeight)
+      ctx.restore()
+      if(grip?.depth==='front')drawWeapon()
       return
     }
   }
-  if(!scene.textures.exists(m.atlas.key)){
+  if(pack || !layered){
     ctx.imageSmoothingEnabled=false
     ctx.drawImage(scene.textures.get(m.fallback).getSourceImage() as HTMLCanvasElement,48,-30,160,288)
     return
   }
   const source=scene.textures.get(m.atlas.key).getSourceImage() as HTMLImageElement
   const pose=new Pose(m), appearance=new Appearance(m), scales=visualScales(worn)
-  appearance.visible('weapon',!!worn.mainHand)
+  applyWeapon(appearance,held)
   appearance.visible('offhand',!!worn.offHand)
   for(const key of m.clips.idle.order.S){
     const part=m.parts[key]!

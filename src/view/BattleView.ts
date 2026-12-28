@@ -102,6 +102,12 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
     }
     marks.clear()
     ring.clear()
+    const cast=fight.execution
+    if(cast){
+      const phase=Math.min(1,(now-cast.start)/Math.max(.01,cast.skill.windup))
+      ring.lineStyle(1.5,0x91efff,.8*(1-phase))
+        .strokeEllipse(player.position.x,player.position.y,22+24*phase,10+10*phase)
+    }
     if (locked && locked.type !== 'player') {
       const {x,y} = locked.position
       if (shownTarget!==locked.id) {
@@ -140,7 +146,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat) {
         .setAlign('center').setScale(event.critical ? 1.12 : 1)
         .setX(hit.position.x+(hit===player ? -23 : 23)).setVisible(true)
         .setColor(event.support?'#84ffad':hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
-      flash.set(hit.id,event.time)
+      if(!event.support)flash.set(hit.id,event.time)
     }
     fight.events.length = 0
     effects.update(now)
