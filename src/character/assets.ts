@@ -139,9 +139,14 @@ export function bodyCell(pack:BodyPack, facing:Facing, state:State, frame:number
 }
 
 // Both manual and AUTO set the same impact and next-swing deadlines (seconds).
-export function hdAction(player:Actor|undefined, now:number, skill:boolean):Action {
+export function hdAction(player:Actor|undefined, now:number, skill:boolean, slash?:{start:number,impact:number,end:number}):Action {
   if (!player) return 'locomotion'
   if (!player.alive) return 'idle'
+  if (skill && slash) {
+    const {start,impact,end}=slash
+    if(now<impact)return now-start < (impact-start)*.45 ? 0 : 1
+    return now-impact < (end-impact)*.35 ? 2 : 3
+  }
   if (skill) return 'skill'
   const {impactAt,readyAt,stats} = player
   if (impactAt !== null) {
