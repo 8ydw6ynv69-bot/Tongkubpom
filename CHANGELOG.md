@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 04D.2 · Protection & Pity
+
+- Each failure adds 2 percentage points to that item’s next chance, up to 30. Success resets the bonus. The Blacksmith shows the final chance capped at 100%.
+- Select one Protection Scroll per attempt to prevent a downgrade. The scroll is spent even on success. Available through isolated GM grants.
+
 ## Phase 04D.1 · Refinement
 
 - Silverhaven’s Blacksmith refines swords and armor up to +15 using Gold and Refinement Stones from meadow monsters. Preview base stats and failure risks before spending. Failed attempts never destroy equipment.
