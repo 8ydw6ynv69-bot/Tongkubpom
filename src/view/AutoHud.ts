@@ -97,7 +97,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
     mode.value=config.mode
     mode.onchange=()=>{config.mode=mode.value==='smart'?'smart':'basic';changed()}
     supplyFields(root,config.supply,changed)
-    const learned=()=>current()?.progression.job.kit.active.filter(id=>current()!.progression.job.unlocked(id))??[]
+    const learned=()=>current()?.progression.job.active.filter(id=>current()!.progression.job.unlocked(id))??[]
     const renderRules=farmFields(root,config.farm,()=>current()?.player.position,changed,learned)
     const preset=root.querySelector<HTMLButtonElement>('#class-preset')!
     preset.onclick=()=>{
@@ -139,7 +139,7 @@ export function autoHud(current:()=>Combat|undefined, config:Config, save:()=>vo
       renderRules()
       const job=current()?.progression.job
       preset.textContent='ใช้ชุดทักษะ '+(job?.profile.name??'')+' · แทนที่กฎ'
-      combo.parentElement!.hidden=!!job?.advanced && !job.warrior
+      combo.parentElement!.hidden=!job?.combo
       order.replaceChildren()
       for(const id of new Set([...config.skills,...learned()])) {
         if(!current()?.progression.job.unlocked(id))continue

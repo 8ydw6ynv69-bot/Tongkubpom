@@ -19,7 +19,7 @@ const errors: Record<Rejection,string> = {
   target:'เลือกเป้าหมายก่อน', sp:'SP ไม่เพียงพอ', cooldown:'ทักษะยังไม่พร้อม',
   busy:'กำลังใช้ทักษะ', expired:'หมดเวลารอ', unreachable:'ไม่อยู่ในระยะโจมตี',
   invalid:'คำสั่งไม่ถูกต้อง', map:'ใช้ไม่ได้ในพื้นที่นี้', dead:'พ่ายแพ้',
-  locked:'ยังไม่ได้เรียนทักษะ', hostility:'เป้าหมายไม่ถูกต้อง', unknownSkill:'ไม่พบทักษะ',
+  weapon:'ต้องสวมอาวุธให้ตรงกับทักษะ', locked:'ยังไม่ได้เรียนทักษะ', hostility:'เป้าหมายไม่ถูกต้อง', unknownSkill:'ไม่พบทักษะ',
 }
 // Round up live timers so a positive cooldown never appears ready early.
 // Ignore floating-point noise at exact tenths on the simulation clock.
@@ -31,7 +31,7 @@ export function skillHud(fight:Combat) {
   const bar = document.querySelector<HTMLElement>('#skills')!
   const hint = document.querySelector<HTMLElement>('#skill-hint')!
   const chain = document.querySelector<HTMLElement>('#chain')!
-  const entries = fight.progression.job.kit.active.map(id=>prototypeSkills.get(id)!)
+  const entries = fight.progression.job.active.map(id=>prototypeSkills.get(id)!)
   let hintUntil = 0, finishUntil = 0
   let hintTarget:string | null = null
   let lastRejection:Rejection | null = null
@@ -42,7 +42,7 @@ export function skillHud(fight:Combat) {
     hint.hidden = false
   }
   function cast(id:string) {
-    if (!fight.command({kind:'cast',skill:id}) && fight.rejection) notify(errors[fight.rejection])
+    if (!fight.command({kind:'cast',skill:id}) && fight.rejection) notify(errors[fight.rejection]+(fight.rejection==='weapon'?' '+(prototypeSkills.get(id)?.requirements?.equipment?.join('/')??''):''))
     else hint.hidden = true
     lastRejection = fight.rejection
   }
@@ -51,10 +51,11 @@ export function skillHud(fight:Combat) {
     button.type = 'button'
     button.className = 'skill '+s.icon
     button.dataset.skill = s.id
-    button.title = s.name.en+' · '+s.description.th+' · '+s.cost+' SP'
+    const equipment=s.requirements?.equipment?.join('/')??''
+    button.title = s.name.en+' · '+s.description.th+' · '+s.cost+' SP '+equipment
     button.setAttribute('aria-label',s.name.th+' '+s.cost+' SP')
     button.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${icons[s.icon]}</svg>
-      <small>${i+1}</small><b></b><span></span><em hidden></em>`
+      <small>${i%3+1}</small><b></b><span></span><em hidden></em>`
     button.querySelector('b')!.textContent = s.cost+' SP'
     button.querySelector('span')!.textContent = s.name.th
     const timer = button.querySelector('em')!
@@ -62,9 +63,24 @@ export function skillHud(fight:Combat) {
     bar.append(button)
     return {s,button,timer,deciseconds:-1,next:false,queued:false,status:''}
   })
+  // Keep the same three touch targets and 1–3 shortcuts for both tiers.
+  const switcher=document.createElement('button')
+  let offset=0
+  function page(){
+    controls.forEach(({button},i)=>button.hidden=i<offset || i>=offset+3)
+    switcher.textContent=(offset?fight.progression.job.profile:fight.progression.job.first!.profile).name+' ↔'
+  }
+  if(fight.progression.job.first){
+    switcher.type='button'
+    switcher.className='skill-tier'
+    switcher.onclick=()=>{offset=offset?0:3;page()}
+    bar.append(switcher)
+    page()
+  }
   function key(e:KeyboardEvent) {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey || document.hidden) return
-    const skill = entries[Number(e.key)-1]
+    if(!/^[123]$/.test(e.key))return
+    const skill = entries[offset+Number(e.key)-1]
     if (!skill || !fight.progression.job.unlocked(skill.id)) return
     e.preventDefault()
     cast(skill.id)
@@ -126,6 +142,7 @@ export function skillHud(fight:Combat) {
   }
   function destroy() {
     window.removeEventListener('keydown',key)
+    switcher.remove()
     for (const {button} of controls) button.remove()
     hint.hidden = chain.hidden = true
     chain.textContent = ''

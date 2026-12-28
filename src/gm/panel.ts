@@ -8,7 +8,9 @@ import { items,capacity,type Inventory,type ItemId } from '../simulation/items.t
 import { monsters,type Species } from '../simulation/entities.ts'
 import { isMap,maps,type MapId } from '../simulation/maps.ts'
 import { levelCap } from '../simulation/progression.ts'
-import { classes,jobCap,Job } from '../simulation/jobs.ts'
+import { careers } from '../simulation/classes.ts'
+import { advancedCurve } from '../simulation/curves.ts'
+import { Job } from '../simulation/jobs.ts'
 import { editSave,giveEquipment,spawnMonster,type Edit } from './tools.ts'
 import './panel.css'
 
@@ -39,9 +41,9 @@ export function mount(game:Game) {
       <div>
         <strong>ตัวละคร · บันทึกแล้วโหลดใหม่</strong>
         <label>Base Lv.<input data-gm="base-lv" type="number" inputmode="numeric" min="1" max="${levelCap}"><button data-gm="base">ตั้งค่า</button></label>
-        <label>อาชีพ<select data-gm="class">${classes.slice(1).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
-        <label>Job Lv.<input data-gm="job-lv" type="number" inputmode="numeric" min="1" max="${jobCap}"><button data-gm="job">ตั้งค่า</button></label>
-        <small>เปลี่ยนอาชีพ ที่ Silverhaven เมื่อ Base Lv.10+ · ลดเลเวลจะตรวจแต้มและอุปกรณ์ใหม่</small>
+        <label>อาชีพ<select data-gm="class">${careers.slice(1).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
+        <label>Job Lv.<input data-gm="job-lv" type="number" inputmode="numeric" min="1" max="${advancedCurve.length+1}"><button data-gm="job">ตั้งค่า</button></label>
+        <small>เปลี่ยนอาชีพ ที่ Silverhaven เมื่อ Base Lv.10 / 50 · ลดเลเวลจะตรวจแต้มและอุปกรณ์ใหม่</small>
         <label>EXP / Gold<input data-gm="amount" type="number" inputmode="numeric" value="100" min="1"></label>
         <div><button data-gm="baseExp">+ Base EXP</button><button data-gm="jobExp">+ Job EXP</button><button data-gm="gold">+ Gold</button></div>
         <div><button data-gm="heal">เต็ม HP / SP</button><button data-gm="god" aria-pressed="false">God Mode · OFF</button></div>
@@ -96,7 +98,7 @@ export function mount(game:Game) {
     const level=save.progression!.level
     ;(get('base-lv') as HTMLInputElement).value=String(level)
     ;(get('job-lv') as HTMLInputElement).value=String(Job.restore(level,save.job).level || 1)
-    ;(get('class') as HTMLSelectElement).value=save.job?.classId && save.job.classId!=='beginner'?save.job.classId:'warrior'
+    ;(get('class') as HTMLSelectElement).value=level>=10 && save.job?.classId && save.job.classId!=='beginner' ? save.job.second?.classId??save.job.classId : 'warrior'
     map.value=maps[save.map!].portal.to
     ;(get('spawn') as HTMLButtonElement).disabled=!game.fight()
     show('หยุดเกมชั่วคราว · ใช้เซฟทดสอบแยกเท่านั้น')
@@ -110,7 +112,7 @@ export function mount(game:Game) {
   bind('close-gm',()=>panel.close())
   function edit(key:Edit,n=1){
     const next=editSave(game.snapshot(),key,n,(get('class') as HTMLSelectElement).value)
-    if(!next)return show('ตรวจจำนวนและเลเวล · เปลี่ยนอาชีพที่ Silverhaven Base Lv.10')
+    if(!next)return show('ตรวจจำนวนและเลเวล · เปลี่ยนอาชีพที่ Silverhaven Base Lv.10 / 50')
     busy=true
     game.write(next,ok=>{
       if(ok)return location.reload()

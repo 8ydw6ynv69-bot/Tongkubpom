@@ -111,7 +111,17 @@ export class Inventory {
   // Called only on confirmed advancement. Keep a compatible sword in place.
   issueStarter(who:Wearer){
     const previous=this.worn.mainHand
-    if(previous && !checkLoadout(this.worn,who))return
+    if(previous && !checkLoadout(this.worn,who)){
+      // A Clown may already be wearing the primary Assassin weapon.
+      if(who.classId==='assassin' && previous.id==='starter_throwing'){
+        const kit=new Inventory(this.random)
+        kit.add('starter_dual_daggers',1,'Common')
+        this.recovery.push(...kit.content)
+        this.recover()
+        this.revision++
+      }
+      return
+    }
     const kit=new Inventory(this.random)
     for(const weapon of who.weapons){
       const id=weapon==='sword'?'wooden_sword':`starter_${weapon}` as ItemId

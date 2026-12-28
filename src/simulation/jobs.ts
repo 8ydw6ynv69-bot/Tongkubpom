@@ -98,6 +98,8 @@ export class Job {
     return kits.get(this.selected.id)!
   }
   get profile(){return this.selected}
+  get active(){return [...this.kit.active,...(this.previous?.kit.active??[])]}
+  get combo(){return this.active.some(id=>prototypeSkills.get(id)?.combo)}
   get warrior(){return this.profile.id==='warrior'}
   get advanced(){return this.level>0}
   get ranks():Readonly<Ranks>{return this.learned}

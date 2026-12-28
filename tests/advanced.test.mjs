@@ -119,10 +119,75 @@ test('Gambler dagger basics and standalone finisher scale with INT and AGI, igno
 test('card chain accepts all three stages on one target',()=>{
   const f=field(paths.find(p=>p.id==='gambler'))
   const target=f.slots[0].unit
-  target.hp=target.stats.maxHp=5000
+  target.stats={...target.stats,maxHp:5000}
+  target.hp=5000
   for(const skill of f.progression.job.kit.active){
     assert.ok(f.command({kind:'cast',skill}))
     f.update(.5)
   }
   assert.deepEqual(f.events.filter(e=>e.skill && e.kind==='impact').map(e=>e.comboStage),[1,2,3])
+})
+
+import {defaults,classPreset,validConfig} from '../src/simulation/auto.ts'
+import {characterSave,validateSave} from '../src/persistence.ts'
+import {editSave} from '../src/gm/tools.ts'
+import {capacity} from '../src/simulation/items.ts'
+import {checkLoadout} from '../src/simulation/equipment.ts'
+
+test('advanced presets, GM edits and ordinary v7 saves round trip across all paths',()=>{
+  const base=new Progression()
+  base.grant(maxTotal)
+  const start=characterSave(validateSave(null),defaults,base)
+  for(const path of paths){
+    const gm=editSave(start,'job',50,path.id)
+    assert.equal(gm.job.second.total,advancedMaximum)
+    assert.equal(gm.job.classId,path.parent)
+    assert.equal(editSave(gm,'job',51,path.id),undefined)
+    assert.equal(editSave(gm,'base',49).job.second,undefined)
+    const early=editSave(gm,'job',1)
+    assert.equal(editSave(early,'jobExp',20).job.second.total,20)
+    assert.deepEqual(early.job.ranks,gm.job.ranks)
+    const f=field(path)
+    const preset=classPreset(f.progression.job,defaults)
+    assert.ok(validConfig(preset))
+    assert.deepEqual(preset.skills,f.progression.job.kit.active)
+    const saved=characterSave(gm,preset,f.progression)
+    assert.deepEqual(validateSave(saved),saved)
+    assert.ok(f.auto.start(preset,0))
+    for(let i=0;i<50&&!f.auto.report.kills;i++)f.update(.25)
+    assert.ok(f.auto.report.kills,path.id)
+    assert.ok(f.events.some(e=>preset.skills.includes(e.skill)),path.id)
+  }
+})
+test('Clown advancement preserves rolled gear under bag pressure and grants the alternate pair',()=>{
+  for(const id of ['assassin','gambler']){
+    const bag=new Inventory(()=>.5)
+    bag.add('starter_throwing',1,'Rare',5,'DG',2,{lock:true})
+    bag.change('mainHand',bag.slots[0],wearer(50,'clown',initial),false,true)
+    const old=bag.equipped.mainHand
+    bag.add('silver_ring',capacity)
+    const who=wearer(50,id,initial)
+    bag.issueStarter(who)
+    const data=Inventory.restore(bag.snapshot(),Date.now(),who).snapshot()
+    assert.equal(data.recovery.length,1)
+    assert.deepEqual(id==='assassin'?data.equipped.mainHand:data.recovery[0],old)
+    const weapon=id==='assassin'?data.recovery[0]:data.equipped.mainHand
+    assert.equal(weapon.id,id==='assassin'?'starter_dual_daggers':'starter_dagger')
+    assert.ok(checkLoadout({mainHand:weapon},wearer(50,'clown',initial)))
+    assert.ok(checkLoadout({mainHand:weapon},wearer(49,id,initial)))
+  }
+})
+test('advanced basics require a weapon and corrupt second records cannot grant another tree',()=>{
+  const path=paths.find(p=>p.id==='gambler')
+  const p=trained(path)
+  const f=createCombat(createWalker(maps.greenleaf_meadow,{x:-188,y:68}),{progression:p})
+  f.command({kind:'select',id:f.slots[0].unit.id})
+  assert.ok(!f.command({kind:'attack'}))
+  assert.equal(f.rejection,'weapon')
+  assert.ok(!f.command({kind:'cast',skill:'ace_draw'}))
+  const saved=p.job.snapshot()
+  saved.second.ranks.ace_draw=6
+  assert.equal(Job.restore(60,saved).ranks.ace_draw,1)
+  saved.second.classId='chef'
+  assert.deepEqual(Job.restore(60,saved).snapshot(),p.job.first.snapshot())
 })

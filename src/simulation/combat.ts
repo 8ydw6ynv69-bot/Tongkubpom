@@ -118,10 +118,11 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
       if (!target?.alive || target.id!==player.target) return 'target'
       if (target.faction===player.faction) return 'hostility'
     }
+    if(progression.job.first && !session.equipped.mainHand)return 'weapon'
     if (skill) {
       const required=skill.requirements?.equipment
       const hand=session.equipped.mainHand
-      if(required?.length && (!hand || !required.includes(gear[hand.id]?.weapon??'')))return 'locked'
+      if(required?.length && (!hand || !required.includes(gear[hand.id]?.weapon??'')))return 'weapon'
       if ((progression.job.advanced || prototypeSkills.has(skill.id)) && !progression.job.unlocked(skill.id)) return 'locked'
       if (session.cooldowns.remaining(skill.id,now)>0) return 'cooldown'
       if (!Number.isFinite(player.sp) || player.sp+epsilon<skill.cost || (auto.running && player.sp-skill.cost<auto.floor)) return 'sp'

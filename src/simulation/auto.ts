@@ -58,21 +58,21 @@ export function classPreset(job:Job,source:Config){
   const config=copyConfig(source)
   const {profile,kit}=job
   config.mode='smart'
-  config.combo=job.warrior || !job.advanced
+  config.combo=kit.active.some(id=>prototypeSkills.get(id)?.combo)
   config.skills=kit.active.filter(id=>job.unlocked(id))
   config.farm.conditions=[]
+  if(job.first || !config.combo)config.reserve=profile.power==='matk'?10:15
   if(config.combo)return config
-  config.reserve=profile.power==='matk'?10:15
   const add=(skill:string,metric:'hp'|'cluster'|'sp',above:boolean,value:number)=>{
     config.farm.conditions.push({skill,metric,above,value})
   }
   for(const id of config.skills){
     const skill=prototypeSkills.get(id)!
-    if(skill.damageType==='healing')add(id,'hp',false,profile.id==='cook'?60:70)
-    if(skill.boost==='guard')add(id,'hp',false,80)
-    if(skill.boost==='power')add(id,'sp',true,40)
+    if(skill.damageType==='healing')add(id,'hp',false,profile.id==='cook'?60:profile.id==='apostle'?80:profile.id==='chef'?75:70)
+    if(skill.boost==='guard')add(id,'hp',false,profile.id==='defender'?90:80)
+    if(skill.boost==='power')add(id,'sp',true,profile.id==='berserker'?25:40)
   }
-  for(const id of config.skills)if(prototypeSkills.get(id)?.radius)add(id,'cluster',true,2)
+  for(const id of config.skills)if(prototypeSkills.get(id)?.radius)add(id,'cluster',true,job.first && id===kit.active[0]?1:2)
   for(const id of [...config.skills].reverse())if(prototypeSkills.get(id)?.target==='hostile')add(id,'sp',true,0)
   return config
 }

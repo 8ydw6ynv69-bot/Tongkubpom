@@ -252,6 +252,10 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   bottom: calc(var(--bottom) + 3vmin);
   right: calc(env(safe-area-inset-right,0px) + var(--gap) + 3vmin + var(--attack) + 4vmin);
 }
+.skill-tier {
+  position:absolute; bottom:calc(100% + 5px); right:0; min-height:40px;
+  background:#25334a; border:2px solid #edbf6a; border-radius:12px; color:#fff5c9;
+}
 .skill {
   width: var(--skill);
   height: calc(var(--skill) + 12px);
@@ -301,6 +305,8 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
   color:#ffe484; font-variant-numeric:tabular-nums;
   text-shadow:0 1px 2px #000; box-shadow:0 2px 5px #160e2366;
 }
+#skills:has(.skill-tier) #chain { bottom:calc(100% + 50px); }
+#skills:has(.skill-tier) #skill-hint { bottom:calc(100% + 86px); }
 #chain.complete { background:#7b3423f2; color:#fff498; }
 #skill-hint { color:#fff; bottom:calc(100% + 52px); }
 @media (max-width:720px) and (orientation:landscape) {

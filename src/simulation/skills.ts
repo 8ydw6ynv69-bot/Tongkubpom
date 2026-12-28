@@ -34,7 +34,7 @@ export interface SkillDefinition {
 }
 
 export type Rejection = 'invalid' | 'dead' | 'map' | 'target' | 'hostility' | 'unreachable'
-  | 'locked' | 'unknownSkill' | 'sp' | 'cooldown' | 'busy' | 'expired'
+  | 'weapon' | 'locked' | 'unknownSkill' | 'sp' | 'cooldown' | 'busy' | 'expired'
 export type Command =
   | { kind:'pickup'; id:number }
   | { kind:'select'; id:string }

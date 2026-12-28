@@ -82,3 +82,22 @@ Job levels 1–10 are independent of capped Base EXP. Confirmed player kills giv
 | Rising Strike | 5 | Cross Blade 1 | 250% ATK, then +25 percentage points per rank |
 
 Apply and reset use the status combat lock. Confirming a free reset restores Quick Slash 1 and all earned points. Locked attacks leave the AUTO list. Re-enable learned attacks in settings. Saves store total Job EXP and validated ranks, deriving level and remaining points on load. Legacy Novice saves retain Beginner access and existing character IDs.
+
+## Phase 06G · Advanced jobs
+
+At Base Lv.50, visit Silverhaven Job Hall, choose one of your two paths and confirm. Your first Job EXP, ranks, passives and unspent points stay on that tree. Future Job EXP goes to the advanced tree starting at Lv.1, capped at 50. Each level gained grants one point. Free reset affects only the advanced tree. With five ranks per starter skill and one free rank, 25 points remain unused at cap after mastering the starter tree.
+
+Use the class button above the combat bar to swap between skill sets. Keys 1–3 follow the visible bar. AUTO can include either set. Reapply the class preset after training to prioritize learned advanced skills. Weapon checks also apply to AUTO. Level gates remain 1/3/5 for attacks and support, 2/4 for passives. Each active requires its predecessor at rank 1, except that both Assassin specializations branch from Shadow Edge.
+
+| First job | Advanced roles and weapons |
+| --- | --- |
+| Knight | Defender guards and heals. Renegade sweeps groups and boosts damage. Both use swords. |
+| Warrior | Swordmaster chains three sword strikes. Berserker powers up a heavy sword sweep. |
+| Mage | Fire Wizard specializes in staff burst damage. Ice Wizard trades burst for range and guard. |
+| Priest | Apostle combines healing and guard. Templar scales with VIT for close-range area attacks. Both use wands. |
+| Clown | Assassin throws knives at 145 px or uses paired daggers at 36 px. Gambler holds a dagger and deals magical card damage at 165 px. |
+| Craftsman | Artisan guards and strikes one foe. Demolitionist uses two hammer blasts against groups. |
+| Hunter | Archer favors long-range bow volleys. Gunner trades reach for single-target musket damage. |
+| Cook | Chef heals and boosts damage. Food Fighter spins into groups and recovers HP. Both use pans. |
+
+Compatible equipment stays equipped. Displaced weapons and spare Assassin daggers enter inventory or wait in recovery if full. Assassin's Knife Rain requires throwing knives and Twin Fang requires dual daggers. Gambler's three-card chain is optional, with a three-second window after each hit. The GM build allows path selection in town at Base 50 and edits only the active Job tier. All coefficients, thresholds and timings remain provisional.

@@ -8,12 +8,14 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
   const open=document.querySelector<HTMLButtonElement>('#job-open')!
   const job=base.job
   let draft:Ranks={...job.ranks}
+  let choosing=false
   let lastTotal=-1, lastPoints=-1, busy=false
   const close=()=>root.close()
   function action(id:string,fn:()=>void) {
     root.querySelector<HTMLButtonElement>('#'+id)!.onclick=fn
   }
   function hall(choice?:typeof careers[number]) {
+    choosing=true
     const choices=job.advanced?paths.filter(p=>p.parent===job.profile.id):classes.slice(1)
     const gate=job.advanced?50:10
     root.innerHTML=`<header><strong>Job Hall · ${job.profile.name}</strong>Base Lv.${base.level}</header>
@@ -29,6 +31,7 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
     })
   }
   function render(confirm=false) {
+    choosing=false
     busy=locked()
     const left=points(job.level,draft,job.kit)
     const progress=job.required ? job.exp+'/'+job.required : 'MAX LEVEL'
@@ -39,6 +42,12 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
       <small>${busy?'ติดการต่อสู้ / AUTO':confirm?'คืนแต้มทั้งหมด?':'ขั้นละ 1 แต้ม'}</small>
       <button id="job-cancel">ยกเลิก</button>
       <button id="job-apply" ${confirm || busy || left===job.available?'disabled':''}>ใช้แต้ม</button></footer>`
+    if(job.first){
+      const note=document.createElement('small')
+      const first=job.first
+      note.textContent=first.profile.name+' Lv.'+first.level+' · '+first.exp+'/'+(first.required||'MAX')+' · +'+first.available+' · '+first.kit.ids.filter(id=>first.ranks[id]).map(id=>tree[id]!.name+' '+first.ranks[id]).join(' / ')
+      root.querySelector('#tree')!.append(note)
+    }
     for(const id of job.kit.ids){
       const rule=tree[id]!, rank=draft[id]!
       const row=document.createElement('div')
@@ -47,7 +56,7 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
       const value=(n:number)=>rule.stat ? '+'+effect(id,n)+'% '+rule.stat.toUpperCase() : effect(id,n)+'% '+label
       const detail=rank ? value(rank)+(rank<maxRank?' → '+value(rank+1):'') : value(1)
       const requirement=rule.requires?' · '+tree[rule.requires]!.name+' 1':job.kit.free[id]?' · ขั้น 1 ฟรี':''
-      row.innerHTML=`<div><strong>${rule.name}</strong><small>Job Lv.${rule.level}${requirement}${skill?.radius?' · AoE':''}</small></div>
+      row.innerHTML=`<div><strong>${rule.name}</strong><small>Job Lv.${rule.level}${requirement}${skill?.radius?' · AoE':''}${skill?.requirements?.equipment?' · '+skill.requirements.equipment.join('/') : ''}</small></div>
         <span>${detail}</span><button aria-label="ลด ${rule.name}">−</button>
         <b class="${rank!==job.ranks[id]?'preview':''}">${rank}/${maxRank}</b><button aria-label="เพิ่ม ${rule.name}">+</button>`
       for(const [i,button] of row.querySelectorAll('button').entries()){
@@ -81,7 +90,7 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>
       open.hidden=false
       open.textContent='Job '+job.level+' · +'+job.available
     }
-    if(root.open && (changed || busy!==locked()))render()
+    if(root.open && !choosing && (changed || busy!==locked()))render()
   }
   function trainer(){
     if(job.first)return show()

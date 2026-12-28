@@ -15,7 +15,7 @@ import { jobHud } from './JobHud.ts'
 import { statusHud } from './StatusHud.ts'
 import { Progression } from '../simulation/progression.ts'
 import { autoHud } from './AutoHud.ts'
-import { defaults, copyConfig, newReport } from '../simulation/auto.ts'
+import { classPreset, defaults, copyConfig, newReport } from '../simulation/auto.ts'
 import Phaser from 'phaser'
 import { controls } from '../controls.ts'
 import { characterSave, clampZoom, minZoom, maxZoom, createAutosave, type Settings } from '../persistence.ts'
@@ -376,7 +376,8 @@ export class TownScene extends Phaser.Scene {
       this.ground.bag.issueStarter(wearer(this.progression.level,job.profile.id,this.session.attributes))
       this.session.bindJob(job)
       this.character?.equip(this.session.equipped)
-      if(!job.warrior){
+      if(job.first)Object.assign(this.preferences,classPreset(job,this.preferences))
+      else if(!job.warrior){
         this.preferences.skills=job.kit.active.filter(key=>job.unlocked(key))
         this.preferences.farm.conditions=[]
       }
