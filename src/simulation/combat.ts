@@ -238,7 +238,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
   function hit(a:Actor, b:Actor, skill?:SkillDefinition) {
     const critical = a===player && criticalHit(session.stats.crit,random)
     const multiplier=skill ? progression.job.multiplier(skill.id,skill.multiplier) : 1
-    const magical=a===player && !skill && attackProfile(session.equipped)?.attack==='matk'
+    const magical=a===player && !skill && (attackProfile(session.equipped)?.attack??progression.job.profile.power)==='matk'
     const power=magical ? session.stats.matk : a.stats.atk
     const amount = b===player && options.invulnerable?.() ? 0 : damage(power,b.stats.def,multiplier,critical ? criticalRules.multiplier : 1)
     b.hp = Math.min(b.stats.maxHp,Math.max(0,b.hp-amount))

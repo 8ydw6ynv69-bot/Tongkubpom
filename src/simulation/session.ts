@@ -62,7 +62,7 @@ export class Session {
     if(busy || this.inCombat)return false
     const next=draft===null ? initial : draft
     if(!validAllocation(level,next) || (draft!==null && keys.some(k=>next[k]<this.allocation[k])))return false
-    if(checkLoadout(this.equipped,wearer(level,!!this.job?.warrior,next)))return false
+    if(checkLoadout(this.equipped,wearer(level,this.job?.profile.id??'beginner',next)))return false
     this.install(next)
     return true
   }
@@ -102,7 +102,7 @@ export class Session {
 
   equipment(level:number,place:Position,item:Slot|null,busy:boolean,commit=false) {
     if(!this.bag)return 'invalid' as const
-    const who=wearer(level,!!this.job?.warrior,this.attributes)
+    const who=wearer(level,this.job?.profile.id??'beginner',this.attributes)
     const result=this.bag.change(place,item,who,busy || this.inCombat,commit)
     if(commit && typeof result!=='string')this.install(this.attributes)
     return result
@@ -123,7 +123,7 @@ export class Session {
     this.allocation=Object.freeze({...values})
     this.derived=derive(values,this.job,this.equipped)
     const p=this.player
-    p.stats={...p.stats,...this.derived}
+    p.stats={...p.stats,...this.derived,range:this.job?.profile.range??36}
     p.hp=Math.min(p.hp,p.stats.maxHp)
     p.sp=Math.min(p.sp,p.stats.maxSp)
   }

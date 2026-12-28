@@ -1,7 +1,7 @@
 import { classes, effect, free, ids, maxRank, points, tree, validRanks, type Ranks } from '../simulation/jobs.ts'
 import type { Progression } from '../simulation/progression.ts'
 
-export function jobHud(base:Progression,locked:()=>boolean,advance:()=>boolean,train:(draft:Ranks|null)=>boolean) {
+export function jobHud(base:Progression,locked:()=>boolean,advance:(id:string)=>boolean,train:(draft:Ranks|null)=>boolean) {
   const root=document.querySelector<HTMLDialogElement>('#career')!
   const open=document.querySelector<HTMLButtonElement>('#job-open')!
   const job=base.job
@@ -11,24 +11,24 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:()=>boolean,t
   function action(id:string,fn:()=>void) {
     root.querySelector<HTMLButtonElement>('#'+id)!.onclick=fn
   }
-  function hall(confirm=false) {
+  function hall(choice?:typeof classes[number]) {
     root.innerHTML=`<header><strong>Job Hall · Beginner</strong>Base Lv.${base.level}</header>
       <p>เลือกอาชีพเมื่อ Base Lv.10</p>
-      <section id="classes">${classes.slice(1).map(c=>`<button id="class-${c.id}" ${c.playable && base.level>=10?'':'disabled'}>${c.name}${c.playable?'':'<small>Coming Soon</small>'}</button>`).join('')}</section>
-      <p>Warrior · เปลี่ยนอาชีพถาวร เริ่ม Job Lv.1 พร้อม Quick Slash ขั้น 1 ฟรี
-      การใช้ทักษะชั่วคราวของ Beginner จะสิ้นสุดลง ต้องเรียน Cross Blade และ Rising Strike ใหม่ก่อนใช้เองหรือใช้ใน AUTO</p>
-      <footer><button id="job-cancel">ยกเลิก</button>${confirm?'<button id="advance">ยืนยันเป็น Warrior</button>':''}</footer>`
+      <section id="classes">${classes.slice(1).map(c=>`<button id="class-${c.id}" ${base.level>=10?'':'disabled'}>${c.name}</button>`).join('')}</section>
+      <p>${choice?choice.name+' · '+choice.weapons.join('/')+' · '+choice.power.toUpperCase()+' · '+choice.range+' px':''} เปลี่ยนอาชีพถาวร เริ่ม Job Lv.1 พร้อมทักษะแรกขั้น 1 ฟรี
+      การใช้ทักษะชั่วคราวของ Beginner จะสิ้นสุดลง </p>
+      <footer><button id="job-cancel">ยกเลิก</button>${choice?'<button id="advance">ยืนยันเป็น '+choice.name+'</button>':''}</footer>`
     action('job-cancel',close)
-    action('class-warrior',()=>hall(true))
-    if(confirm)action('advance',()=>{
-      if(advance()){refresh();show()}
+    for(const c of classes.slice(1))action('class-'+c.id,()=>hall(c))
+    if(choice)action('advance',()=>{
+      if(advance(choice.id)){refresh();show()}
     })
   }
   function render(confirm=false) {
     busy=locked()
     const left=points(job.level,draft)
     const progress=job.required ? job.exp+'/'+job.required : 'MAX LEVEL'
-    root.innerHTML=`<header><strong>Warrior · Job Lv.${job.level}</strong>แต้มทักษะ ${left}</header>
+    root.innerHTML=`<header><strong>${job.profile.name} · Job Lv.${job.level}</strong>แต้มทักษะ ${left}</header>
       <div class="meter" style="--ratio:${job.required?job.exp/job.required:1}"><span>Job EXP · ${progress}</span></div>
       <section id="tree"></section>
       <footer><button id="job-reset" ${busy || job.available===job.level-1?'disabled':''}>${confirm?'ยืนยันรีเซ็ตฟรี':'รีเซ็ตฟรี'}</button>
@@ -61,13 +61,13 @@ export function jobHud(base:Progression,locked:()=>boolean,advance:()=>boolean,t
   }
   function show(){
     draft={...job.ranks}
-    if(job.warrior)render()
+    if(job.advanced)render()
     else hall()
     if(!root.open)root.showModal()
     root.scrollTop=0
   }
   function refresh(){
-    if(!job.warrior)return
+    if(!job.advanced)return
     const changed=lastTotal!==job.total || lastPoints!==job.available
     if(changed){
       lastTotal=job.total

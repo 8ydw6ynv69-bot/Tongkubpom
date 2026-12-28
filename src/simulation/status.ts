@@ -34,6 +34,13 @@ const beginner:Rates = {
 }
 const classes = {
   beginner,
+  knight:{...beginner,VIT:{...beginner.VIT,maxHp:30,def:1.3}},
+  mage:{...beginner,INT:{...beginner.INT,matk:3.6,maxSp:2}},
+  priest:{...beginner,WIS:{...beginner.WIS,matk:1,regen:.03},INT:{...beginner.INT,healing:2}},
+  clown:{...beginner,AGI:{...beginner.AGI,atk:1,aspd:.03}},
+  craftsman:{...beginner,STR:{atk:3.4,maxHp:3}},
+  hunter:{...beginner,AGI:{...beginner.AGI,atk:1.8}},
+  cook:{...beginner,VIT:{...beginner.VIT,atk:.7,maxHp:28}},
   warrior:{...beginner,AGI:{...beginner.AGI,atk:.4}},
 }
 
@@ -51,7 +58,7 @@ export function attackProfile(worn:Loadout):WeaponProfile|undefined {
 }
 
 export function scaling(job?:Job,worn:Loadout={}) {
-  const id=job?.warrior?'warrior':'beginner'
+  const id=job?.profile.id??'beginner'
   const rates:Rates={...classes[id]}
   const profile=attackProfile(worn)
   if(profile)for(const key of keys) {

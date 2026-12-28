@@ -2,17 +2,8 @@ import type { Species } from './entities.ts'
 import type { MapId } from './maps.ts'
 import { prototypeSkills } from './skills.ts'
 
-export const classes = [
-  {id:'beginner',name:'Beginner',playable:true},
-  {id:'knight',name:'Knight',playable:false},
-  {id:'warrior',name:'Warrior',playable:true,futureWeapon:'sword'},
-  {id:'mage',name:'Mage',playable:false},
-  {id:'priest',name:'Priest',playable:false},
-  {id:'clown',name:'Clown',playable:false},
-  {id:'craftsman',name:'Craftsman',playable:false},
-  {id:'hunter',name:'Hunter',playable:false},
-  {id:'cook',name:'Cook',playable:false},
-] as const
+import { classes, firstJob } from './classes.ts'
+export { classes }
 export const jobHall={x:-127,y:15}
 export const jobCosts=[60,80,100,130,160,200,240,280,320]
 export const jobCap=jobCosts.length+1
@@ -61,18 +52,24 @@ export class Job {
   get total(){return this.earned}
   get required(){return jobCosts[this.level-1] ?? 0}
   get exp(){return this.total-jobCosts.slice(0,Math.max(0,this.level-1)).reduce((a,b)=>a+b,0)}
-  get warrior(){return this.level>0}
+  private selected:typeof classes[number]=classes[0]
+  get profile(){return this.selected}
+  get warrior(){return this.profile.id==='warrior'}
+  get advanced(){return this.level>0}
   get ranks():Readonly<Ranks>{return this.learned}
-  get available(){return this.warrior ? points(this.level,this.learned) : 0}
+  get available(){return this.advanced ? points(this.level,this.learned) : 0}
 
   snapshot():JobSave {
-    return {classId:this.warrior?'warrior':'beginner',total:this.total,ranks:{...this.learned}}
+    return {classId:this.profile.id,total:this.total,ranks:{...this.learned}}
   }
 
   static restore(base:number,data?:JobSave) {
     const job=new Job()
     // Missing or legacy Novice records retain Beginner access.
-    if(base!==10 || data?.classId!=='warrior')return job
+    if(base!==10 || !data)return job
+    const profile=firstJob(data.classId)
+    if(!profile)return job
+    job.selected=profile
     job.current=1
     if(Number.isSafeInteger(data.total) && data.total>=0 && data.total<=jobMaximum){
       job.earned=data.total
@@ -83,15 +80,17 @@ export class Job {
   }
 
   advance(base:number,map:MapId,id:string,confirmed:boolean,stopAuto:()=>void) {
-    if(this.warrior || base!==10 || map!=='silverhaven' || confirmed!==true ||
-       !classes.some(c=>c.id===id && c.playable && c.id!=='beginner'))return false
+    const profile=firstJob(id)
+    if(this.advanced || base!==10 || map!=='silverhaven' || confirmed!==true ||
+       !profile)return false
     stopAuto()
+    this.selected=profile
     this.current=1
     return true
   }
 
   credit(type:Species) {
-    if(!this.warrior || !this.required)return
+    if(!this.advanced || !this.required)return
     this.earned=Math.min(jobMaximum,this.earned+rewards[type])
     this.updateLevel()
   }
@@ -101,7 +100,7 @@ export class Job {
   }
 
   train(draft:Ranks|null,busy:boolean) {
-    if(!this.warrior || busy)return false
+    if(!this.advanced || busy)return false
     if(draft===null)this.learned=free
     else {
       if(!validRanks(this.level,draft) || ids.some(k=>draft[k]<this.learned[k]))return false
@@ -111,11 +110,11 @@ export class Job {
   }
 
   unlocked(id:string) {
-    return !this.warrior || (prototypeSkills.has(id) && this.learned[id as SkillId]>0)
+    return !this.advanced || (prototypeSkills.has(id) && this.learned[id as SkillId]>0)
   }
 
   multiplier(id:string,base:number){
-    if(!this.warrior)return base
+    if(!this.advanced)return base
     const key=id as SkillId
     return this.unlocked(id) ? effect(key,this.learned[key])/100 : 0
   }

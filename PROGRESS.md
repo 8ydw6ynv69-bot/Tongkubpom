@@ -302,3 +302,7 @@ From main fde438e (175 baseline tests). Checkpoint 8a262f2 adds class rates and 
 Checkpoint d186661 adds touch tooltips and fractional previews. All 178 tests, strict typecheck, production and GM preview builds passed with the existing Vite chunk warning. Production JS excludes GM database and God Mode markers. Chromium touch component checks at 667×375, 844×390 and 1024×768 covered AGI help, all six increases, apply and confirmed reset without HP or SP refill.
 
 Pending physical iPhone and iPad Safari playtests · Check Thai label fit and scrolling with safe areas, Beginner and Warrior build balance, item comparisons, passive resets, AUTO lock, repeated gear swaps at low HP/SP and save reload after backgrounding. Stop before 06B.
+
+# Phase 06BC · First jobs
+
+1 · From main dce0115. Eight confirmed Hall choices at Base 10, v7 restoration, class rates, weapon eligibility and basic attack scaling. Provisional reach in pixels · Knight 40, Warrior 36, Mage 156, Priest 128, Clown 120, Craftsman 38, Hunter 180, Cook 36. Rates in status.ts. Strict typecheck and 29 targeted tests passed. Pending device checks for Hall scrolling and ranged pursuit.

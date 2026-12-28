@@ -1,3 +1,4 @@
+import {classes,type ClassId} from './classes.ts'
 import { cards } from './cards.ts'
 import type { ItemId, Slot } from './items.ts'
 import type { Attributes, Derived } from './status.ts'
@@ -22,7 +23,7 @@ export interface Gear {
   flat?:Partial<Derived>
   visual?:{part:string, scale:number}
 }
-const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior'],weapon:'sword',hands:1} as const
+const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior','knight'],weapon:'sword',hands:1} as const
 export const gear:Partial<Record<ItemId,Gear>>={
   wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
   iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},
@@ -87,8 +88,9 @@ export interface Wearer {
   attributes:Attributes
   weapons:readonly string[]
 }
-export function wearer(level:number,warrior:boolean,attributes:Attributes):Wearer {
-  return {level,classId:warrior?'warrior':'beginner',attributes,weapons:['sword']}
+export function wearer(level:number,job:boolean|ClassId,attributes:Attributes):Wearer {
+  const classId=typeof job==='boolean' ? (job?'warrior':'beginner') : job
+  return {level,classId,attributes,weapons:classes.find(c=>c.id===classId)?.weapons??[]}
 }
 export const rejection={
   busy:'หยุด AUTO และออกจากการต่อสู้ก่อน',full:'กระเป๋าเต็ม',invalid:'ไม่พบอุปกรณ์',

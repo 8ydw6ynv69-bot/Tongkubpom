@@ -59,7 +59,7 @@ export function statusHud(progression:Progression,current:()=>Session,locked:()=
       })
       help.title=key+' +1 · '+effects.join(' · ')
       help.setAttribute('aria-expanded',String(selected===key))
-      if(selected===key)hint.textContent=(id==='warrior'?'Warrior':'Beginner')+' · '+help.title+' (ก่อนโบนัส %)'
+      if(selected===key)hint.textContent=(id[0]!.toUpperCase()+id.slice(1))+' · '+help.title+' (ก่อนโบนัส %)'
       const changed=draft[key]!==session.attributes[key]
       value.textContent=String(draft[key])+(bonus[key]?'+'+bonus[key]:'')
       value.classList.toggle('preview',changed)
