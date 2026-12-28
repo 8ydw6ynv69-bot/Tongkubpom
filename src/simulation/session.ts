@@ -69,6 +69,17 @@ export class Session {
 
   get equipped(){return this.bag?.equipped ?? {}}
 
+  planInsertion(item:Slot,index:number,card:Slot,busy:boolean){
+    if(busy || this.inCombat)return
+    const plan=this.bag?.planInsertion(item,index,card)
+    if(!plan)return
+    return {data:plan.data,commit:()=>{
+      if(!plan.commit())return false
+      this.install(this.attributes)
+      return true
+    }}
+  }
+
   refine(item:Slot,map:string,busy:boolean,random?:()=>number,protect=false) {
     if(map!=='silverhaven' || busy || this.inCombat)return
     const result=this.bag?.refine(item,random,protect)

@@ -4,7 +4,7 @@ import { blacksmith,blacksmithHud } from './BlacksmithHud.ts'
 import { wearer } from '../simulation/equipment.ts'
 import { initial } from '../simulation/status.ts'
 import { Ground } from '../simulation/loot.ts'
-import { Inventory } from '../simulation/items.ts'
+import { Inventory,type InventorySave } from '../simulation/items.ts'
 import { inventoryHud } from './InventoryHud.ts'
 import { jobHall } from '../simulation/jobs.ts'
 import { jobHud } from './JobHud.ts'
@@ -273,7 +273,7 @@ export class TownScene extends Phaser.Scene {
       return true
     }
     const locked=()=>this.loading || (this.fight?.statusLocked ?? this.session.inCombat)
-    const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,(inventory,done)=>{
+    const writeInventory=(inventory:InventorySave,done:(ok:boolean)=>void)=>{
       // Drain older movement saves and freeze simulation until IndexedDB commits.
       this.save.flush()
       this.loading=true
@@ -284,13 +284,14 @@ export class TownScene extends Phaser.Scene {
         this.loading=false
         done(ok)
       })
-    })
+    }
+    const openWarehouse=warehouseHud(this.ground.bag,()=>this.area,writeInventory)
     const openShop=shopHud(this.ground.bag,()=>this.area,saveSettings)
     const openSmith=blacksmithHud(this.ground.bag,()=>this.session,()=>this.area,saveSettings)
     this.bagHud=inventoryHud(this.ground.bag,()=>this.session.player,()=>{
       this.character?.equip(this.session.equipped)
       saveSettings()
-    },{session:()=>this.session,progression:this.progression,locked,
+    },{session:()=>this.session,progression:this.progression,locked,writeInventory,
        preview:(canvas,worn)=>portrait(this,novice,canvas,worn)})
     this.career=jobHud(this.progression,locked,()=>{
       if(this.loading || !this.progression.job.advance(this.progression.level,this.area,'warrior',true,

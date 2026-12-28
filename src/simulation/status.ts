@@ -26,7 +26,7 @@ export const formulas = {
 export type Derived = Record<keyof typeof formulas,number>
 
 export function derive(a:Attributes,job?:Job,worn:Loadout={}):Derived {
-  const {attributes,flat,speed}=bonuses(worn)
+  const {attributes,flat,speed,hpPercent}=bonuses(worn)
   const result={} as Derived
   for(const key of Object.keys(formulas) as (keyof Derived)[]) {
     const [attribute,base,step]=formulas[key]
@@ -36,6 +36,7 @@ export function derive(a:Attributes,job?:Job,worn:Loadout={}):Derived {
     result.atk=result.atk*(100+effect('sword_mastery',job.ranks.sword_mastery))/100
     result.aspd=Math.round(result.aspd*1000)*(100+effect('battle_focus',job.ranks.battle_focus))/100000
   }
+  if(hpPercent)result.maxHp=Math.floor(result.maxHp*(100+hpPercent)/100)
   if(speed)result.aspd=result.aspd*(100+speed)/100
   return result
 }
