@@ -1,7 +1,7 @@
 import { offer,stock,type Product } from './shop.ts'
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
-import { checkLoadout, gear, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
+import { checkLoadout, gear, isGrade, type Grade, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
@@ -44,7 +44,7 @@ export function rollDrops(type:Species,random:()=>number) {
 }
 
 export const capacity=40, warehouseCapacity=100, stackLimit=999
-export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, rarity?:Rarity, affixes?:Affixes, refinement?:number, pity?:number }
+export interface Slot { id:ItemId, quantity:number, locked:boolean, instance?:string, grade?:Grade, rarity?:Rarity, affixes?:Affixes, refinement?:number, pity?:number }
 export interface InventorySave {
   gold:number
   readyAt:number
@@ -138,6 +138,7 @@ export class Inventory {
         if(!fromGear && (s.quantity!==1 || !validInstance(s.instance)))return
         if(typeof s.instance==='string' && seen.has(s.instance))return
         if(typeof s.instance==='string')seen.add(s.instance)
+        entry.grade=isGrade(s.grade)?s.grade:'Normal'
         entry.instance=validInstance(s.instance)?s.instance:instanceId()
         if(gear[s.id]?.refine && validRefinement(s.refinement))entry.refinement=s.refinement
         if(gear[s.id]?.refine && pityBonus(s.pity))entry.pity=s.pity
@@ -229,7 +230,8 @@ export class Inventory {
   }
 
   // Return the quantity actually accepted, leaving any remainder with the caller.
-  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0) {
+  add(id:ItemId,amount=1,rarity?:Rarity,refinement=0,grade:Grade='Normal') {
+    if(!isGrade(grade) || (grade!=='Normal' && !gear[id]))return 0
     if(!validRefinement(refinement) || (refinement && !gear[id]?.refine))return 0
     if(rarity!==undefined && !isRarity(rarity))return 0
     if(!Object.hasOwn(items,id) || !Number.isSafeInteger(amount) || amount<=0)return 0
@@ -246,6 +248,7 @@ export class Inventory {
       const quantity= equip ? 1 : Math.min(left,stackLimit)
       const slot:Slot={id,quantity,locked:false}
       if(equip){
+        slot.grade=grade
         if(refinement)slot.refinement=refinement
         slot.instance=instanceId()
         slot.rarity=rarity??rollRarity(this.random)

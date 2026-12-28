@@ -81,7 +81,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
     if(!slot)return
     const def=items[slot.id], r=def.recovery
     detail.innerHTML=`<strong>${itemName(slot)} × ${slot.quantity}</strong>
-      <small style="color:${tiers[slot.rarity??def.rarity][1]}">${categories[def.category]} · ${slot.rarity??def.rarity}</small>
+      <small style="color:${tiers[slot.rarity??def.rarity][1]}">${categories[def.category]} · ${slot.rarity??def.rarity}${slot.instance?' · เกรด '+(slot.grade??'Normal'):''}</small>
       <div>${r?'+'+r.amount+' '+r.resource.toUpperCase()+' · 3s':''}</div>
       <button id="item-lock">${slot.locked?'ปลดล็อก':'ล็อก'}</button>`
     detail.querySelector('button')!.onclick=()=>{bag.toggle(slot);changed()}

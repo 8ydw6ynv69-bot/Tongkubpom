@@ -242,3 +242,13 @@ A · Checkpoint 99adfc1. Four warehouse tests passed. Optional v7 warehouse slot
 B · Tap Warehouse east of the fountain. The dialog waits for one character transaction before publishing the move. All 155 tests, strict type checking and production and GM builds passed with the existing chunk size warning. No lint script. Production JS excludes the GM database name and God Mode marker. Chromium touch checks at 844×390 and 1024×768 verified partial locked stack transfers, aborted writes and IndexedDB reload.
 
 Pending physical iPhone and iPad Safari playtests · Verify landscape safe areas, touch selection and numeric keyboard, full containers, worn exclusion, locked gear rolls, refinement and pity after backgrounding and reload. Stop before 04F.1.
+
+# Phase 04F.1 · Equipment grades
+
+Rollback 62c7fce24960c2aad34f56c13b74a2752a0701ec matched origin/main and passed 155 baseline tests.
+
+A · Checkpoint 4b27e81. Six grade and warehouse tests passed. Optional v7 grade defaults to Normal across all gear containers. Grade and refinement percentages add before affixes.
+
+B · Item details and GM grants support Normal/G/DG/XG. All 157 tests, strict type checking and production and GM builds passed with the existing chunk size warning. No lint script. Production JS excludes the GM database and God Mode markers. Chromium touch emulation at 844×390 and 1024×768 verified a Rare XG Iron Sword +5 grant, reload and 22.95 base ATK.
+
+Pending physical iPhone and iPad Safari playtests · Check landscape grade selection and label fit, worn comparisons, blacksmith previews and locked warehouse round trips with affixes and pity after backgrounding and reload. Stop at 04F.1.
