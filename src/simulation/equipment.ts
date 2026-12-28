@@ -35,6 +35,20 @@ export function isGrade(value:unknown):value is Grade {
   return typeof value==='string' && Object.hasOwn(gradeBonus,value)
 }
 
+const upgrades={
+  Normal:{target:'G',stones:10,gold:10000},
+  G:{target:'DG',stones:25,gold:30000},
+  DG:{target:'XG',stones:50,gold:100000},
+} as const
+
+export function gradePlan(item:Slot){
+  const grade=item.grade??'Normal'
+  const key=gear[item.id]?.refine
+  if(!key || !isGrade(grade) || grade==='XG')return
+  const step=upgrades[grade]
+  return {...step,grade,key,before:baseStats(item)[key],after:baseStats({...item,grade:step.target})[key]}
+}
+
 const rates=[100,100,100,90,80,70,60,50,40,30,25,20,15,10,5]
 const percentages=[0,3,6,9,13,18,24,31,39,48,60,73,87,102,120,150]
 export const maxRefinement=rates.length

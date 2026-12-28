@@ -2,7 +2,7 @@ import { cards,isCard,maxSockets,readSockets,type CardId } from './cards.ts'
 import { offer,stock,type Product } from './shop.ts'
 import { readAffixes,rollAffixes,type Affixes } from './affixes.ts'
 import { isRarity,rollRarity,type Rarity } from './rarity.ts'
-import { checkLoadout, gear, isGrade, type Grade, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
+import { checkLoadout, gear, gradePlan, isGrade, type Grade, maxPity, pityBonus, refinementPlan, validRefinement, positions, type Loadout,type Position,type Wearer,type GearError } from './equipment.ts'
 import type { Actor,Species } from './entities.ts'
 
 interface Definition {
@@ -11,13 +11,14 @@ interface Definition {
   rarity:'Common'|'Uncommon'|'Rare'
   recovery?:{resource:'hp'|'sp',amount:number}
 }
-export type ItemId = CardId|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
+export type ItemId = CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
   'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
   slime_card:{name:cards.slime_card.name,category:'card',rarity:'Rare'},
   rabbit_card:{name:cards.rabbit_card.name,category:'card',rarity:'Rare'},
   wolf_card:{name:cards.wolf_card.name,category:'card',rarity:'Rare'},
   protection_scroll:{name:'Protection Scroll',category:'material',rarity:'Uncommon'},
+  grade_stone:{name:'Grade Stone',category:'material',rarity:'Rare'},
   refinement_stone:{name:'Refinement Stone',category:'material',rarity:'Uncommon'},
   slime_jelly:{name:'Slime Jelly',category:'material',rarity:'Common'},
   rabbit_horn:{name:'Rabbit Horn',category:'material',rarity:'Common'},
@@ -33,11 +34,11 @@ export const items:Record<ItemId,Definition>={
 type Table={gold:[number,number],rolls:[ItemId,number][]}
 export const tables:Record<Species,Table>={
   greenleaf_slime:{gold:[5,10],rolls:[['slime_jelly',.65],['small_hp',.12],['small_sp',.08],
-    ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03],['slime_card',.005]]},
+    ['wooden_sword',.05],['leather_armor',.02],['silver_ring',.005],['refinement_stone',.03],['grade_stone',.01],['slime_card',.005]]},
   horn_rabbit:{gold:[10,20],rolls:[['rabbit_horn',.60],['small_hp',.15],['small_sp',.10],
-    ['iron_sword',.03],['leather_armor',.03],['silver_ring',.008],['refinement_stone',.05],['rabbit_card',.003]]},
+    ['iron_sword',.03],['leather_armor',.03],['silver_ring',.008],['refinement_stone',.05],['grade_stone',.02],['rabbit_card',.003]]},
   meadow_wolf:{gold:[20,35],rolls:[['wolf_fang',.55],['small_hp',.20],['small_sp',.12],
-    ['iron_sword',.05],['leather_armor',.04],['silver_ring',.01],['refinement_stone',.08],['wolf_card',.002]]},
+    ['iron_sword',.05],['leather_armor',.04],['silver_ring',.01],['refinement_stone',.08],['grade_stone',.03],['wolf_card',.002]]},
 }
 export function rollDrops(type:Species,random:()=>number) {
   const {gold:[min,max],rolls}=tables[type]
@@ -250,6 +251,45 @@ export class Inventory {
       if(this.revision!==revision)return false
       item.sockets=filled
       if(--card.quantity===0)this.content.splice(source,1)
+      this.recover()
+      this.revision++
+      return true
+    }}
+  }
+
+  get gradeStones(){
+    return this.content.reduce((n,s)=>n+(s.id==='grade_stone' && !s.locked?s.quantity:0),0)
+  }
+
+  planGrade(item:Slot){
+    const step=gradePlan(item)
+    const target=this.content.indexOf(item)
+    const worn=Object.entries(this.worn).find(([,slot])=>slot===item)
+    if(!step || !item.instance || item.locked || (target<0 && !worn) || this.wallet<step.gold)return
+    const revision=this.revision
+    const data=this.snapshot()
+    const next=worn?data.equipped![worn[0] as Position]!:data.slots[target]!
+    Object.assign(next,{grade:step.target})
+    data.gold-=step.gold
+    let left:number=step.stones
+    const payments:{stack:Slot,amount:number}[]=[]
+    for(const [i,stack] of this.content.entries()){
+      if(stack.id!=='grade_stone' || stack.locked)continue
+      const amount=Math.min(left,stack.quantity)
+      payments.push({stack,amount})
+      data.slots[i]!.quantity-=amount
+      left-=amount
+      if(!left)break
+    }
+    if(left)return
+    data.slots=data.slots.filter(s=>s.quantity>0)
+    while(data.recovery?.length && data.slots.length<capacity)data.slots.push(data.recovery.shift()!)
+    return {data,commit:()=>{
+      if(this.revision!==revision)return false
+      this.wallet-=step.gold
+      item.grade=step.target
+      for(const {stack,amount} of payments)stack.quantity-=amount
+      this.content=this.content.filter(s=>s.quantity>0)
       this.recover()
       this.revision++
       return true

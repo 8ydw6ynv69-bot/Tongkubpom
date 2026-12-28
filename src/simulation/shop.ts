@@ -7,7 +7,7 @@ export const stock={
 export type Product=keyof typeof stock
 
 const resale:Record<ItemId,number>={
-  slime_card:0,rabbit_card:0,wolf_card:0,
+  grade_stone:0,slime_card:0,rabbit_card:0,wolf_card:0,
   small_hp:25,small_sp:40,refinement_stone:150,protection_scroll:2500,
   slime_jelly:3,rabbit_horn:6,wolf_fang:10,
   wooden_sword:30,iron_sword:60,leather_armor:40,silver_ring:50,
