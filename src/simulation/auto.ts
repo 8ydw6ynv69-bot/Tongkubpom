@@ -1,3 +1,4 @@
+import type {FeedReport} from "./pets.ts"
 import {supplyDefaults,validSupply,accepts,needsTown} from './supply.ts'
 import {farmDefaults,validFarm,score} from './farm.ts'
 import {reachable} from './spawns.ts'
@@ -32,7 +33,7 @@ export const reasons = {
 }
 export type Reason = keyof typeof reasons
 export function newReport() {
-  return {deaths:0,spent:0,hpUsed:0,spUsed:0,gold:0,quantities:{} as Partial<Record<ItemId,number>>,rare:[] as ItemId[],
+  return {feeds:0,foodUsed:{} as FeedReport["foodUsed"],deaths:0,spent:0,hpUsed:0,spUsed:0,gold:0,quantities:{} as Partial<Record<ItemId,number>>,rare:[] as ItemId[],
     jobExp:0,jobLevels:0,kills:0, seconds:0, exp:0, startLevel:1, level:1,
     get jobPerHour(){return this.seconds ? Math.round(this.jobExp*3600/this.seconds) : 0},
     get expPerHour(){return this.seconds ? Math.round(this.exp*3600/this.seconds) : 0},
@@ -176,6 +177,8 @@ export function controller(hero:Fighter, slots:Slot[], send:(cmd:Command)=>boole
       report.reason='off'
       report.deaths=report.spent=report.hpUsed=report.spUsed=report.gold=0
       report.quantities={}
+      report.feeds=0
+      report.foodUsed={}
       report.rare=[]
       report.jobExp=report.jobLevels=report.kills=report.seconds=report.exp=0
       report.startLevel=report.level=progression.level

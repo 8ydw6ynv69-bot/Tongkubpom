@@ -1,3 +1,4 @@
+import { Pets,type PetSave,type FeedReport } from "./pets.ts"
 import { gear,checkLoadout,wearer,type Position } from './equipment.ts'
 import type { Inventory,Slot } from './items.ts'
 import type { Job, Ranks } from './jobs.ts'
@@ -38,7 +39,9 @@ export class Session {
   private allocation:Attributes=initial
   private derived=derive(initial)
 
-  constructor(level=1, attributes:Attributes=initial, bag?:Inventory) {
+  readonly pets:Pets
+  constructor(level=1, attributes:Attributes=initial, bag?:Inventory,saved?:PetSave) {
+    this.pets=new Pets(saved,()=>this.install(this.attributes))
     this.bag=bag
     if(validAllocation(level,attributes))this.install(attributes)
     this.restoreResources()
@@ -121,7 +124,7 @@ export class Session {
 
   private install(values:Attributes) {
     this.allocation=Object.freeze({...values})
-    this.derived=derive(values,this.job,this.equipped)
+    this.derived=derive(values,this.job,this.equipped,this.pets.bonus)
     const p=this.player
     const hand=this.equipped.mainHand
     const range=hand && gear[hand.id]?.weapon==='dual_daggers'?36:this.job?.profile.range??36
@@ -132,10 +135,11 @@ export class Session {
 
   hostile() { this.lastHostile = this.time }
 
-  advance(dt:number) {
+  advance(dt:number,report?:FeedReport) {
     if (!Number.isFinite(dt) || dt<=0 || !this.player.alive) return
     const fighting = Math.min(dt,Math.max(0,this.lastHostile+resourceRules.delay-this.time))
     this.time += dt
+    this.pets.advance(dt,this.bag,report)
     const p = this.player
     const gain = fighting*resourceRules.fighting + (dt-fighting)*resourceRules.resting
     p.sp = Math.min(p.stats.maxSp, Math.max(0,p.sp+gain*this.derived.regen))
