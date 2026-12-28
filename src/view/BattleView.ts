@@ -1,3 +1,5 @@
+import { castingProfile } from '../character/casting.ts'
+import { prototypeSkills } from '../simulation/skills.ts'
 import { groundShadow } from './shadow.ts'
 import { gear } from '../simulation/equipment.ts'
 import { items } from '../simulation/items.ts'
@@ -49,6 +51,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
   }))
   function reaction(){return {time:-Infinity,angle:0,x:0,y:0,alpha:1}}
   const hero=reaction()
+  let recovery:{start:number,impact:number,end:number}|undefined
   const reactions=[hero,...slots.map(reaction)]
   let lastX=player.position.x,lastY=player.position.y
   let index = 0
@@ -59,6 +62,13 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
   const effects = combatEffects(scene,low)
 
   let maxHp = -1, maxSp = -1, shownHp = -1, shownSp = -1, shownTarget = '', shownLife = -1
+
+  // Sample sockets after the current frame and recoil have been applied.
+  function paintEffects(origin?:{x:number,y:number}){
+    effects.update(fight.time,player,lastX!==player.position.x || lastY!==player.position.y,!!fight.execution,origin,hero)
+    lastX=player.position.x
+    lastY=player.position.y
+  }
 
   function update() {
     const now = fight.time
@@ -136,6 +146,11 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
       const hand=fight.ground.bag.equipped.mainHand
       const angle=effects.show(event,source,hit,fight.progression.job.profile.id,hand && gear[hand.id]?.weapon)
       if(event.kind!=='impact')continue
+      // A lethal hit clears execution immediately. Keep only the visual recovery.
+      if(source===player && event.skill && castingProfile(fight.progression.job.profile.id)){
+        const skill=prototypeSkills.get(event.skill)
+        if(skill)recovery={start:event.time-skill.impact,impact:event.time,end:event.time+skill.recovery}
+      }
       if(!event.support && event.amount){
         const r=reactions[victim+1]!
         r.time=event.time
@@ -150,9 +165,6 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
         .setColor(event.support?'#84ffad':hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
     }
     fight.events.length = 0
-    effects.update(now,player,lastX!==player.position.x || lastY!==player.position.y,!!fight.execution)
-    lastX=player.position.x
-    lastY=player.position.y
     for (const n of numbers) {
       if (!n.text.visible) continue
       const age = now-n.start
@@ -214,5 +226,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
     skills.destroy()
     panel.hidden = true
   }
-  return {update,destroy,hero,reduce(){low=true;effects.reduce()}}
+  return {update,paintEffects,destroy,hero,
+    get recovery(){return recovery && fight.time<recovery.end?recovery:undefined},
+    reduce(){low=true;effects.reduce()}}
 }

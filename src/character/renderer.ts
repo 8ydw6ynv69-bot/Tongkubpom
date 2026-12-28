@@ -1,3 +1,5 @@
+import { mage, mageSheets } from './mage.ts'
+import { spellOrigin } from './assets.ts'
 import { warrior, warriorSheets } from './warrior.ts'
 import { knight, knightSheets } from './knight.ts'
 import { punch, punchKey, beginner, atlas, hdKey } from './beginner.ts'
@@ -8,10 +10,11 @@ import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
 import { Pose, standard, type Quality } from './pose.ts'
 
-const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior}
+const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior,mage}
 const beginnerSheets = [[hdKey,atlas],[punchKey,punch]] as const
-const sheets=[...beginnerSheets,...knightSheets,...warriorSheets]
+const sheets=[...beginnerSheets,...knightSheets,...warriorSheets,...mageSheets]
 function outfit(job:string){
+  if(job==='mage')return mageSheets
   if(job==='warrior')return warriorSheets
   return job==='knight'?knightSheets:job==='beginner'?beginnerSheets:[]
 }
@@ -98,6 +101,8 @@ class Character {
   private held=weaponFor({})
   private available:(cell:Cell)=>boolean
   private layered:boolean
+  origin?:{x:number,y:number}
+  private previousAction?:Action
   private job=''
   private guides?:Phaser.GameObjects.Graphics
 
@@ -161,7 +166,10 @@ class Character {
       }
     }
     const turned = facing !== this.pose.facing
-    if (!this.pose.advance(facing,state,delta,this.quality,this.appearance.dirty)) return
+    const changed=this.previousAction!==action
+    this.previousAction=action
+    if (!this.pose.advance(facing,state,delta,this.quality,this.appearance.dirty || changed)) return
+    this.origin=undefined
     const m = this.manifest
     const order = m.clips[state].order[facing]
     const refresh = turned || this.appearance.dirty || this.stack !== order
@@ -180,7 +188,7 @@ class Character {
         this.root.moveTo(this.hd,0)
         this.hd.visible=true
       }
-      const cell=pack && bodyCell(pack,facing,state,this.pose.frame,action,this.held.motion,this.available)
+      const cell=pack && bodyCell(pack,facing,state,this.pose.frame,action,pack.clips.cast?'cast':this.held.motion,this.available)
       this.weapon.visible=this.shield.visible=false
       if(!pack || !cell){
         this.hd.setTexture(m.fallback).setFlipX(false).setOrigin(.5,61/72).setScale(1/m.scale)
@@ -196,6 +204,13 @@ class Character {
         image.setVisible(true).setDisplayOrigin(layer.pivot[0]!,layer.pivot[1]!)
           .setPosition(layer.x-fx,(layer.y-fy)*breath).setRotation(layer.angle)
           .setScale(layer.mirror?-layer.scale:layer.scale,layer.slot==='body'?breath:layer.scale)
+        if(layer.slot==='weapon'){
+          const point=spellOrigin(layer)
+          if(point){
+            this.origin={x:(point.x-fx)*m.scale,y:(image.y+point.y-layer.y)*m.scale}
+            if(guide)guide.lineStyle(3,0x99ffff).strokeCircle(point.x-fx,image.y+point.y-layer.y,10)
+          }
+        }
         if(import.meta.env.DEV && guide && layer.slot!=='body'){
           guide.fillStyle(layer.slot==='weapon'?0xffcc00:0xff55bb).fillCircle(image.x,image.y,7)
           if(layer.secondary)guide.fillStyle(0xff55bb)
@@ -257,6 +272,17 @@ function visualScales(worn:Loadout){
 
 // Draw only when the bag is inspected. Reuse the same idle pose, atlas and part anchors.
 export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,worn:Loadout,job:string){
+  // Lazy portrait inset keeps the live equipment preview visible.
+  const inset=canvas.parentElement?.querySelector('img[data-portrait]')
+  if(job!=='mage')inset?.remove()
+  else if(!inset && canvas.parentElement){
+    const img=new Image()
+    img.dataset.portrait=job
+    img.alt='Mage'
+    img.onerror=()=>img.remove()
+    img.src='/characters/mage-v1/portrait.png'
+    canvas.after(img)
+  }
   const ctx=canvas.getContext('2d')
   if(!ctx)return
   ctx.clearRect(0,0,canvas.width,canvas.height)

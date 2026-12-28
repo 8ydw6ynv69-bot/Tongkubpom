@@ -101,3 +101,9 @@ Use the class button above the combat bar to swap between skill sets. Keys 1–3
 | Cook | Chef heals and boosts damage. Food Fighter spins into groups and recovers HP. Both use pans. |
 
 Compatible equipment stays equipped. Displaced weapons and spare Assassin daggers enter inventory or wait in recovery if full. Assassin's Knife Rain requires throwing knives and Twin Fang requires dual daggers. Gambler's three-card chain is optional, with a three-second window after each hit. The GM build allows path selection in town at Base 50 and edits only the active Job tier. All coefficients, thresholds and timings remain provisional.
+
+## Mage presentation · 07C.5
+
+Ember, Frost Burst and Meteor retain their existing magical projectile definitions, resource costs, targets and deadlines. The shared cast profile uses a fraction of the time to impact for preparation and flight. Frost Burst emits a contact effect at each confirmed victim. Only simulation events generate damage labels and critical overlays. The visual bolt cannot select victims, trigger damage or extend recovery.
+
+The v1 skill validator rejects explicit element values. All three spells therefore use the neutral magic palette. The renderer reads optional element tags for color when available and never assigns an element from a skill name, inherited blade effect or class. No elemental multipliers were added.

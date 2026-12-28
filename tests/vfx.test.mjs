@@ -99,3 +99,34 @@ test('interrupted casting clears the ring and support only appears on confirmed 
   effects.update(1.15,player,false,false)
   assert.equal(calls.filter(c=>c[0]==='fillRect').length,2)
 })
+
+test('Mage charge follows the hand then freezes the launch point until impact',()=>{
+  for(const low of [false,true]){
+    const {effects,calls,player,target}=fixture(low)
+    effects.show({kind:'swing',skill:'ember',time:0},player,target,'mage','staff')
+    const draw=(time,x)=>{
+      calls.length=0
+      effects.update(time,player,false,true,{x,y:-32})
+      return calls.filter(c=>c[0]==='translateCanvas').at(-1)
+    }
+    assert.deepEqual(draw(.04,10),['translateCanvas',10,-10])
+    assert.equal(calls.filter(c=>c[0]==='fillCircle').length,low?2:6)
+    const release=.12*.58
+    assert.deepEqual(draw(release,20),['translateCanvas',20,-10])
+    const [,x,y]=draw((release+.12)/2,40)
+    assert.ok(Math.abs(x-50)<1e-6 && Math.abs(y+5)<1e-6)
+    assert.equal(draw(.13,0),undefined)
+    assert.equal(target.hp,100)
+  }
+})
+
+test('unarmed skill falls back to chest and interrupted preparation cancels pending flight',()=>{
+  const {effects,calls,player,target}=fixture()
+  effects.show({kind:'swing',skill:'meteor',time:0},player,target,'mage')
+  effects.update(.06,player,false,true)
+  assert.deepEqual(calls.filter(c=>c[0]==='translateCanvas').at(-1),['translateCanvas',0,0])
+  calls.length=0
+  effects.update(.08,player,false,false)
+  effects.update(.15,player,false,false)
+  assert.deepEqual(calls,[['clear'],['clear']])
+})
