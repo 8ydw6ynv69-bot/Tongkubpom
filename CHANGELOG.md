@@ -1,3 +1,7 @@
+## 07E.1 · Shared HD monster rendering
+
+Added a [monster atlas and animation foundation](docs/MONSTER_ASSETS.md) with shared map textures and procedural fallback. Existing monsters retain their current appearance while ART-019 is in production.
+
 ## 07C.8 · Final male first jobs
 
 Clown and Cook now have eight-direction HD outfits, attacks and portraits. Hunter fires slingshot pellets. Older Hunter starter bows convert in place with upgrades intact. Archer keeps the bow and Gunner keeps the gun. All nine male starter and first-job characters now use HD packs.
