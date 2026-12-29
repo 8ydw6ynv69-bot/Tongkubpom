@@ -13,6 +13,7 @@ export function clearSegment(a: Point, b: Point, world: World): boolean {
 
 // The planner has already validated its endpoints.
 function visible(a: Point, b: Point, world: World): boolean {
+  if (world.geometry) return world.geometry.visible(a,b)
   const dx = b.x - a.x, dy = b.y - a.y
   for (const r of world.obstacles) {
     const left = r.x - feet.x, right = r.x + r.width + feet.x
@@ -32,8 +33,8 @@ function visible(a: Point, b: Point, world: World): boolean {
 // Visibility-graph A* for the static, axis-aligned town. Direct sight lines
 // also provide waypoint smoothing. Only start/goal links change between taps.
 export function createPlanner(world: World) {
-  const corners: Point[] = []
-  for (const r of world.obstacles) {
+  const corners: Point[] = world.geometry?.corners ?? []
+  if (!world.geometry) for (const r of world.obstacles) {
     for (const x of [r.x - feet.x - 0.5, r.x + r.width + feet.x + 0.5]) {
       for (const y of [r.y - feet.y - 0.5, r.y + r.height + feet.y + 0.5]) {
         if (canStand({ x, y }, world)) corners.push({ x, y })

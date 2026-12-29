@@ -1,6 +1,6 @@
 # Classic HD world delivery · 07F.2
 
-Greenleaf is the only visual pilot. Its seeded Canvas brushes in src/view/greenleaf.ts are original project work. No external textures ship. Hold all further map art until Game Owner approval.
+Greenleaf was the first visual pilot. Its seeded Canvas brushes in src/view/greenleaf.ts are original project work. Silverhaven uses the dedicated ART-021F delivery below. Hold other conversions for owner approval.
 
 ## Coordinates and painting
 
@@ -51,7 +51,15 @@ Example placement contract for a 2048 square sheet, not a shipped pack
 
 **Greenleaf Meadow** — one grass repeat, one dirt overlay with east–west trail through (±407,14), winding north–south branch, stone markers at (-252,-42) and (-252,62), forest fringe and soft transitions. One rounded tree shared by 27 bases. Deliver two small shrubs, two rock clusters, white and pink flower clusters and grass tufts as details. Keep entrance (-320,14) and open farming lanes clear. Match the existing bends in greenleaf.ts.
 
-**Silverhaven** — one grass repeat, one cobble plaza and lane overlay including perimeter planting. Deliver one of every prop in the table. Center fountain at (0,-60), red inn at (-181,-72), blue guild at (181,-72), market stalls at (176,112) and (-344,105). Reuse building kinds at satellite locations. Keep spawn (0,14), east gate (144,12), NPCs and signage clear. Check the existing fountain glint before adding a four-frame back-layer water strip.
+### ART-021G · Silverhaven HD
+
+The owner supplied `ART-021F_Silverhaven_Integration.zip` for this integration. The archive provides no separate artist or license credit. Verified its SHA256SUMS. The original town.webp ships unchanged as `public/world/silverhaven_021f.webp` (SHA-256 `08704c741ad4b0ea26f67ecfbc4af9a7dfd0b61412d6a81c169a8003055af15c`). Layout, collision and frame data live in `src/silverhaven/`. The individual PNG alternatives are excluded.
+
+Silverhaven replaces the earlier prop table and town dimensions. Subtract (640,503) from source coordinates to center the fountain collision at (0,−60). Spawn (0,14), the Greenleaf crystal (144,12), return landing (78,12) and NPC positions stay fixed. Camera follow and zoom use the existing settings within the painted bounds. All four signed roads end at the supplied movement limits. Only the crystal triggers travel.
+
+The simulation tests feet directly against the two permitted regions, inclusive rectangles and fountain ellipse. The visibility graph checks continuous segments and uses the supplied grid for regression tests. The view caches roads and shadows on one 1280 × 880 canvas (4.3 MiB raw RGBA) and shares one 2048 × 907 atlas (7.1 MiB decoded) among culled sprites. Both are released on departure. Procedural props and flat road fills remain available if decoding fails. Check the blue canopy edge wear and foreground fades during device review.
+
+### Remaining fields
 
 | Future region | Base and transition overlay | Tree slot and detail inventory |
 |---|---|---|

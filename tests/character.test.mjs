@@ -110,7 +110,7 @@ test('animation quality does not affect navigation or saved position and zoom', 
     const walker = createWalker(town,spawn)
     const goal = {x:0,y:-115}
     walker.select(goal)
-    for (let i=0;i<180;i++) {
+    for (let i=0;i<240;i++) {
       const prev = walker.position
       walker.update({x:0,y:0},1/60)
       const { x,y } = walker.position

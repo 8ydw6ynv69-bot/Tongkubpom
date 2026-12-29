@@ -20,7 +20,8 @@ test('map-aware saves validate against their own obstacles and coalesce across t
   const data={version:2,map:'greenleaf_meadow',position:point,zoom:1.2}
   const initial=validateSave(null)
   assert.deepEqual(validateSave(data),data)
-  for(const map of ['silverhaven','toString','bad',null,undefined])
+  assert.deepEqual(validateSave({...data,map:'silverhaven'}),{...data,map:'silverhaven',position:initial.position})
+  for(const map of ['toString','bad',null,undefined])
     assert.deepEqual(validateSave({...data,map}),initial)
   assert.deepEqual(validateSave({...data,position:maps.greenleaf_meadow.props[0]}),initial)
   const writes=[]

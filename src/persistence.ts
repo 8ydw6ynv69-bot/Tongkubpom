@@ -29,9 +29,11 @@ export function validateSave(value: unknown): Save {
   if (version !== 1 && version !== 2 && version !== 3 && version !== 4 && version !== 5 && version !== 6 && version !== 7) return defaults
   if (version >= 2 ? !isMap(map) : map !== undefined) return defaults
   if (typeof zoom !== 'number' || !Number.isFinite(zoom) || zoom !== clampZoom(zoom) ||
-      !position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
-      !canStand(position, maps[map ?? 'silverhaven'])) return defaults
-  const saved:Save = { version, position: { x: position.x, y: position.y }, zoom }
+      !position || !Number.isFinite(position.x) || !Number.isFinite(position.y)) return defaults
+  // A legacy town position may now fall inside a building. Recover only the location.
+  const blocked = !canStand(position, maps[map ?? 'silverhaven'])
+  if (blocked && map && map !== 'silverhaven') return defaults
+  const saved:Save = { version, position: blocked ? {...spawn} : { x: position.x, y: position.y }, zoom }
   if(version>=3) {
     saved.progression=Progression.restore(progression).snapshot()
     if(version>=4) {

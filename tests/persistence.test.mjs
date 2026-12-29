@@ -12,10 +12,10 @@ test('valid saves restore exact position and zoom without sharing objects', () =
   assert.notEqual(saved.position, valid.position)
 })
 
-test('corruption, unknown versions, invalid zoom and blocked positions reset safely', () => {
+test('corruption, unknown versions, invalid zoom and malformed positions reset safely', () => {
   for (const data of [undefined, null, '{}', 0, {}, [], { ...valid, version: 2 },
     ...[0, 2.1, 0.7, NaN, Infinity, '1'].map(zoom => ({ ...valid, zoom })),
-    ...[null, {}, { x: 0, y: -60 }, { x: -455, y: 0 }, { x: 0, y: NaN },
+    ...[null, {}, { x: 0, y: NaN },
       { x: '4', y: 4 }].map(position => ({ ...valid, position })),
   ]) assert.deepEqual(validateSave(data), initial)
 })
@@ -41,4 +41,11 @@ test('IndexedDB unavailable in Node falls back to a playable session', async () 
   const settings = await openSettings()
   assert.deepEqual(settings.saved, initial)
   assert.doesNotThrow(() => settings.write(valid))
+})
+
+test('version 1 town saves retain zoom and valid positions in the HD layout', () => {
+  for (const position of [{x:0,y:-60},{x:-455,y:0}]) {
+    const saved = validateSave({...valid,position})
+    assert.deepEqual(saved,{...valid,position:position.x===0 ? spawn : position})
+  }
 })

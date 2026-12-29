@@ -37,7 +37,7 @@ export function atmosphere(scene:Phaser.Scene,id:MapId,props:Phaser.GameObjects.
         for(let i=0;i<2;i++){
           const age=(t*.65+i*.5)%1
           layer.lineStyle(1,0xe0ffff,.75*(1-age))
-            .strokeEllipse(water.x+(i?25:-25),water.y-3,3+age*13,1+age*5,12)
+            .strokeEllipse(water.x+(i?25:-25),water.y-36,3+age*13,1+age*5,12)
         }
         return
       }

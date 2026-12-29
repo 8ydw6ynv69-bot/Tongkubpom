@@ -1,6 +1,14 @@
 export interface Point { x: number; y: number }
 export interface Rect extends Point { width: number; height: number }
-export interface World { bounds: Rect; obstacles: readonly Rect[] }
+export interface World {
+  bounds: Rect
+  obstacles: readonly Rect[]
+  geometry?: {
+    stand(x:number,y:number):boolean
+    visible(a:Point,b:Point):boolean
+    corners:Point[]
+  }
+}
 
 export const speed = 88
 // The position represents the middle of the footprint, independent of sprite height.
@@ -17,11 +25,12 @@ export function direction(input: Point): Point {
   return { x: x * scale, y: y * scale }
 }
 
-export function canStand({ x, y }: Point, { bounds, obstacles }: World): boolean {
-  return canStandAt(x, y, bounds, obstacles)
+export function canStand({ x, y }: Point, world: World): boolean {
+  return canStandAt(x, y, world)
 }
 
-function canStandAt(x: number, y: number, bounds: Rect, obstacles: readonly Rect[]) {
+function canStandAt(x: number, y: number, {bounds, obstacles, geometry}: World) {
+  if (geometry) return geometry.stand(x,y)
   const left = x - feet.x, right = x + feet.x
   const top = y - feet.y, bottom = y + feet.y
   if (!(left >= bounds.x && right <= bounds.x + bounds.width &&
@@ -42,8 +51,8 @@ export function move(start: Point, input: Point, seconds: number, world: World, 
   const dx = d.x * distance / steps, dy = d.y * distance / steps
   let { x, y } = start
   for (let i = 0; i < steps; i++) {
-    if (dx && canStandAt(x + dx, y, world.bounds, world.obstacles)) x += dx
-    if (dy && canStandAt(x, y + dy, world.bounds, world.obstacles)) y += dy
+    if (dx && canStandAt(x + dx, y, world)) x += dx
+    if (dy && canStandAt(x, y + dy, world)) y += dy
   }
   return { x, y }
 }
