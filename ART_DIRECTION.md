@@ -66,3 +66,7 @@ These are proposed gates, not device measurements. `src/main.ts` starts at 2× b
 4. **World rollout.** Replace one area at a time. Repeat portal travel, crowded fights, landscape safe-area and joystick checks, background/resume saves and thermal tests. Record OS, device, zoom, density, timings and screenshots. Revert the affected pack on regression.
 
 All physical checks remain open. The 06G Chromium emulation in [PROGRESS.md](PROGRESS.md) does not establish Safari performance. Solo survival, SP economy and EXP/hour comparisons also remain pending. Stop at 07A. No 07B implementation is authorized here.
+
+## 07F.2 · Classic HD Hybrid
+
+Greenleaf alone previews an original cheerful 45° farming field with broad open lanes, warm trails, soft shadows and rounded crowns. Follow the [world production guide](docs/WORLD_ASSETS.md). Check readability behind foliage at gameplay zoom. Await Game Owner review before extending the treatment.

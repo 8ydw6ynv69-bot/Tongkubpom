@@ -440,3 +440,9 @@ Started from clean main 4aeaf6f. Audited [36 existing IDs including six bosses](
 Confirmed 07E.1 on main 2300bed. Added a [Web Audio mixer and synthesized profiles](docs/AUDIO.md), touch settings and combat, progression, regional and boss playback. No existing audio assets were found. No gameplay, save schema, art, roster or GM switching changes.
 
 318 tests passed including four audio cases. Strict TypeScript and production build passed with the existing size warning. Local Chromium touch emulation at 844 × 390 and GM mode at 1180 × 820 checked unlock, settings persistence, burst limits, travel, Auto Farm hits and missing Web Audio. A simulated Briar King attack checked override and regional restoration. Physical iPhone and iPad Safari listening, interruption recovery, heat and extended farming remain pending. Stop at 07F.1.
+
+# 07F.2 · Greenleaf Classic HD preview
+
+Based on main 40afc04. Reused Phaser Canvas, seeded ground painting, prop anchors, culling, shadow and image decode utilities. Added optional [world atlas contract](docs/WORLD_ASSETS.md) and active-map disposal. Gameplay and save data unchanged.
+
+318 tests, strict TypeScript and production build passed with the existing chunk warning. Local touch Chromium 844 × 390 and GM 1180 × 820 checked movement out of safety, 100 to 120% zoom, Auto Farm kill and hero Y depth. Scene travel harness visited all seven areas. Isolated GM fixture checked tree scale, an extra detail, atlas disposal/reload and missing-page fallback. Pet, mount and collision coverage via simulation tests. Physical Safari, sustained heat, mounted visual review and final studio art remain open. Stop for Game Owner review.
