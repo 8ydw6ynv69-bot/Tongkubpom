@@ -1,14 +1,14 @@
 import { directions, type Facing } from './manifest.ts'
 import type { BodyPack, Cell } from './assets.ts'
 
-type Frame={name:string,rect:number[]}
+type Frame={name:string,rect:number[],release?:number[]|null}
 type Motion='idle'|'walk'|'cast'|'attack'
 type Pages<M extends Motion,P,E>=Record<M|`derived_${M}`,P[]> & {equipment:E[]}
 
 // The east pages already contain reflected poses and reflected hand coordinates.
 export function directionalPack<M extends 'cast'|'attack',P extends Frame,E extends Frame>(
-  id:string,action:M,clip:'cast'|'heavy'|'draw',data:Pages<'idle'|'walk'|M,P,E>,
-  attach:(facing:Facing,motion:'idle'|'walk'|M,row:P)=>Omit<NonNullable<Cell['weapon']>,'sheet'>){
+  id:string,action:M,clip:'cast'|'heavy'|'draw'|'throw',data:Pages<'idle'|'walk'|M,P,E>,
+  attach:(facing:Facing,motion:'idle'|'walk'|M,row:P)=>Omit<NonNullable<Cell['weapon']>,'sheet'>|undefined){
   const key=(page:string)=>id+'-'+page
   const sheets=Object.entries<Frame[]>(data).map(([page,rows])=>{
     const size={w:0,h:0}
@@ -27,9 +27,11 @@ export function directionalPack<M extends 'cast'|'attack',P extends Frame,E exte
     for(const facing of directions){
       const page=facing.endsWith('E')?`derived_${motion}` as const:motion
       const rows:P[]=data[page]
-      poses[facing]=rows.filter(r=>r.name.startsWith(motion+'_'+facing+'_')).map(row=>({
-        sheet:key(page),frame:row.name,weapon:{sheet:key('equipment'),...attach(facing,motion,row)},
-      }))
+      poses[facing]=rows.filter(r=>r.name.startsWith(motion+'_'+facing+'_')).map(row=>{
+        const part=attach(facing,motion,row)
+        return {sheet:key(page),frame:row.name,release:row.release??undefined,
+          weapon:part?{sheet:key('equipment'),...part}:undefined}
+      })
     }
   }
   return {pack,sheets}

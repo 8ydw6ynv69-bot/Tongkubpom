@@ -42,7 +42,7 @@ Resolve visuals from equipped item IDs first. Use [class data](docs/SKILLS.md) t
 | Mage, Priest | Tall staff for Fire and Ice Wizards, short wand for Apostle and Templar. Separate spell origin from grip. |
 | Clown | Throwing knives and card fan, paired daggers for Assassin, dagger and card release for Gambler. Test both Assassin loadouts. |
 | Craftsman, Cook | Hammer for Artisan and Demolitionist, pan for Chef and Food Fighter. Keep heavy head and pan bowl readable in profile. |
-| Hunter | Bow with string and arrow for Archer, supported musket with muzzle for Gunner. Check both hands through release. |
+| Hunter | Slingshot with elastic and pouch for Hunter, bow with string and arrow for Archer, gun with muzzle for Gunner. Check both hands through release. |
 
 ### Environment and effects
 

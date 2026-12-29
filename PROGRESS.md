@@ -420,3 +420,11 @@ Audited main a538cc3. Kept monster rolls, additive paid sockets, comparison, 5,0
 290 tests passed including five new cases for careers, validation, capacity, stale transactions and a socketed +15 XG accessory. Strict TypeScript and production and GM builds passed with the existing chunk warning. Chromium touch emulation found that opening the smith could trigger the removal confirmation underneath the tap. Guarded the opening click. Local production 844 × 390 and GM 1180 × 820 checks cover horizontal fit, cancellation, aborted IndexedDB write, retry, reload, paid extraction and reload again.
 
 Pending physical iPhone and iPad Safari landscape scrolling, rapid taps, background writes, thermal and memory behavior during sustained Auto Farm, and recipe economy playtesting. Stop at 07D.4.
+
+# 07C.8 · Final male first job HD integration
+
+Started from main b7c18cf, retaining 07D.4. Checked all 229 original cells against the three supplied packs and verified the enclosed ART-014 hash. Added Clown and Cook and replaced Hunter's active bow pages with the slingshot. See [character notes](docs/CHARACTERS.md#final-male-first-jobs--07c8) and [v7 compatibility](docs/COMBAT.md#equipment). The shop, loot, recipes, advanced requirements and AUTO audit found no other bow sources to replace.
+
+308 tests, strict TypeScript, production and GM builds passed with the existing chunk warning. Local Chromium touch emulation checked active pack requests, movement and Auto Farm for nine jobs at 844 × 390. Checked the three changed portraits, equipment and reloads there and in GM at 1180 × 820, including an older Hunter save. Adjusted carry angles after inspecting face overlap.
+
+Physical iPhone and iPad Safari tests remain for eight-direction hand alignment, accessories, pets, mounted transitions, long Auto Farm, memory, heat and frame pacing. Stop at 07C.8.

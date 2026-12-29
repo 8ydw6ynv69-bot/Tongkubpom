@@ -60,8 +60,10 @@ Confirm one permanent choice at the Silverhaven Job Hall at Base Lv.10. The firs
 | Priest | Wand 128 | Smite, Mend, Halo | MATK 3%, SP regen 6% |
 | Clown | Knives or cards 120 | Trick Shot, Encore, Fan Throw | ASPD 3%, HP 3% |
 | Craftsman | Hammer 38 | Hammer Drop, Forge Heat, Quake | ATK 4%, DEF 5% |
-| Hunter | Bow 180 | Aimed Shot, Volley, Pierce | ATK 3%, ASPD 3% |
+| Hunter | Slingshot 180 | Aimed Shot, Volley, Pierce | ATK 3%, ASPD 3% |
 | Cook | Pan 36 | Pan Slap, Hot Soup, Flambe | HP 4%, ATK 3% |
+
+Hunter's Aimed Shot, Volley and Pierce use physical pellets with the slingshot. First-job skill access still works unarmed. Archer requires a bow for its advanced attacks and Gunner requires a gun. Manual and AUTO commands use the same equipment checks and combat deadlines. See [weapon compatibility](COMBAT.md#equipment).
 
 A compatible sword stays equipped. Otherwise advancement equips a starter and moves displaced gear to the bag or recovery queue. Clown starts with knives and gets cards in the bag or queue. Staff, wand and cards use MATK for basic and skill damage. Other weapons use ATK. Both use the current monster DEF. Class requirements apply when equipping gear. Skills remain available when unarmed. Projectiles use placeholder impact effects.
 

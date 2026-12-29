@@ -1,3 +1,7 @@
+## 07C.8 · Final male first jobs
+
+Clown and Cook now have eight-direction HD outfits, attacks and portraits. Hunter fires slingshot pellets. Older Hunter starter bows convert in place with upgrades intact. Archer keeps the bow and Gunner keeps the gun. All nine male starter and first-job characters now use HD packs.
+
 ## 07D.4 · Card & Crafting Review
 
 At Base Lv.5, craft a Refinement Stone at Blacksmith with five Slime Jelly, three Rabbit Horn and 180 Gold. Craftsman, Artisan and Demolitionist pay 162 Gold. Preview unlocked materials and confirm before payment. Existing cards and drop rates are unchanged.

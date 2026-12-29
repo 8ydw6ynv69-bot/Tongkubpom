@@ -6,7 +6,7 @@ export const classes = [
   {id:'priest',name:'Priest',range:128,weapons:['wand'],power:'matk'},
   {id:'clown',name:'Clown',range:120,weapons:['throwing','cards'],power:'atk'},
   {id:'craftsman',name:'Craftsman',range:38,weapons:['hammer'],power:'atk'},
-  {id:'hunter',name:'Hunter',range:180,weapons:['bow'],power:'atk'},
+  {id:'hunter',name:'Hunter',range:180,weapons:['slingshot'],power:'atk'},
   {id:'cook',name:'Cook',range:36,weapons:['pan'],power:'atk'},
 ] as const
 export type ClassId=typeof classes[number]['id']
@@ -31,7 +31,7 @@ export const paths=[
   path('gambler','Gambler','clown',165,['dagger'],'matk'),
   path('artisan','Artisan','craftsman'),
   path('demolitionist','Demolitionist','craftsman',55),
-  path('archer','Archer','hunter',210),
+  path('archer','Archer','hunter',210,['bow']),
   path('gunner','Gunner','hunter',160,['gun']),
   path('chef','Chef','cook',40),
   path('food_fighter','Food Fighter','cook',48),

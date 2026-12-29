@@ -140,7 +140,7 @@ const moves:Record<Exclude<CareerId,'beginner'|'warrior'>,[Move,Move,Move]>={
   priest:[['smite','แสงพิฆาต','hit'],['mend','รักษา','heal'],['halo','วงแสง','area']],
   clown:[['trick_shot','ปากล','hit'],['encore','อังกอร์','power'],['fan_throw','โปรยอาวุธ','area']],
   craftsman:[['hammer_drop','ทุบค้อน','hit'],['forge_heat','เร่งไฟ','power'],['quake','สะเทือน','area']],
-  hunter:[['aimed_shot','ยิงเล็ง','hit'],['volley','ฝนธนู','area'],['pierce','ยิงเจาะ','hit']],
+  hunter:[['aimed_shot','ยิงเล็ง','hit'],['volley','ห่ากระสุน','area'],['pierce','ยิงเจาะ','hit']],
   cook:[['pan_slap','ตีกระทะ','hit'],['hot_soup','ซุปร้อน','heal'],['flambe','ผัดไฟ','area']],
 }
 export function title(id:string){

@@ -112,7 +112,7 @@ test('GM switches classes in town, resets incompatible ranks and equips the new 
   const mage=characterSave(validateSave(null),defaults,trained('mage'))
   const hunter=editSave(mage,'job',7,'hunter')
   assert.equal(hunter.job.ranks.aimed_shot,1)
-  assert.equal(hunter.inventory.equipped.mainHand.id,'starter_bow')
+  assert.equal(hunter.inventory.equipped.mainHand.id,'starter_slingshot')
   assert.equal(Job.restore(10,hunter.job).level,7)
   assert.equal(editSave(mage,'job',7,'invalid'),undefined)
   assert.equal(editSave({...mage,map:'greenleaf_meadow'},'job',7,'hunter'),undefined)
@@ -173,4 +173,43 @@ test('power boosts expire and Guard reduces incoming damage',()=>{
   k.slots[0].unit.target='player'
   k.update(.5)
   assert.equal(k.events.find(e=>e.kind==='impact'&&e.target==='player'&&!e.support).amount,5)
+})
+
+test('v7 Hunter migration preserves upgraded instances in all containers, once',()=>{
+  const p=trained('hunter')
+  const b=new Inventory(()=>.6)
+  b.issueStarter(wearer(50,'hunter',initial))
+  const save=characterSave(validateSave(null),defaults,p,initial,b)
+  delete save.hunterWeapon
+  const old={...save.inventory.equipped.mainHand,id:'starter_bow',locked:true,grade:'XG',
+    refinement:15,pity:2,sockets:['wolf_card',null,'rabbit_card']}
+  const copy=i=>({...old,instance:i+'-0-0-0'})
+  save.inventory.equipped.mainHand=old
+  save.inventory.slots=Array.from({length:capacity},(_,i)=>copy(i))
+  save.inventory.recovery=[copy(capacity)]
+  save.inventory.warehouse=[copy(capacity+1)]
+  const restored=validateSave(save)
+  assert.equal(old.id,'starter_bow')
+  assert.deepEqual(restored,JSON.parse(JSON.stringify({...save,hunterWeapon:2}).replaceAll('starter_bow','starter_slingshot')))
+  assert.deepEqual(validateSave(restored),restored)
+  restored.inventory.warehouse.push(copy(capacity+2))
+  assert.deepEqual(validateSave(restored),restored)
+})
+
+test('Hunter promotions recover the slingshot and keep Archer bows and Gunner guns across reload',()=>{
+  for(const [path,id] of [['archer','starter_bow'],['gunner','starter_gun']]){
+    const b=new Inventory()
+    b.issueStarter(wearer(50,'hunter',initial))
+    const sling=b.equipped.mainHand
+    const p=trained('hunter')
+    assert.ok(p.job.advance(50,'silverhaven',path,true,()=>{}))
+    const owner=wearer(50,path,initial)
+    b.issueStarter(owner)
+    assert.ok(checkLoadout({mainHand:sling},owner))
+    assert.ok(checkLoadout(b.equipped,wearer(50,'hunter',initial)))
+    const saved=characterSave(validateSave(null),defaults,p,initial,b)
+    assert.equal(saved.inventory.equipped.mainHand.id,id)
+    assert.deepEqual(saved.inventory.slots,[sling])
+    assert.deepEqual(validateSave(saved),saved)
+  }
 })

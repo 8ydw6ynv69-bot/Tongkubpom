@@ -89,6 +89,11 @@ Version 7 stores wallet, inventory and equipment slots, locks and potion deadlin
 
 ## Equipment
 
+Hunter starts with a two-handed Hunter Slingshot at Base 10. Archer takes an Archer Short Bow and Gunner takes a Field Musket at Base 50. The slingshot and bow each retain +10 ATK, ATK refinement and a 30 Gold base resale value. Class changes move displaced items to the bag or recovery queue. These starters are absent from merchant stock, monster drops and crafting recipes.
+
+On loading an older v7 Hunter, the validator maps `starter_bow` to `starter_slingshot` before checking eligibility in every container. Instance, lock, grade, refinement, pity, sockets, rarity and affixes use the same validation rules. The next normal write records `hunterWeapon: 2` for that Hunter. Existing Archer and Gunner saves keep their items. A bow acquired later remains a bow.
+
+
 | Item | Base Lv. | Slot | Bonus |
 | --- | --- | --- | --- |
 | Wooden Sword | 1 | Main Hand | ATK +5 |
@@ -96,7 +101,7 @@ Version 7 stores wallet, inventory and equipment slots, locks and potion deadlin
 | Leather Armor | 3 | Chest | DEF +5, MaxHP +30 |
 | Silver Ring | 1 | Ring 1 or Ring 2 | LUK +2 each |
 
-Both swords are one-handed and available to Beginner and Warrior. Armor and rings have no class restriction. The remaining positions are reserved. Future two-handed profiles require an empty off hand. Requirements check allocated attributes before gear bonuses.
+Both swords are one-handed and available to Beginner and Warrior. Armor and rings have no class restriction. The remaining positions are reserved. Two-handed profiles require an empty off hand. Requirements check allocated attributes before gear bonuses.
 
 Use กระเป๋า → อุปกรณ์ to compare an item with each valid slot. The change shown includes passives. Use สวมอยู่ to inspect a slot and ถอด to remove its item. Swaps reuse the incoming item's bag cell. Removing gear needs a free cell. Locks follow the item and protect it from disposal. The same safety lock as status allocation applies during combat, AUTO and the five-second recovery period.
 

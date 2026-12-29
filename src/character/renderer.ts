@@ -1,3 +1,5 @@
+import { clown, clownSheets } from './clown.ts'
+import { cook, cookSheets } from './cook.ts'
 import { craftsman, craftsmanSheets } from './craftsman.ts'
 import { hunter, hunterSheets } from './hunter.ts'
 import { priest, priestSheets } from './priest.ts'
@@ -14,10 +16,12 @@ import { Appearance, canRender, usableFrame, validManifest, type Facing,
   type Manifest, type State } from './manifest.ts'
 import { Pose, standard, type Quality } from './pose.ts'
 
-const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior,mage,priest,craftsman,hunter}
+const bodies:Partial<Record<string,BodyPack>>={beginner,knight,warrior,mage,priest,craftsman,hunter,clown,cook}
 const beginnerSheets = [[hdKey,atlas],[punchKey,punch]] as const
-const sheets=[...beginnerSheets,...knightSheets,...warriorSheets,...mageSheets,...priestSheets,...craftsmanSheets,...hunterSheets]
+const sheets=[...beginnerSheets,...knightSheets,...warriorSheets,...mageSheets,...priestSheets,...craftsmanSheets,...hunterSheets,...clownSheets,...cookSheets]
 function outfit(job:string){
+  if(job==='clown')return clownSheets
+  if(job==='cook')return cookSheets
   if(job==='craftsman')return craftsmanSheets
   if(job==='hunter')return hunterSheets
   if(job==='priest')return priestSheets
@@ -226,6 +230,7 @@ class Character {
         return
       }
       const [fx,fy]=pack.foot
+      if(cell.release)this.origin={x:(cell.release[0]!-fx)*m.scale,y:(cell.release[1]!-fy)*m.scale}
       const breath = action==='locomotion' && state==='idle' ? 1 + this.pose.idleLift/fy : 1
       const layers=layout(m,pack,cell,this.held,this.layered,this.available)
       // Insert in display order so a turn cannot shift an already sorted layer.
@@ -326,7 +331,7 @@ export function portrait(scene:Phaser.Scene,m:Manifest,canvas:HTMLCanvasElement,
   // Lazy portrait inset keeps the live equipment preview visible.
   const inset=canvas.parentElement?.querySelector('img[data-portrait]')
   if(inset?.getAttribute('data-portrait')!==job)inset?.remove()
-  if((['mage','priest','craftsman','hunter'].includes(job)) && !inset?.isConnected && canvas.parentElement){
+  if((['mage','priest','craftsman','hunter','clown','cook'].includes(job)) && !inset?.isConnected && canvas.parentElement){
     const img=new Image()
     img.dataset.portrait=job
     img.alt=job.charAt(0).toUpperCase()+job.slice(1)
