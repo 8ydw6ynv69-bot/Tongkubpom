@@ -110,12 +110,12 @@ test('full bags recover the intact old sword and alternate cards on Clown change
 })
 test('GM switches classes in town, resets incompatible ranks and equips the new weapon',()=>{
   const mage=characterSave(validateSave(null),defaults,trained('mage'))
-  const hunter=editSave(mage,'job',7,'hunter')
+  const hunter=editSave(editSave(mage,'class',1,'hunter'),'job',7,'mage')
   assert.equal(hunter.job.ranks.aimed_shot,1)
   assert.equal(hunter.inventory.equipped.mainHand.id,'starter_slingshot')
   assert.equal(Job.restore(10,hunter.job).level,7)
-  assert.equal(editSave(mage,'job',7,'invalid'),undefined)
-  assert.equal(editSave({...mage,map:'greenleaf_meadow'},'job',7,'hunter'),undefined)
+  assert.equal(editSave(mage,'class',1,'invalid'),undefined)
+  assert.equal(editSave({...mage,map:'greenleaf_meadow'},'class',1,'hunter').job.classId,'hunter')
 })
 test('AUTO heals without a target, respects reserve and counts two splash kills once each',()=>{
   for(const reserve of [10,100]){

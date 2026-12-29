@@ -1,3 +1,4 @@
+import { gmBuild } from '../gmBuild.ts'
 import {careers,type CareerId} from './classes.ts'
 import { cards } from './cards.ts'
 import type { ItemId, Slot } from './items.ts'
@@ -26,23 +27,23 @@ export interface Gear {
 }
 const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior','knight'],weapon:'sword',hands:1} as const
 function starter(job:CareerId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
-  return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'||weapon==='slingshot'?2:1,
+  return {level:gmBuild?1:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'||weapon==='slingshot'?2:1,
     refine,flat:refine==='atk'?{atk:10}:{matk:20}}
 }
 function mail(level:number):Gear{
   return {refine:'def',slots:['chest'],level,flat:{def:level,maxHp:level*10},visual:{part:'coat',scale:1.08}}
 }
 export const gear:Partial<Record<ItemId,Gear>>={
-  starter_dual_daggers:{...starter('assassin','dual_daggers'),level:50,hands:2,flat:{atk:24}},
-  starter_dagger:{...starter('gambler','dagger','matk'),level:50,flat:{matk:30}},
-  starter_gun:{...starter('gunner','gun'),level:50,hands:2,flat:{atk:24}},
+  starter_dual_daggers:{...starter('assassin','dual_daggers'),level:gmBuild?1:50,hands:2,flat:{atk:24}},
+  starter_dagger:{...starter('gambler','dagger','matk'),level:gmBuild?1:50,flat:{matk:30}},
+  starter_gun:{...starter('gunner','gun'),level:gmBuild?1:50,hands:2,flat:{atk:24}},
   starter_staff:starter('mage','staff', 'matk'),
   starter_wand:starter('priest','wand', 'matk'),
   starter_throwing:starter('clown','throwing'),
   starter_cards:starter('clown','cards', 'matk'),
   starter_hammer:starter('craftsman','hammer'),
   starter_slingshot:starter('hunter','slingshot'),
-  starter_bow:{...starter('archer','bow'),level:50},
+  starter_bow:{...starter('archer','bow'),level:gmBuild?1:50},
   starter_pan:starter('cook','pan'),
   wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
   iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},

@@ -139,7 +139,7 @@ test('advanced presets, GM edits and ordinary v7 saves round trip across all pat
   base.grant(maxTotal)
   const start=characterSave(validateSave(null),defaults,base)
   for(const path of paths){
-    const gm=editSave(start,'job',50,path.id)
+    const gm=editSave(editSave(start,'class',1,path.id),'job',50)
     assert.equal(gm.job.second.total,advancedMaximum)
     assert.equal(gm.job.classId,path.parent)
     assert.equal(editSave(gm,'job',51,path.id),undefined)

@@ -2,13 +2,14 @@ import { wearer } from '../simulation/equipment.ts'
 import { initial } from '../simulation/status.ts'
 import { validateSave, type Settings } from '../persistence.ts'
 import { Progression, requirements, levelCap } from '../simulation/progression.ts'
-import { paths } from '../simulation/classes.ts'
+import { Job } from '../simulation/jobs.ts'
+import { careers, paths } from '../simulation/classes.ts'
 import { items, capacity, Inventory, type ItemId } from '../simulation/items.ts'
 import { monsters, type Species } from '../simulation/entities.ts'
 import { safeEdge } from '../simulation/maps.ts'
 import type { Combat } from '../simulation/combat.ts'
 
-export type Edit = 'base'|'job'|'baseExp'|'jobExp'|'clear'|'reset'
+export type Edit = 'class'|'base'|'job'|'baseExp'|'jobExp'|'clear'|'reset'
 const cost=(table:readonly number[],level:number)=>table.slice(0,level-1).reduce((a,b)=>a+b,0)
 
 // Rehydrate through the same budget, skill and gear checks as an ordinary load.
@@ -24,28 +25,32 @@ export function editSave(save:Settings['saved'],edit:Edit,n=1,classId?:string) {
     next.grant(edit==='base' ? cost(requirements,n) : n)
     return validateSave({...save,progression:next.snapshot()})
   }
-  if(edit!=='job' && edit!=='jobExp')return
-  let job=p.job
-  let inventory=save.inventory
-  if(edit==='job' && (!job.advanced || (classId && classId!==job.profile.id))){
-    const id=classId??'warrior'
-    const path=paths.find(c=>c.id===id)
-    const parent=path?.parent??id
-    const first=job.first??job
-    job=Progression.restore(save.progression,first.profile.id===parent?first.snapshot():undefined).job
-    if(save.map!=='silverhaven')return
-    if(!job.advanced && !job.advance(p.level,save.map,parent,true,()=>{}))return
-    if(path && !job.advance(p.level,save.map,id,true,()=>{}))return
+  if(edit==='class'){
+    const target=careers.find(c=>c.id===classId)
+    if(!target)return
+    if(target.id===p.job.profile.id)return validateSave(save)
+    const parent=paths.find(c=>c.id===target.id)?.parent
+    const first=p.job.first??p.job
+    const job=first.profile.id===parent ? first : new Job()
+    if(target.id!=='beginner'){
+      if(!job.advanced && !job.advance(50,'silverhaven',parent??target.id,true,()=>{}))return
+      if(parent && !job.advance(50,'silverhaven',target.id,true,()=>{}))return
+    }
     const who=wearer(p.level,job.profile.id,save.attributes??initial)
-    const bag=Inventory.restore(inventory,Date.now(),who)
+    const bag=Inventory.restore(save.inventory,Date.now(),who)
     bag.issueStarter(who)
-    inventory=bag.snapshot()
+    const next=validateSave({...save,inventory:bag.snapshot(),job:job.snapshot(),
+      hunterWeapon:target.id==='hunter'?2:undefined})
+    if((next.job?.second?.classId??next.job?.classId)===target.id)return next
+    return
   }
+  if(edit!=='job' && edit!=='jobExp')return
+  const job=p.job
   if(!job.advanced || (edit==='job' && n>job.kit.cap))return
   const record=job.snapshot()
   const tier=record.second??record
   tier.total=edit==='job'?cost(job.costs,n):Math.min(job.maximum,job.total+n)
-  return validateSave({...save,inventory,job:record,hunterWeapon:job.profile.id==='hunter'?2:undefined})
+  return validateSave({...save,job:record,hunterWeapon:job.profile.id==='hunter'?2:undefined})
 }
 
 export function giveEquipment(bag:Inventory) {

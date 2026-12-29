@@ -41,9 +41,9 @@ export function mount(game:Game) {
       <div>
         <strong>ตัวละคร · บันทึกแล้วโหลดใหม่</strong>
         <label>Base Lv.<input data-gm="base-lv" type="number" inputmode="numeric" min="1" max="${levelCap}"><button data-gm="base">ตั้งค่า</button></label>
-        <label>อาชีพ<select data-gm="class">${careers.slice(1).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
+        <label>อาชีพ<select data-gm="class">${careers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select><button data-gm="apply-class">เปลี่ยนอาชีพ</button></label>
         <label>Job Lv.<input data-gm="job-lv" type="number" inputmode="numeric" min="1" max="${advancedCurve.length+1}"><button data-gm="job">ตั้งค่า</button></label>
-        <small>เปลี่ยนอาชีพ ที่ Silverhaven เมื่อ Base Lv.10 / 50 · ลดเลเวลจะตรวจแต้มและอุปกรณ์ใหม่</small>
+        <small>GM เปลี่ยนอาชีพได้ทุกแผนที่ · อาชีพใหม่เริ่มที่ Job Lv.1</small>
         <label>EXP / Gold<input data-gm="amount" type="number" inputmode="numeric" value="100" min="1"></label>
         <div><button data-gm="baseExp">+ Base EXP</button><button data-gm="jobExp">+ Job EXP</button><button data-gm="gold">+ Gold</button></div>
         <div><button data-gm="heal">เต็ม HP / SP</button><button data-gm="god" aria-pressed="false">God Mode · OFF</button></div>
@@ -98,7 +98,7 @@ export function mount(game:Game) {
     const level=save.progression!.level
     ;(get('base-lv') as HTMLInputElement).value=String(level)
     ;(get('job-lv') as HTMLInputElement).value=String(Job.restore(level,save.job).level || 1)
-    ;(get('class') as HTMLSelectElement).value=level>=10 && save.job?.classId && save.job.classId!=='beginner' ? save.job.second?.classId??save.job.classId : 'warrior'
+    ;(get('class') as HTMLSelectElement).value=Job.restore(level,save.job).profile.id
     map.value=maps[save.map!].portal.to
     ;(get('spawn') as HTMLButtonElement).disabled=!game.fight()
     show('หยุดเกมชั่วคราว · ใช้เซฟทดสอบแยกเท่านั้น')
@@ -110,16 +110,31 @@ export function mount(game:Game) {
     get(id).onclick=()=>{if(!busy)run()}
   }
   bind('close-gm',()=>panel.close())
-  function edit(key:Edit,n=1){
-    const next=editSave(game.snapshot(),key,n,(get('class') as HTMLSelectElement).value)
-    if(!next)return show('ตรวจจำนวนและเลเวล · เปลี่ยนอาชีพที่ Silverhaven Base Lv.10 / 50')
+  function edit(key:Edit,n=1,classId?:string){
+    const next=editSave(game.snapshot(),key,n,classId)
+    if(!next)return show(key==='class'?'เปลี่ยนอาชีพไม่สำเร็จ · ตรวจอาชีพที่เลือก':'ตรวจจำนวนและเลเวล · Beginner ยังไม่มี Job Lv.')
     busy=true
     game.write(next,ok=>{
-      if(ok)return location.reload()
+      if(ok){
+        if(classId)location.hash='gm-job='+classId
+        return location.reload()
+      }
       busy=false
       show('บันทึกไม่ได้ · ตรวจสิทธิ์พื้นที่เก็บข้อมูล')
     })
   }
+  const pending=location.hash.match(/^#gm-job=([a-z_]+)$/)?.[1]
+  if(pending){
+    history.replaceState(null,'',location.pathname+location.search)
+    const report=()=>{
+      if(!game.ready())return requestAnimationFrame(report)
+      launcher.click()
+      const current=get('class') as HTMLSelectElement
+      show(current.value===pending ? 'เปลี่ยนอาชีพสำเร็จ · '+current.selectedOptions[0]!.text : 'เปลี่ยนอาชีพไม่สำเร็จ · เซฟไม่ตรงกับอาชีพที่เลือก')
+    }
+    requestAnimationFrame(report)
+  }
+  bind('apply-class',()=>edit('class',1,(get('class') as HTMLSelectElement).value))
   bind('base',()=>edit('base',number('base-lv')))
   bind('job',()=>edit('job',number('job-lv')))
   bind('baseExp',()=>edit('baseExp',number('amount')))

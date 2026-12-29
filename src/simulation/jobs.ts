@@ -1,3 +1,4 @@
+import { gmBuild } from '../gmBuild.ts'
 import { profiles,type Species } from './bestiary.ts'
 import type { MapId } from './maps.ts'
 import { activeIds,title,prototypeSkills } from './skills.ts'
@@ -113,7 +114,7 @@ export class Job {
   static restore(base:number,data?:JobSave) {
     const job=new Job()
     // Missing or legacy Novice records retain Beginner access.
-    if(!Number.isInteger(base) || base<10 || !data)return job
+    if(!Number.isInteger(base) || base<(gmBuild?1:10) || !data)return job
     const profile=firstJob(data.classId)
     if(!profile)return job
     job.selected=profile
@@ -125,7 +126,7 @@ export class Job {
       if(validRanks(job.level,data.ranks,job.kit))job.learned=Object.freeze({...data.ranks})
     }
     const second=data.second
-    if(second && job.advance(base,'silverhaven',second.classId,true,()=>{})){
+    if(second && job.advance(gmBuild?50:base,'silverhaven',second.classId,true,()=>{})){
       if(Number.isSafeInteger(second.total) && second.total>=0 && second.total<=job.maximum){
         job.earned=second.total
         job.updateLevel()
