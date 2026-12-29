@@ -1,3 +1,7 @@
+## ART-021G · Silverhaven HD (unreleased)
+
+Integrated the supplied ART-021F atlas, plaza, buildings and four closed gates. Scenery sorts at its base and fades over the player. Tap routes and manual movement share the new collision shapes. Existing saves that land inside new scenery return to town spawn with their character data and zoom intact. The Greenleaf crystal and service NPCs retain their coordinates.
+
 ## 07F.1 · Original game audio
 
 Added [touch audio settings](docs/AUDIO.md), synthesized combat and progression cues, regional music sketches, boss transitions and optional ambience. Character saves and combat rules remain unchanged.

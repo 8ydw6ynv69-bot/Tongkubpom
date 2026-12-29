@@ -33,12 +33,13 @@ import { battleView } from './BattleView.ts'
 import { Session } from '../simulation/session.ts'
 import { createCombat, type Combat } from '../simulation/combat.ts'
 import { distance } from '../simulation/entities.ts'
-import { type Kind } from '../simulation/town.ts'
+import { silverhaven, townCanvas, exits } from "./silverhaven.ts"
+import { origin, town as townLayout, type Kind } from '../simulation/town.ts'
 import { Pixels } from './pixels.ts'
 import { atmosphere } from './atmosphere.ts'
 import { environment } from './environment.ts'
 import { greenleaf, crown } from './greenleaf.ts'
-import { markers, paintGround, paintMeadow, paintPortal } from './ground.ts'
+import { markers, paintMeadow, paintPortal } from './ground.ts'
 import { frames, paintProp } from './props.ts'
 import { paintHero } from './hero.ts'
 
@@ -163,12 +164,13 @@ export class TownScene extends Phaser.Scene {
       crown(p)
     },172)
     const tree = this.textures.get(treeKey).getSourceImage() as HTMLCanvasElement
-    if (!this.textures.exists(area.id)) this.texture(area.id, 1320, 960, p => {
-      if (town) paintGround(p)
-      else if(preview){greenleaf(p);markers(p)}
+    if (town) {
+      this.textures.createCanvas(area.id,townCanvas.width,townCanvas.height)
+    } else if (!this.textures.exists(area.id)) this.texture(area.id, 1320, 960, p => {
+      if(preview){greenleaf(p);markers(p)}
       else paintMeadow(p)
       for (const { x, y, base } of area.props) {
-        if(!preview)p.oval(x+4, y+3, base.width/2+5, base.height/2+3, '#35243547')
+        if(!preview && base)p.oval(x+4, y+3, base.width/2+5, base.height/2+3, '#35243547')
       }
       // Stamp the forest outside the walkable boundary from the same tree texture.
       for (let y=-400; y<=480; y+=44) for (let x=-620; x<=620; x+=48) {
@@ -176,11 +178,25 @@ export class TownScene extends Phaser.Scene {
         p.ctx.drawImage(tree, x-40+p.random(10), y-frames.tree[1]+p.random(8),80,98)
       }
     })
-    this.mapObjects.push(this.add.image(0,0,area.id).setTint(area.tint??0xffffff).setDepth(-1000))
+    const background=this.add.image(0,0,area.id).setTint(area.tint??0xffffff).setDepth(-1000)
+    if(town){
+      background.setOrigin(0).setPosition(townCanvas.x,townCanvas.y)
+      for(const {labelCenter:[x,y]} of exits){
+        this.mapObjects.push(this.add.text(x!-origin.x,y!-origin.y,'ปิด · CLOSED',{
+          font:'bold 11px system-ui', color:'#ffe3ad', backgroundColor:'#392d2ceb',
+          resolution:2, padding:{x:7,y:3},
+        }).setOrigin(.5).setDepth(450))
+      }
+    }
+    this.mapObjects.push(background)
     for (const { x, y, kind } of area.props) {
       if (!this.textures.exists(kind)) this.propTexture(kind)
       const image = this.add.existing(new Scenery(this,x,y,preview?treeKey:kind)).setDepth(y)
-      image.setDisplayOrigin(image.width / 2, frames[kind][1])
+      if(town){
+        const width=townLayout.props[this.scenery.length]!.w
+        // A narrow placeholder banner stands in for each wide gate until decode.
+        image.setOrigin(.5,1).setScale(Math.min(2.25,width/image.width))
+      } else image.setDisplayOrigin(image.width / 2, frames[kind][1])
       this.scenery.push(image)
       if(preview){
         image.setScale(.5).setDisplayOrigin(80,172)
@@ -191,8 +207,8 @@ export class TownScene extends Phaser.Scene {
     const low=this.display.density===1 || reduced || this.lowVfx
     this.ambient=reduced?undefined:atmosphere(this,area.id,this.scenery)
     if(this.ambient)this.mapObjects.push(this.ambient.layer)
-    const release=environment(this,area.id,this.textures.get(area.id) as Phaser.Textures.CanvasTexture,
-      this.scenery,low)
+    const ground=this.textures.get(area.id) as Phaser.Textures.CanvasTexture
+    const release=town ? silverhaven(this,ground,this.scenery,()=>this.revealScenery(this.walker.position)) : environment(this,area.id,ground,this.scenery,low)
     this.releaseWorld=()=>{
       release?.()
       this.textures.remove(area.id)
@@ -201,7 +217,7 @@ export class TownScene extends Phaser.Scene {
 
     for(const {at,to} of portals(this.area)){
       const portal = this.add.image(at.x,at.y,'portal').setDisplayOrigin(32,61).setDepth(at.y-1)
-      const label = this.add.text(at.x,at.y-41,maps[to].title+' ›', {
+      const label = this.add.text(at.x,at.y-(town?65:41),maps[to].title+' ›', {
         font:'bold 12px system-ui', color:'#fff2c4', backgroundColor:'#132f41ed',
         padding:{x:6,y:2}, resolution:2,
       }).setOrigin(.5,1).setDepth(450)
@@ -246,7 +262,7 @@ export class TownScene extends Phaser.Scene {
     this.mapObjects.push(guide,board,mentor,hall,smith,forge,vendor,shop,clerk,warehouse)
     if(reduced)return
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
-    const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
+    const sparkles = [[-17,-68], [12,-94], [41,-34], [-32,-38]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
       const glint = this.add.image(fountain.x+x,fountain.y+y,'glint')
         .setDepth(fountain.y+1).setScale(0)
@@ -345,8 +361,10 @@ export class TownScene extends Phaser.Scene {
 
   private centerCamera() {
     const b = maps[this.area].bounds
-    this.cameras.main.setBounds(b.x-180,b.y-144,b.width+360,b.height+288)
-      .centerOn(this.player.x,this.player.y-14)
+    const camera=this.cameras.main
+    if(this.area==='silverhaven')camera.setBounds(townCanvas.x,townCanvas.y,townCanvas.width,townCanvas.height)
+    else camera.setBounds(b.x-180,b.y-144,b.width+360,b.height+288)
+    camera.centerOn(this.player.x,this.player.y-14)
   }
 
   private showProgress(gain=0, levelUp=false) {
@@ -561,7 +579,7 @@ export class TownScene extends Phaser.Scene {
             return
           }
         }
-        const portalTap = portals(this.area).find(({at})=>distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-65))
+        const portalTap = portals(this.area).find(({at})=>distance(point,at) < 27 || (Math.abs(point.x-at.x)<40 && point.y<at.y && point.y>at.y-(this.area==='silverhaven'?86:65)))
         const goal = portalTap ? portalTap.at : { x: point.x, y: point.y }
         if (portalTap) this.armed = true
         if (this.fight ? this.fight.command({kind:'walk',point:goal}) : this.walker.select(goal)) {
@@ -758,7 +776,7 @@ export class TownScene extends Phaser.Scene {
             Math.abs(image.x-pos.x)<image.displayWidth/2+16){reveal=true;break}
         }
       }
-      image.alpha = reveal ? 0.38 : 1
+      image.alpha = reveal ? (this.area==='silverhaven' ? .48 : .38) : 1
     }
   }
 }

@@ -1,5 +1,5 @@
-import { spawn, town } from './town.ts'
-import { canStand, type Point } from './movement.ts'
+import { spawn, town, type Kind } from './town.ts'
+import { canStand, type World, type Rect, type Point } from './movement.ts'
 import { distance } from './entities.ts'
 
 const grove = [
@@ -17,8 +17,8 @@ export const fields=['greenleaf_meadow','whisperwood_forest','crystal_cavern','s
 export type Field=typeof fields[number]
 export type MapId='silverhaven'|Field
 interface Portal { at:Point; to:MapId; landing:Point }
-interface Area extends Omit<typeof town,'props'> {
-  props: readonly (typeof town.props)[number][]
+interface Area extends World {
+  props: readonly (Point & {kind:Kind; id:string; base?:Rect})[]
   id: MapId
   title: string
   label: string
@@ -32,7 +32,7 @@ const entrance = {x:-320,y:14}
 function field(id:Field,title:string,label:string,tint?:number):Area{
   const index=fields.indexOf(id), next=fields[index+1]
   return {
-    bounds: {...town.bounds}, props, obstacles: props.map(p=>p.base),
+    bounds: { x:-456, y:-276, width:912, height:584 }, props, obstacles: props.map(p=>p.base),
     id,title,label,tint,spawn:entrance,
     portal:{at:{x:-407,y:14},to:fields[index-1]??'silverhaven',landing:{x:index?349:78,y:12}},
     onward:next?{at:{x:407,y:14},to:next,landing:entrance}:undefined,

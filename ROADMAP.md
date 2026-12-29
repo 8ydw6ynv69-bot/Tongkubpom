@@ -86,3 +86,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## 07F.3 · World atmosphere
 
 Regional ambient motion implemented on existing maps. Keep the 07F.2 art review open. Physical iPhone and iPad checks pending. Stop at 07F.3.
+
+## ART-021G · Silverhaven HD integration
+
+[Silverhaven HD](docs/WORLD_ASSETS.md#art-021g--silverhaven-hd) is ready for GM review. The four new approaches remain closed pending destination maps and explicit connections. Greenleaf Meadow retains its existing crystal. Verify sustained travel, touch controls, foreground visibility and memory on physical iPad and iPhone Safari. Hold production for owner approval.

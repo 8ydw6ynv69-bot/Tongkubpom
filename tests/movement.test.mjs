@@ -56,6 +56,6 @@ test('a delayed frame cannot cross a thin wall, and diagonal movement slides alo
 test('Silverhaven spawn is clear and walking north stops at the fountain', () => {
   assert.ok(canStand(spawn, town))
   const p = travel({ x: 0, y: -1 }, town, 60, spawn)
-  assert.ok(p.y < -36 && p.y >= -38 && canStand(p, town))
-  for (const prop of town.props) assert.equal(canStand(prop, town), false, prop.id)
+  assert.ok(p.y <= -11 && p.y > -12 && canStand(p, town))
+  for (const base of town.obstacles) assert.equal(canStand(base, town), false)
 })

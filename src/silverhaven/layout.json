@@ -1,0 +1,932 @@
+{
+  "width": 1280,
+  "height": 880,
+  "previewSpawn": [
+    640,
+    540
+  ],
+  "ground": [
+    [
+      "fillStyle",
+      {
+        "key": "grass",
+        "scale": 0.53
+      }
+    ],
+    [
+      "fillRect",
+      0,
+      0,
+      1280,
+      880
+    ],
+    [
+      "fillStyle",
+      "#536e2540"
+    ],
+    [
+      "fillRect",
+      0,
+      0,
+      1280,
+      880
+    ],
+    [
+      "fillStyle",
+      "#766052"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "rect",
+      -10,
+      367,
+      1300,
+      146
+    ],
+    [
+      "rect",
+      560,
+      -10,
+      160,
+      900
+    ],
+    [
+      "roundRect",
+      227,
+      223,
+      198,
+      498,
+      36
+    ],
+    [
+      "roundRect",
+      855,
+      223,
+      198,
+      498,
+      36
+    ],
+    [
+      "moveTo",
+      865,
+      440
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      225,
+      179,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "fill"
+    ],
+    [
+      "fillStyle",
+      "#f7dda7"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "rect",
+      -10,
+      369,
+      1300,
+      142
+    ],
+    [
+      "rect",
+      562,
+      -10,
+      156,
+      900
+    ],
+    [
+      "roundRect",
+      229,
+      225,
+      194,
+      494,
+      36
+    ],
+    [
+      "roundRect",
+      857,
+      225,
+      194,
+      494,
+      36
+    ],
+    [
+      "moveTo",
+      863,
+      440
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      223,
+      177,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "fill"
+    ],
+    [
+      "fillStyle",
+      "#987263"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "rect",
+      -10,
+      376,
+      1300,
+      128
+    ],
+    [
+      "rect",
+      569,
+      -10,
+      142,
+      900
+    ],
+    [
+      "roundRect",
+      236,
+      232,
+      180,
+      480,
+      36
+    ],
+    [
+      "roundRect",
+      864,
+      232,
+      180,
+      480,
+      36
+    ],
+    [
+      "moveTo",
+      856,
+      440
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      216,
+      170,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "fill"
+    ],
+    [
+      "fillStyle",
+      {
+        "key": "cobble_round_1",
+        "scale": 0.53
+      }
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "rect",
+      -10,
+      378,
+      1300,
+      124
+    ],
+    [
+      "rect",
+      571,
+      -10,
+      138,
+      900
+    ],
+    [
+      "roundRect",
+      238,
+      234,
+      176,
+      476,
+      36
+    ],
+    [
+      "roundRect",
+      866,
+      234,
+      176,
+      476,
+      36
+    ],
+    [
+      "moveTo",
+      854,
+      440
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      214,
+      168,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "fill"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      210.82,
+      166,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "strokeStyle",
+      "#96684f"
+    ],
+    [
+      "lineWidth",
+      4
+    ],
+    [
+      "stroke"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      201.93,
+      159,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "strokeStyle",
+      "#ffe3b3"
+    ],
+    [
+      "lineWidth",
+      8
+    ],
+    [
+      "stroke"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      189.23,
+      149,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "strokeStyle",
+      "#a57a62"
+    ],
+    [
+      "lineWidth",
+      2
+    ],
+    [
+      "stroke"
+    ],
+    [
+      "beginPath"
+    ],
+    [
+      "ellipse",
+      640,
+      440,
+      119.38,
+      94,
+      0,
+      0,
+      6.283185307179586
+    ],
+    [
+      "strokeStyle",
+      "#ffe4bb"
+    ],
+    [
+      "lineWidth",
+      5
+    ],
+    [
+      "stroke"
+    ]
+  ],
+  "objects": [
+    {
+      "key": "wall_straight",
+      "x": 450,
+      "y": 112,
+      "w": 232
+    },
+    {
+      "key": "wall_straight",
+      "x": 232,
+      "y": 112,
+      "w": 232
+    },
+    {
+      "key": "wall_straight",
+      "x": 14,
+      "y": 112,
+      "w": 232
+    },
+    {
+      "key": "tree_green_1",
+      "x": 470,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 349,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 228,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 107,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": -14,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "arch_variant_1",
+      "x": 640,
+      "y": 143,
+      "w": 196
+    },
+    {
+      "key": "inn",
+      "x": 322,
+      "y": 306,
+      "w": 320
+    },
+    {
+      "key": "weapon_shop",
+      "x": 317,
+      "y": 733,
+      "w": 301
+    },
+    {
+      "key": "stall_blue",
+      "x": 142,
+      "y": 585,
+      "w": 131
+    },
+    {
+      "key": "pillar_short",
+      "x": 54,
+      "y": 374,
+      "w": 53
+    },
+    {
+      "key": "pillar_short",
+      "x": 54,
+      "y": 561,
+      "w": 53
+    },
+    {
+      "key": "lamp_banner",
+      "x": 521,
+      "y": 310,
+      "w": 38
+    },
+    {
+      "key": "lamp_banner",
+      "x": 521,
+      "y": 621,
+      "w": 38
+    },
+    {
+      "key": "lamp_banner",
+      "x": 210,
+      "y": 355,
+      "w": 32
+    },
+    {
+      "key": "lamp_banner",
+      "x": 210,
+      "y": 589,
+      "w": 32
+    },
+    {
+      "key": "tree_green_1",
+      "x": 112,
+      "y": 183,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 158,
+      "y": 198,
+      "w": 64
+    },
+    {
+      "key": "tree_blossom_pink",
+      "x": 112,
+      "y": 340,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 158,
+      "y": 355,
+      "w": 64
+    },
+    {
+      "key": "tree_blossom_pink",
+      "x": 112,
+      "y": 729,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 158,
+      "y": 744,
+      "w": 64
+    },
+    {
+      "key": "tree_green_1",
+      "x": 112,
+      "y": 864,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 158,
+      "y": 879,
+      "w": 64
+    },
+    {
+      "key": "tree_green_1",
+      "x": 9,
+      "y": 152,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 9,
+      "y": 276,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 9,
+      "y": 680,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 9,
+      "y": 809,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 465,
+      "y": 893,
+      "w": 151
+    },
+    {
+      "key": "tree_green_1",
+      "x": 352,
+      "y": 893,
+      "w": 151
+    },
+    {
+      "key": "tree_green_1",
+      "x": 232,
+      "y": 893,
+      "w": 151
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 464,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 415,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 243,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 184,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 464,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 415,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 243,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 184,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "bush_pink",
+      "x": 510,
+      "y": 178,
+      "w": 83
+    },
+    {
+      "key": "bush_pink",
+      "x": 510,
+      "y": 726,
+      "w": 83
+    },
+    {
+      "key": "wall_straight",
+      "x": 830,
+      "y": 112,
+      "w": 232
+    },
+    {
+      "key": "wall_straight",
+      "x": 1048,
+      "y": 112,
+      "w": 232
+    },
+    {
+      "key": "wall_straight",
+      "x": 1266,
+      "y": 112,
+      "w": 232
+    },
+    {
+      "key": "tree_green_1",
+      "x": 810,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 931,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1052,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1173,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1294,
+      "y": 85,
+      "w": 166
+    },
+    {
+      "key": "arch_variant_1",
+      "x": 640,
+      "y": 870,
+      "w": 196
+    },
+    {
+      "key": "guild",
+      "x": 958,
+      "y": 306,
+      "w": 320
+    },
+    {
+      "key": "potion_shop",
+      "x": 963,
+      "y": 733,
+      "w": 301
+    },
+    {
+      "key": "stall_blue",
+      "x": 1138,
+      "y": 585,
+      "w": 131
+    },
+    {
+      "key": "pillar_short",
+      "x": 1226,
+      "y": 374,
+      "w": 53
+    },
+    {
+      "key": "pillar_short",
+      "x": 1226,
+      "y": 561,
+      "w": 53
+    },
+    {
+      "key": "lamp_banner",
+      "x": 759,
+      "y": 310,
+      "w": 38
+    },
+    {
+      "key": "lamp_banner",
+      "x": 759,
+      "y": 621,
+      "w": 38
+    },
+    {
+      "key": "lamp_banner",
+      "x": 1070,
+      "y": 355,
+      "w": 32
+    },
+    {
+      "key": "lamp_banner",
+      "x": 1070,
+      "y": 589,
+      "w": 32
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1168,
+      "y": 183,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 1122,
+      "y": 198,
+      "w": 64
+    },
+    {
+      "key": "tree_blossom_pink",
+      "x": 1168,
+      "y": 340,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 1122,
+      "y": 355,
+      "w": 64
+    },
+    {
+      "key": "tree_blossom_pink",
+      "x": 1168,
+      "y": 729,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 1122,
+      "y": 744,
+      "w": 64
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1168,
+      "y": 864,
+      "w": 147
+    },
+    {
+      "key": "bush_pink",
+      "x": 1122,
+      "y": 879,
+      "w": 64
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1271,
+      "y": 152,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1271,
+      "y": 276,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1271,
+      "y": 680,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1271,
+      "y": 809,
+      "w": 140
+    },
+    {
+      "key": "tree_green_1",
+      "x": 815,
+      "y": 893,
+      "w": 151
+    },
+    {
+      "key": "tree_green_1",
+      "x": 928,
+      "y": 893,
+      "w": 151
+    },
+    {
+      "key": "tree_green_1",
+      "x": 1048,
+      "y": 893,
+      "w": 151
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 816,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 865,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 1037,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 1096,
+      "y": 350,
+      "w": 51
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 816,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 865,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "flowers_daisy",
+      "x": 1037,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "flowers_lavender",
+      "x": 1096,
+      "y": 764,
+      "w": 51
+    },
+    {
+      "key": "bush_pink",
+      "x": 770,
+      "y": 178,
+      "w": 83
+    },
+    {
+      "key": "bush_pink",
+      "x": 770,
+      "y": 726,
+      "w": 83
+    },
+    {
+      "key": "fountain_grand",
+      "x": 640,
+      "y": 475,
+      "w": 219
+    }
+  ],
+  "exits": [
+    {
+      "direction": "North",
+      "labelCenter": [
+        640,
+        66
+      ],
+      "approach": [
+        640,
+        160
+      ],
+      "closed": true,
+      "destination": null
+    },
+    {
+      "direction": "West",
+      "labelCenter": [
+        84,
+        506
+      ],
+      "approach": [
+        70,
+        440
+      ],
+      "closed": true,
+      "destination": null
+    },
+    {
+      "direction": "East",
+      "labelCenter": [
+        1196,
+        506
+      ],
+      "approach": [
+        1210,
+        440
+      ],
+      "closed": true,
+      "destination": null
+    },
+    {
+      "direction": "South",
+      "labelCenter": [
+        640,
+        846
+      ],
+      "approach": [
+        640,
+        740
+      ],
+      "closed": true,
+      "destination": null
+    }
+  ]
+}
