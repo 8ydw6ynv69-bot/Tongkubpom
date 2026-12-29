@@ -9,6 +9,7 @@
   </head>
   <body>
     <main id="game" aria-label="Silverhaven"></main>
+    <dialog id="audio-panel" aria-label="ตั้งค่าเสียง"><header>ตั้งค่าเสียง<button aria-label="ปิด">×</button></header></dialog>
     <aside>
       <div id="travel" hidden role="status"></div>
       <div class="location panel">
@@ -107,6 +108,7 @@
         </button>
       </section>
       <div class="camera panel">
+        <button id="sound" aria-label="ตั้งค่าเสียง" aria-haspopup="dialog">♫</button>
         <button id="farther" type="button">−</button>
         <button id="scale" type="button">100%</button>
         <button id="closer" type="button">+</button>

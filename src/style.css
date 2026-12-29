@@ -600,3 +600,17 @@ aside:has(#battle:not([hidden])) .hint { display: none; }
 
 #smith { touch-action:pan-y; }
 #crafting button { width:100%; }
+
+#audio-panel {
+  background:#172638; color:#ffe1a2; border:2px solid #d4aa66; border-radius:14px;
+  width:min(400px,92vw); max-height:85dvh; overflow:auto; padding:12px; touch-action:pan-y;
+}
+#audio-panel::backdrop { background:#07162688 }
+#audio-panel header, #audio-panel div, #audio-panel label { display:flex; align-items:center; gap:8px }
+#audio-panel header { justify-content:space-between; font-weight:bold }
+#audio-panel button { background:#25475b; border:1px solid #917752; color:inherit; width:44px; height:44px; font-size:24px }
+#audio-panel div { min-height:46px; border-top:1px solid #ffffff20; font-size:14px }
+#audio-panel label:first-child { flex:1; min-width:0; justify-content:space-between }
+#audio-panel input { accent-color:#80e6d3; width:20px; height:24px }
+#audio-panel input[type=range] { width:55%; touch-action:none }
+#audio-panel output { width:3ch; text-align:right }

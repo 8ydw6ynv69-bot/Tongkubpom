@@ -434,3 +434,9 @@ Physical iPhone and iPad Safari tests remain for eight-direction hand alignment,
 Started from clean main 4aeaf6f. Audited [36 existing IDs including six bosses](docs/MONSTER_ASSETS.md). Added map-scoped atlas loading, directional animation and runtime placement to BattleView. The registry stays empty until ART-019 arrives. No gameplay, save, player pack or GM job changes.
 
 314 tests passed including six new cases. Strict TypeScript and production and GM builds passed with the existing chunk warning. Local Vite Chromium touch emulation at 844 × 390 and GM mode at 1180 × 820 checked Beginner HD, a kill, Auto Farm targeting, Elder Treant windup and damage, travel, shared atlas and missing PNG fallback using an isolated fixture. Confirmed texture removal in town. Real pack alignment and physical iPhone and iPad Safari memory, heat and sustained Auto Farm remain pending. Stop at 07E.1.
+
+# 07F.1 · Original audio system
+
+Confirmed 07E.1 on main 2300bed. Added a [Web Audio mixer and synthesized profiles](docs/AUDIO.md), touch settings and combat, progression, regional and boss playback. No existing audio assets were found. No gameplay, save schema, art, roster or GM switching changes.
+
+318 tests passed including four audio cases. Strict TypeScript and production build passed with the existing size warning. Local Chromium touch emulation at 844 × 390 and GM mode at 1180 × 820 checked unlock, settings persistence, burst limits, travel, Auto Farm hits and missing Web Audio. A simulated Briar King attack checked override and regional restoration. Physical iPhone and iPad Safari listening, interruption recovery, heat and extended farming remain pending. Stop at 07F.1.

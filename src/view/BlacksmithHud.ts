@@ -1,3 +1,4 @@
+import {audio} from "../audio/audio.ts"
 import { recipes,craftCost,type RecipeId } from '../simulation/crafting.ts'
 import { options as optionText,type GearControls } from './EquipmentHud.ts'
 import { baseStats,gear,gradePlan,refinementPlan } from '../simulation/equipment.ts'
@@ -49,7 +50,9 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
       panel.inert=true
       control.writeInventory(transaction.data,ok=>{
         panel.inert=false
-        render(index,ok && transaction.commit()?'คราฟสำเร็จ · '+items[id].name+' ×1':'บันทึกไม่สำเร็จ · ไม่ได้คราฟ')
+        const made=ok && transaction.commit()
+        if(made)audio.play('craft')
+        render(index,made?'คราฟสำเร็จ · '+items[id].name+' ×1':'บันทึกไม่สำเร็จ · ไม่ได้คราฟ')
       })
     }
     crafting.append(button,info)
@@ -153,6 +156,7 @@ export function blacksmithHud(bag:Inventory,session:()=>Session,map:()=>MapId,sa
     const result=session().refine(item,map(),false,undefined,toggle.checked)
     if(!result){feedback.textContent='ยังตีบวกไม่ได้ กรุณาลองใหม่';return}
     save()
+    audio.play(result.success?'refine':'fail')
     render(index,(result.success?'สำเร็จ':result.level===old?'พลาด · คงระดับ':'พลาด · ลดระดับ')+
       ' +'+old+' → +'+result.level)
   }

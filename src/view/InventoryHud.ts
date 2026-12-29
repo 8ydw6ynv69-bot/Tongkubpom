@@ -1,3 +1,4 @@
+import {audio} from "../audio/audio.ts"
 import { tiers } from '../simulation/rarity.ts'
 import { isCard } from '../simulation/cards.ts'
 import { accessoryIcons,cardEffect,itemName,equipmentHud,type GearControls } from './EquipmentHud.ts'
@@ -37,6 +38,7 @@ export function inventoryHud(bag:Inventory,hero:()=>Actor,save:()=>void,control:
     control.writeInventory(plan.data,ok=>{
       panel.inert=false
       const success=ok && plan.commit()
+      if(success)audio.play('card')
       render()
       if(!success)detail.prepend('บันทึกไม่สำเร็จ · ไม่ได้ใส่การ์ด')
     })

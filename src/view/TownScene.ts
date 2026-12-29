@@ -1,3 +1,4 @@
+import {GameAudio} from "../audio/game.ts"
 import {mountHud,mountView} from './MountView.ts'
 import {petHud} from './PetHud.ts'
 import {petView} from './PetView.ts'
@@ -80,6 +81,7 @@ export class TownScene extends Phaser.Scene {
   private fight?: Combat
   private battle?: ReturnType<typeof battleView>
   private area: MapId
+  private soundscape=new GameAudio()
   private armed = false
   private loading = false
   private mapObjects: Phaser.GameObjects.GameObject[] = []
@@ -572,6 +574,11 @@ export class TownScene extends Phaser.Scene {
     if (this.debug) this.debug.removeAttribute('hidden')
   }
 
+  private updateAudio(){
+    const bag=this.ground.bag
+    this.soundscape.update(this.area,this.session,this.progression,bag.revision,bag.cooldown(Date.now()),this.fight??undefined)
+  }
+
   update(time: number, delta: number) {
     if (document.hidden || this.loading || this.panel?.open) return
     if (this.suspended) { this.suspended = false; return }
@@ -604,6 +611,7 @@ export class TownScene extends Phaser.Scene {
       const beforeJob=this.progression.job.total
       const bagRevision=this.ground.bag.revision
       this.fight.update(delta/1000,input)
+      this.updateAudio()
       for(const receipt of this.fight.receipts)this.bagHud.received(receipt)
       this.fight.receipts.length=0
       if(total!==this.progression.total || beforeJob!==this.progression.job.total) {
@@ -620,6 +628,7 @@ export class TownScene extends Phaser.Scene {
     } else {
       this.ground.advance(Math.min(.5,delta/1000))
       this.session.advance(Math.min(.5,delta/1000))
+      this.updateAudio()
       this.walker.setMultiplier(this.session.mounts.multiplier)
       this.walker.update(input, delta / 1000)
     }
