@@ -446,3 +446,9 @@ Confirmed 07E.1 on main 2300bed. Added a [Web Audio mixer and synthesized profil
 Based on main 40afc04. Reused Phaser Canvas, seeded ground painting, prop anchors, culling, shadow and image decode utilities. Added optional [world atlas contract](docs/WORLD_ASSETS.md) and active-map disposal. Gameplay and save data unchanged.
 
 318 tests, strict TypeScript and production build passed with the existing chunk warning. Local touch Chromium 844 × 390 and GM 1180 × 820 checked movement out of safety, 100 to 120% zoom, Auto Farm kill and hero Y depth. Scene travel harness visited all seven areas. Isolated GM fixture checked tree scale, an extra detail, atlas disposal/reload and missing-page fallback. Pet, mount and collision coverage via simulation tests. Physical Safari, sustained heat, mounted visual review and final studio art remain open. Stop for Game Owner review.
+
+# 07F.3 · World atmosphere
+
+Confirmed 07F.2 on main 10c7762. Added original view-only motion using one reusable Phaser Graphics layer per map and existing prop anchors. Reused the combat triangle brush independently of combat slots. Greenleaf adds moving grass and blossoms near trees, leaving baked paint intact. Silverhaven ripples use the existing fountain. No terrain, gameplay, data or dependency changes.
+
+Local touch Chromium at 844 × 390 visited all seven areas and returned to Greenleaf via scene travel. Checked active drawing commands, destruction of the prior layer, foliage rotation and reduced-motion suppression on re-entry. Added regression coverage for snow budget, culling and update throttling. TypeScript and production and GM builds passed with the existing chunk warning. Physical Safari performance, heat and extended play remain unverified. Stop at 07F.3.

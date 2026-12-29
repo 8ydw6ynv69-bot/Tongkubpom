@@ -182,8 +182,12 @@ function draw(g:Phaser.GameObjects.Graphics,s:Slot,t:number,low:boolean){
       const x=Math.cos(a)*r,y=Math.sin(a)*r-(p.shape==='ring'?23*t:0)
       if(p===vfx.heal){
         g.fillStyle(i%2?0xffffff:p.color,alpha*.75).fillCircle(x,-(8+32*t+i%3*5),2-t)
-      }else g.fillTriangle(x-2,y,x+2,y,x,y-5)
+      }else particle(g,x,y)
     }
   }
   g.restore()
+}
+
+export function particle(g:Phaser.GameObjects.Graphics,x:number,y:number){
+  g.fillTriangle(x-2,y,x+2,y,x,y-5)
 }

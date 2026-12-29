@@ -82,3 +82,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## 07F.2 · World preview
 
 [Greenleaf and studio specification](docs/WORLD_ASSETS.md) ready for visual review. Hold all other map conversions until Game Owner approval.
+
+## 07F.3 · World atmosphere
+
+Regional ambient motion implemented on existing maps. Keep the 07F.2 art review open. Physical iPhone and iPad checks pending. Stop at 07F.3.

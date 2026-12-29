@@ -221,3 +221,7 @@ Integrated the supplied eight-direction atlas for bare Beginner locomotion and b
 ## 07F.2 · Greenleaf Meadow
 
 Added original procedural meadow and canopy art, soft tree shadows, monster canopy fading, optional world atlas data and active-map cleanup. No gameplay or save changes.
+
+## 07F.3 · World atmosphere
+
+Added fountain ripples, foliage movement, meadow butterflies, forest leaves, crystal motes, drifting sand, snow and embers. Ambient effects respect low graphics and reduced motion at map entry.

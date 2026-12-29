@@ -35,6 +35,7 @@ import { createCombat, type Combat } from '../simulation/combat.ts'
 import { distance } from '../simulation/entities.ts'
 import { type Kind } from '../simulation/town.ts'
 import { Pixels } from './pixels.ts'
+import { atmosphere } from './atmosphere.ts'
 import { environment } from './environment.ts'
 import { greenleaf, crown } from './greenleaf.ts'
 import { markers, paintGround, paintMeadow, paintPortal } from './ground.ts'
@@ -140,6 +141,8 @@ export class TownScene extends Phaser.Scene {
 
   preload() { queueAtlas(this, novice,this.progression.job.profile.id) }
 
+  private readonly lowVfx=new URLSearchParams(location.search).get('vfx')==='low'
+  private ambient?:ReturnType<typeof atmosphere>
   private releaseWorld?:()=>void
   private drawMap() {
     for (const image of this.mapObjects) {
@@ -184,9 +187,12 @@ export class TownScene extends Phaser.Scene {
         this.mapObjects.push(groundShadow(this,84).setPosition(x+5,y+1))
       }
     }
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const low=this.display.density===1 || reduced || this.lowVfx
+    this.ambient=reduced?undefined:atmosphere(this,area.id,this.scenery)
+    if(this.ambient)this.mapObjects.push(this.ambient.layer)
     const release=environment(this,area.id,this.textures.get(area.id) as Phaser.Textures.CanvasTexture,
-      this.scenery,this.display.density===1 || matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        new URLSearchParams(location.search).get('vfx')==='low')
+      this.scenery,low)
     this.releaseWorld=()=>{
       release?.()
       this.textures.remove(area.id)
@@ -207,9 +213,7 @@ export class TownScene extends Phaser.Scene {
       this.fight = createCombat(this.walker,{field:area.id,quests:this.quests,
         ...(import.meta.env.GM_TEST ? {invulnerable:()=>!!this.panel?.god} : {}),
         ground:this.ground,session:this.session,report:this.report,progression:this.progression})
-      this.battle = battleView(this,this.fight,
-        this.display.density===1 || matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        new URLSearchParams(location.search).get('vfx')==='low')
+      this.battle = battleView(this,this.fight,low)
       return
     }
     for(const npc of [jobHall,blacksmith,merchant,keeper,guild]){
@@ -240,6 +244,7 @@ export class TownScene extends Phaser.Scene {
       font:'bold 12px system-ui',color:'#9debd6',backgroundColor:'#132f41ed',padding:{x:6,y:2},resolution:2,
     }).setOrigin(.5,1).setDepth(450)
     this.mapObjects.push(guide,board,mentor,hall,smith,forge,vendor,shop,clerk,warehouse)
+    if(reduced)return
     const fountain = area.props.find(prop => prop.kind === 'fountain')!
     const sparkles = [[-17,-55], [12,-69], [34,-7], [-32,-10]] as const
     for (const [i, [x, y]] of sparkles.entries()) {
@@ -620,6 +625,7 @@ export class TownScene extends Phaser.Scene {
         this.sampleMs = this.sampleFrames = 0
       }
     }
+    this.ambient?.update(time,this.display.density===1 || this.lowVfx)
     camera.setLerp(1 - Math.exp(-delta / 95))
     for(const ground of this.grounds.values()){
       if(ground!==this.ground)ground.advance(Math.min(.5,delta/1000))
