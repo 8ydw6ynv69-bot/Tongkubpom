@@ -428,3 +428,9 @@ Started from main b7c18cf, retaining 07D.4. Checked all 229 original cells again
 308 tests, strict TypeScript, production and GM builds passed with the existing chunk warning. Local Chromium touch emulation checked active pack requests, movement and Auto Farm for nine jobs at 844 × 390. Checked the three changed portraits, equipment and reloads there and in GM at 1180 × 820, including an older Hunter save. Adjusted carry angles after inspecting face overlap.
 
 Physical iPhone and iPad Safari tests remain for eight-direction hand alignment, accessories, pets, mounted transitions, long Auto Farm, memory, heat and frame pacing. Stop at 07C.8.
+
+# 07E.1 · Shared HD monster rendering foundation
+
+Started from clean main 4aeaf6f. Audited [36 existing IDs including six bosses](docs/MONSTER_ASSETS.md). Added map-scoped atlas loading, directional animation and runtime placement to BattleView. The registry stays empty until ART-019 arrives. No gameplay, save, player pack or GM job changes.
+
+314 tests passed including six new cases. Strict TypeScript and production and GM builds passed with the existing chunk warning. Local Vite Chromium touch emulation at 844 × 390 and GM mode at 1180 × 820 checked Beginner HD, a kill, Auto Farm targeting, Elder Treant windup and damage, travel, shared atlas and missing PNG fallback using an isolated fixture. Confirmed texture removal in town. Real pack alignment and physical iPhone and iPad Safari memory, heat and sustained Auto Farm remain pending. Stop at 07E.1.

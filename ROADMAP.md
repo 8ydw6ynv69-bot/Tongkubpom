@@ -70,3 +70,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07D.4 — Card & Crafting Review
 
 [Cards and Blacksmith crafting](docs/CARDS_CRAFTING.md) covers existing sockets and one all-career stone recipe with a Craftsman family discount. Physical Safari checks and economy review remain pending. Stop at 07D.4.
+
+## Phase 07E.1 — Shared HD monster rendering
+
+[Monster registry, map lifecycle and ART-019 handoff](docs/MONSTER_ASSETS.md) prepared for 30 non-boss IDs and six regional bosses. Hold artwork integration for actual packages and confirm unmatched IDs before registration. Physical Safari performance review remains pending.

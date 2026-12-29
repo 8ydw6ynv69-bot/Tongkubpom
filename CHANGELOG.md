@@ -1,3 +1,7 @@
+## 07E.1 · Shared HD monster rendering
+
+Added a [monster atlas and animation foundation](docs/MONSTER_ASSETS.md) with shared map textures and procedural fallback. Existing monsters retain their current appearance while ART-019 is in production.
+
 ## GM job controls
 
 Added เปลี่ยนอาชีพ and a reload confirmation. GM characters can switch jobs at any Base level on any map. Level controls now ignore pending job selections.

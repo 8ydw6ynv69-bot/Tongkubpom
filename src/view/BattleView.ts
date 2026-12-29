@@ -1,3 +1,5 @@
+import { monsterAssets } from './monsterAssets.ts'
+import { monsterPose, pose } from './monsterPose.ts'
 import { timedRecovery } from '../character/casting.ts'
 import { prototypeSkills } from '../simulation/skills.ts'
 import { groundShadow } from './shadow.ts'
@@ -28,11 +30,16 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
   const life = element('life')
   const attack = element('attack') as HTMLButtonElement
   const caption = attack.querySelector('span')!
+  const assets=monsterAssets(scene.textures)
+  scene.events.once('shutdown',assets.destroy)
+  const fallback=new Set<string>()
   const enemyImage = ({zone}:Combat["slots"][number])=>{
+    assets.request(zone.type)
+    if(!scene.textures.exists(zone.type))fallback.add(zone.type)
     monsterTexture(scene,zone.type)
     const rank=monsters[zone.type].rank
     const size=rank==='boss'?1.55:rank==='normal'?1:1.2
-    return {image:scene.add.image(0,0,zone.type).setOrigin(.5,50/56),
+    return {clock:monsterPose(),image:scene.add.image(0,0,zone.type).setOrigin(.5,50/56),
       shadow:groundShadow(scene,42*size),scale:size/3}
   }
   const enemies = slots.map(enemyImage)
@@ -132,13 +139,14 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
       }
       ring.lineStyle(4,0x69283b).strokeEllipse(x,y,48,20)
       ring.lineStyle(2,0xffec7a).strokeEllipse(x,y,48,20)
-      const top = y-51 + Math.sin(now*5)*2
-      marks.fillStyle(0x682241).fillTriangle(x-8,top-9,x+8,top-9,x,top+1)
-      marks.fillStyle(0xffdb4d).fillTriangle(x-6,top-8,x+6,top-8,x,top-1)
     }
     while(reactions.length<=slots.length)reactions.push(reaction())
     for (const event of fight.events) {
-      if(event.kind==='death')continue
+      if(event.kind==='death'){
+        const i=slots.findIndex(s=>s.unit.id===event.target)
+        if(enemies[i])enemies[i].clock.death=event.time
+        continue
+      }
       const victim=event.target===player.id ? -1 : slots.findIndex(s=>s.unit.id===event.target)
       const hit=event.target===player.id ? player : slots[victim]?.unit
       const source = event.source === player.id ? player : slots.find(s=>s.unit.id===event.source)?.unit
@@ -183,31 +191,53 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
     const view = scene.cameras.main.worldView
     for (let i=0;i<slots.length;i++) {
       const u = slots[i]!.unit
-      const {image,shadow,scale} = enemies[i] ??= enemyImage(slots[i]!)
-      const {x,y} = u.position
-      shadow.visible = image.visible = u.alive && x>=view.left-30 && x<=view.right+30 && y>=view.top-8 && y<=view.bottom+55
-      if (!image.visible) continue
-      const bob = Math.sin(i+now*(u.state==='idle'?3:11))
-      const lunge = u.impactAt===null ? 0 : Math.sin(Math.PI*(u.impactAt-now)/u.stats.impact)
       if(u.type==='player')continue
+      const {image,shadow,scale,clock} = enemies[i] ??= enemyImage(slots[i]!)
+      const {x,y} = u.position
+      const visual=assets.ready.get(u.type)
+      const pack=visual?.pack
+      const pad=pack?pack.size*pack.scale+(pack.lift??0)+10:90
+      shadow.visible = image.visible = (u.alive || !!visual && clock.death!==-Infinity) &&
+        x>=view.left-pad && x<=view.right+pad && y>=view.top-pad && y<=view.bottom+pad
+      if (!image.visible) continue
       const {rank}=monsters[u.type]
-      shadow.setPosition(x,y)
-      image.setTint(({boss:0xff7064,elite:0xffc953,rare:0x93abff,normal:0xffffff})[rank])
       const recoil=reactions[i+1]!
-      image.setPosition(x+recoil.x,y-lunge*4+recoil.y).setScale(scale,(1+bob*.04+lunge*.09)*scale)
+      shadow.setPosition(x,y)
+      if(visual){
+        if(!pose(image,visual,u,clock,now,now+i,low,recoil)){
+          shadow.visible=image.visible=false
+          clock.death=-Infinity
+          continue
+        }
+        const width=visual.pack.shadow
+        if(shadow.displayWidth!==width)shadow.setDisplaySize(width,width/3)
+        image.clearTint()
+      }else{
+        const bob = Math.sin(i+now*(u.state==='idle'?3:11))
+        const lunge = u.impactAt===null ? 0 : Math.sin(Math.PI*(u.impactAt-now)/u.stats.impact)
+        image.setTint(rank==='boss'?0xff7064:rank==='elite'?0xffc953:rank==='rare'?0x93abff:0xffffff)
+        image.setPosition(x+recoil.x,y-lunge*4+recoil.y).setScale(scale,(1+bob*.04+lunge*.09)*scale)
+        if (u.facing.includes('W')) image.flipX = true
+        else if (u.facing.includes('E')) image.flipX = false
+      }
+      if (image.depth!==y) image.setDepth(y)
+      image.alpha = recoil.alpha
+      if(!u.alive)continue
+      const bar=y-(pack?pack.foot[1]*pack.scale+(pack.lift??0)+8:48)
+      if(u===locked){
+        const top = bar-3 + Math.sin(now*5)*2
+        marks.fillStyle(0x682241).fillTriangle(x-8,top-9,x+8,top-9,x,top+1)
+        marks.fillStyle(0xffdb4d).fillTriangle(x-6,top-8,x+6,top-8,x,top-1)
+      }
       if(rank==='boss' && u.impactAt!==null){
         const r=u.stats.range
         marks.fillStyle(0xff432d,.2).fillCircle(x,y,r)
         marks.lineStyle(2,0xff5533).strokeCircle(x,y,r)
         marks.lineStyle(2,0xffdf8b).strokeCircle(x,y,r*(1-(u.impactAt-now)/u.stats.impact))
       }
-      if (image.depth!==y) image.setDepth(y)
-      if (u.facing.includes('W')) image.flipX = true
-      else if (u.facing.includes('E')) image.flipX = false
-      image.alpha = recoil.alpha
       if (u.hp<u.stats.maxHp || u===locked || u.target) {
-        marks.fillStyle(0x382638).fillRoundedRect(x-18,y-48,36,5,2)
-        marks.fillStyle(0xff6263).fillRect(x-17,y-47,34*u.hp/u.stats.maxHp,3)
+        marks.fillStyle(0x382638).fillRoundedRect(x-18,bar,36,5,2)
+        marks.fillStyle(0xff6263).fillRect(x-17,bar+1,34*u.hp/u.stats.maxHp,3)
       }
     }
   }
@@ -217,6 +247,9 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
       image.destroy()
       shadow.destroy()
     }
+    scene.events.off('shutdown',assets.destroy)
+    assets.destroy()
+    for(const key of fallback)scene.textures.remove(key)
     for (const n of numbers) n.text.destroy()
     for(const id of labels.keys())removeLabel(id)
     drops.destroy()
