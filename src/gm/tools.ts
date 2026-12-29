@@ -61,7 +61,7 @@ export function giveEquipment(bag:Inventory) {
 }
 
 export function spawnMonster(fight:Combat|undefined,type:Species) {
-  if(!fight || !Object.hasOwn(monsters,type) || fight.slots.length>=32)return false
+  if(!fight || !Object.hasOwn(monsters,type) || fight.slots.length>=(fight.player.field==='greenleaf_meadow'?48:32))return false
   const pos=fight.player.position
   const zone={type,x:Math.max(safeEdge+48,pos.x),y:pos.y,radius:64,count:1}
   const slot=fight.spawn(zone,0,fight.time,pos)

@@ -63,7 +63,7 @@ export function pose(image:Phaser.GameObjects.Image,visual:Visual,u:Actor,
   }
   const height=(pack.lift??0)+(low||!u.alive?0:motionHeight(pack.motion,moving,phase))
   let bounce=0,stretch=0
-  if(pack.id==='pipiyo' && u.alive && !low){
+  if(pack.id==='greenleaf_slime' && u.alive && !low){
     if(row===visual.idle[dir])bounce=2.3*Math.max(0,Math.sin(phase*4))**2
     stretch=hitAge<.16 ? -.18*Math.sin(Math.PI*hitAge/.16)
       : moving ? .08*Math.sin(phase*12) : .04*Math.sin(phase*4)+bounce*.02

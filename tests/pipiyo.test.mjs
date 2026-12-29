@@ -13,10 +13,10 @@ import {maps} from '../src/simulation/maps.ts'
 import {spawnMonster} from '../src/gm/tools.ts'
 import {defaults} from '../src/simulation/auto.ts'
 
-test('all 36 field IDs and the GM prototype use standard visible heights',()=>{
+test('all 36 field IDs including Pipiyo use standard visible heights',()=>{
   const ids=Object.values(roster).flat()
   assert.equal(new Set(ids).size,36)
-  assert.ok(!ids.includes('pipiyo') && !defaults.types.includes('pipiyo'))
+  assert.ok(ids.includes('greenleaf_slime') && defaults.types.includes('greenleaf_slime'))
   for(const list of Object.values(roster)){
     const ranges=[[35,45],[50,70],[75,90],[100,130],[80,100],list[5]==='abyss_dragon'?[200,300]:[130,180]]
     list.forEach((id,i)=>{
@@ -24,12 +24,12 @@ test('all 36 field IDs and the GM prototype use standard visible heights',()=>{
       assert.ok(h>=ranges[i][0] && h<=ranges[i][1],id)
     })
   }
-  assert.equal(Object.keys(monsters).length,37)
+  assert.equal(Object.keys(monsters).length,36)
   assert.ok(Math.abs(pipiyo.scale*130/playerHeight-.4)<.001)
 })
 test('shared renderer mirrors all clips and keeps hit motion out of the simulation',()=>{
   const v=compilePack(pipiyo),clock=monsterPose()
-  const u=actor('bird','pipiyo',Object.freeze({x:20,y:30}))
+  const u=actor('bird','greenleaf_slime',Object.freeze({x:20,y:30}))
   const image={texture:{},frame:{},setTexture(key,name){this.texture.key=key;this.frame.name=name},
     setFlipX(flip){this.flipX=flip;return this},setOrigin(){},setScale(x,y){this.scale=[x,y];return this},
     setPosition(x,y){this.xy=[x,y]}}
@@ -61,10 +61,10 @@ test('shared renderer mirrors all clips and keeps hit motion out of the simulati
 })
 test('GM spawn, scaled picking and opt-in Auto Farm',()=>{
   const fight=createCombat(createWalker(maps.greenleaf_meadow,{x:600,y:14}))
-  assert.ok(spawnMonster(fight,'pipiyo'))
+  assert.ok(spawnMonster(fight,'greenleaf_slime'))
   const u=fight.slots.at(-1).unit
   assert.equal(fight.pick(u.position,22),u)
-  assert.ok(fight.auto.start({...defaults,types:['pipiyo']},0))
+  assert.ok(fight.auto.start({...defaults,types:['greenleaf_slime']},0))
   assert.ok(fight.auto.eligible(u))
 })
 test('chirps share a cooldown even across different combat events',()=>{
@@ -72,8 +72,20 @@ test('chirps share a cooldown even across different combat events',()=>{
   instance.ctx={currentTime:1}
   const cues=[]
   instance.emit=id=>cues.push(id)
-  for(const event of ['attack','damage','idle'])instance.monster('pipiyo',event,2)
+  for(const event of ['attack','damage','idle'])instance.monster('greenleaf_slime',event,2)
   instance.ctx.currentTime=1.46
-  instance.monster('pipiyo','death',2)
+  instance.monster('greenleaf_slime','death',2)
   assert.deepEqual(cues,['chickenattack','chickendeath'])
+})
+
+import {validateSave} from '../src/persistence.ts'
+test('old prototype filters migrate without duplicating the original slime',()=>{
+  const auto=structuredClone(defaults)
+  auto.types.push('pipiyo')
+  auto.farm.exclude=['pipiyo']
+  auto.profiles=[{name:'test',settings:structuredClone(auto)}]
+  const save=validateSave({version:2,map:'greenleaf_meadow',position:{x:-320,y:14},zoom:1,auto})
+  assert.deepEqual(save.auto.types,defaults.types)
+  assert.deepEqual(save.auto.profiles[0].settings.farm.exclude,['greenleaf_slime'])
+  assert.ok(!Object.hasOwn(monsters,'pipiyo'))
 })

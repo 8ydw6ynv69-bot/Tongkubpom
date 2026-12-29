@@ -110,6 +110,12 @@ export function createSpawns(start=0,field:Field='greenleaf_meadow') {
     Object.assign(local[6]!,{x:970,y:263})
     Object.assign(local[8]!,{x:873,y:-234})
   }
+  // Additional clearings only in Greenleaf. Keep the original homes and special ranks.
+  if(field==='greenleaf_meadow'){
+    const extra=(type:Species,x:number,y:number):Zone=>({type,x,y,radius:70,count:4})
+    local.splice(6,0,extra(ids[0],-132,-48),extra(ids[0],-24,280),
+      extra(ids[1],180,275),extra(ids[1],280,-206),extra(ids[2],840,-54))
+  }
   for (const zone of local) for (let i=0;i<zone.count;i++) {
     const slot = spawn(zone,i,start)
     if (slot) slots.push(slot)
@@ -123,6 +129,10 @@ export function createSpawns(start=0,field:Field='greenleaf_meadow') {
     }
   }
 
+  let nextJoin=0
+  let attackers=0
+  let playerInHabitat=false
+  const meadow=field==='greenleaf_meadow'
   function think(s: Slot, player: Actor, now: number) {
     const {unit,zone,walker} = s
     const data = monsters[zone.type]
@@ -134,11 +144,20 @@ export function createSpawns(start=0,field:Field='greenleaf_meadow') {
       }
       return
     }
-    const available = player.alive && canStand(player.position,habitat) &&
+    const available = playerInHabitat &&
       distance(player.position,s.home) <= data.leash
     if (unit.target && (!available || distance(unit.position,s.home) > data.leash)) return homeward(s)
-    if (available && data.behavior === 'aggressive' && distance(unit.position,player.position) <= data.aggro)
-      unit.target = player.id
+    if (available && !unit.target) {
+      const sight=data.behavior==='aggressive' && distance(unit.position,player.position)<=data.aggro
+      // Leave the entrance gentle. Farther in, nearby common mobs can join a fight.
+      const assist=meadow && data.rank==='normal' && player.position.x>-120 &&
+        player.state==='attack' && player.target && player.target!==unit.id && distance(unit.position,player.position)<86
+      if((sight || assist) && (!meadow || (now>=nextJoin && attackers<3))){
+        unit.target=player.id
+        attackers++
+        nextJoin=now+.85
+      }
+    }
     if (unit.target) return
     if (!walker.destination) unit.state = 'idle'
     if (now < s.wanderAt) return
@@ -150,11 +169,15 @@ export function createSpawns(start=0,field:Field='greenleaf_meadow') {
   }
 
   function update(player: Actor, now: number, seconds: number) {
+    playerInHabitat=player.alive && canStand(player.position,habitat)
+    attackers=0
+    if(meadow)for(const s of slots)if(s.unit.alive && s.unit.target)attackers++
     for (const s of slots) {
       const u = s.unit
       if (!u.alive) {
         if (now+1e-9 >= s.respawnAt) {
-          const next = spawn(s.zone,0,now)
+          const common=meadow && monsters[s.zone.type].rank==='normal'
+          const next = spawn(s.zone,common?Math.random()*s.zone.count:0,now,common?player.position:undefined)
           if (next) Object.assign(s,next)
           else s.respawnAt = now+1
         }

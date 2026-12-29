@@ -64,7 +64,7 @@ export class GameAudio {
           audio.weapon(weapon,true)
         }else audio.play('hurt')
       }else if(e.kind==='death'&&!hero)audio.play('defeat')
-      if(enemy?.type==='pipiyo' && hero && e.kind==='impact' && !enemy.alive)continue
+      if(enemy?.type==='greenleaf_slime' && hero && e.kind==='impact' && !enemy.alive)continue
       if(enemy&&((hero&&e.kind!=='swing')||(!hero&&e.kind==='swing'))){
         audio.monster(enemy.type,e.kind==='death'?'death':hero?'damage':'attack',distance(enemy.position,player.position))
       }

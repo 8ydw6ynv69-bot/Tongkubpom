@@ -43,7 +43,7 @@ export function monsterTexture(scene: Phaser.Scene, kind: Species) {
       oval(side*(x+2),y+3,2.3,1,'#ff8978')
     }
   }
-  if(kind==='pipiyo'){
+  if(kind==='greenleaf_slime'){
     oval(0,-31,6,5,'#ec4444',2)
     oval(0,-15,15,15,white,2)
     oval(5,-19,2,3,ink)

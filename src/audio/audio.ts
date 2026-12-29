@@ -121,10 +121,10 @@ class AudioManager {
   }
   monster(id:string,event:Reaction,distance:number){
     // One shared chirp budget across all summoned birds and reactions.
-    if(id==='pipiyo' && this.ctx){
+    if(id==='greenleaf_slime' && this.ctx){
       const now=this.ctx.currentTime
-      if(now-(this.last.get('pipiyo')??-10)<.45)return
-      this.last.set('pipiyo',now)
+      if(now-(this.last.get('greenleaf_slime')??-10)<.45)return
+      this.last.set('greenleaf_slime',now)
     }
     this.emit(family(id)+event,event==='roar'?'reward':'monster',()=>creature(id,event),1/(1+distance/145))
   }

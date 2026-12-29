@@ -96,10 +96,8 @@ Budget decoded RGBA as width × height × 4 bytes per page. A full 2048² page c
 
 ## ART-024A · Pipiyo and Monster Scale Standard v1.0
 
-The six natural rosters contain 36 unique species and no chicken. Summon
-pipiyo from GM TEST in a field. It uses the tier-zero first profile and
-generic field drops for testing, outside natural spawns and default Auto
-Farm targets. The existing IDs, quests and drop tables are unchanged.
+The six natural rosters retain 36 unique IDs. Greenleaf now presents
+greenleaf_slime as Pipiyo HD using the original stats, quest and loot.
 
 Source supplied by owner, ART-024A_Pipiyo_Prototype.zip SHA-256
 7f1919944ea80ef5b6c4715274dae87ef11d0fc1eabc559f24d46485747318db.

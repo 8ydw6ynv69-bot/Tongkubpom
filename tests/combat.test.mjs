@@ -62,7 +62,7 @@ test('rapid input cannot bypass windup or cooldown and movement cancels pending 
   assert.equal(f.events.length,2)
 })
 
-test('each impact applies once, a kill clears the target and a fresh ID respawns five seconds later',()=>{
+test('each impact applies once, a kill clears the target and a fresh ID respawns after an independent delay',()=>{
   const {fight:f,s,hero}=setup({x:-188,y:68})
   engage(f,s)
   const old=s.unit
@@ -78,13 +78,13 @@ test('each impact applies once, a kill clears the target and a fresh ID respawns
   assert.equal(f.events.filter(e=>e.kind==='death').length,1)
   assert.equal(f.attacking,false)
   assert.equal(f.command({kind:'select',id:old.id}),false)
-  while(f.time<s.respawnAt-.02) f.update(1/60)
+  while(f.time+1/60<s.respawnAt-1e-9) f.update(1/60)
   assert.equal(s.unit,old)
   f.update(1/60)
   assert.notEqual(s.unit.id,old.id)
   assert.equal(s.unit.hp,120)
   assert.equal(hero.target,null)
-  assert.equal(f.slots.length,16)
+  assert.equal(f.slots.length,36)
 })
 
 test('rabbits retaliate after impact and their fatal strike prevents all further attacks',()=>{
@@ -172,7 +172,7 @@ test('invalid input cannot queue movement or consume time',()=>{
   assert.equal(hero.position,meadow.spawn)
 })
 
-for (const [species,delay] of [['horn_rabbit',8],['meadow_wolf',12]]) {
+for (const species of ['horn_rabbit','meadow_wolf']) {
   test(species+' cannot finish a pending swing after defeat and respawns on schedule',()=>{
     const location=setup().fight.slots.find(s=>s.unit.type===species).home
     const {fight:f,hero}=setup({x:location.x-17,y:location.y})
@@ -188,7 +188,7 @@ for (const [species,delay] of [['horn_rabbit',8],['meadow_wolf',12]]) {
     assert.equal(victim.impactAt,null)
     assert.equal(hero.hp,300)
     const death=f.events.find(e=>e.kind==='death')
-    assert.equal(s.respawnAt,death.time+delay)
+    const delay=s.respawnAt-death.time; assert.ok(delay>=3 && delay<=8)
     run(f,delay-.5)
     assert.equal(s.unit,victim)
     run(f,.3)

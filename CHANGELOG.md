@@ -244,3 +244,10 @@ Field-specific pathing, line of sight and loot checks isolate other maps.
 Add GM-summoned Pipiyo with five animated clips, mirrored directions,
 visual hit reactions, feathers and rate-limited chirps. Apply Monster Scale
 Standard v1.0 to all field rosters, bars, shadows and pointer targets.
+
+### Greenleaf GM density trial
+Pipiyo HD replaces the slime visual on greenleaf_slime. Retire the separate
+prototype and migrate saved farm filters. Greenleaf now has 33 common mobs
+and three special ranks. Common deaths roll separate 3–8 second timers.
+Stagger sight and assistance by 850 ms with three active attackers as the
+join threshold. Preserve direct retaliation and special respawn schedules.

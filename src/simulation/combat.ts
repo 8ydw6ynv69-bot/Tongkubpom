@@ -305,7 +305,9 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
         }
         const slot = spawns.slots.find(s=>s.unit===b)!
         stop(slot,'dead')
-        const delay=monsters[slot.zone.type].respawn
+        const data=monsters[slot.zone.type]
+        const delay=b.field==='greenleaf_meadow' && data.rank==='normal'
+          ? 3+Math.random()*5 : data.respawn
         slot.respawnAt = now+delay
         if(natural.has(slot))session.cooldowns.start('spawn:'+slot.zone.type,now,delay)
         if(player.target===b.id)cancel()

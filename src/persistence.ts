@@ -46,7 +46,22 @@ export function validateSave(value: unknown): Save {
   if(version===7 && (value as Save).mounts!==undefined)saved.mounts=new Mounts((value as Save).mounts).snapshot()
   if(version===7 && (value as Save).pets!==undefined)saved.pets=new Pets((value as Save).pets).snapshot()
   if(typeof characterId==='string' && characterId.length>0)saved.characterId=characterId
-  if(version>=2 && auto && validConfig(auto))saved.auto=copyConfig(auto)
+  if(version>=2 && auto && typeof auto==='object'){
+    // The GM prototype had its own ID. Preserve both active and named farm filters.
+    const config=structuredClone(auto)
+    function migrate(list:string[]){
+      if(!Array.isArray(list) || !list.includes('pipiyo'))return
+      const ids=new Set(list.map(id=>id==='pipiyo'?'greenleaf_slime':id))
+      list.splice(0,list.length,...ids)
+    }
+    migrate(config.types)
+    migrate(config.farm?.exclude)
+    if(Array.isArray(config.profiles))for(const profile of config.profiles){
+      migrate(profile?.settings?.types)
+      migrate(profile?.settings?.farm?.exclude)
+    }
+    if(validConfig(config))saved.auto=copyConfig(config)
+  }
   if(version>=5 && saved.progression) {
     const career=Job.restore(saved.progression.level,job)
     saved.job=career.snapshot()

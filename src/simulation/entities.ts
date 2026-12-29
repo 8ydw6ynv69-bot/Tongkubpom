@@ -13,7 +13,7 @@ export type { Species }
 export const monsters = {
   ...profiles,
   greenleaf_slime: { ...profiles.greenleaf_slime,
-    name: 'สไลม์กรีนลีฟ', level: 3, maxHp: 120, maxSp: 0, atk: 8, def: 5, aspd: 0.8,
+    name: 'ปิยะ HD', level: 3, maxHp: 120, maxSp: 0, atk: 8, def: 5, aspd: 0.8,
     range: 24, speed: 24, impact: 0.35, behavior: 'passive', respawn: 5, aggro: 0, leash: 90,
   },
   horn_rabbit: { ...profiles.horn_rabbit,

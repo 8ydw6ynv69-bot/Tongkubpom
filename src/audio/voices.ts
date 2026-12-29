@@ -39,14 +39,14 @@ export const motifs={
 export type Cue=keyof typeof effects|keyof typeof motifs
 const families={chicken:850,slime:475,rabbit:730,spirit:988,golem:108,dragon:72,beast:205}
 export function family(id:string){
-  return /chicken|pipiyo/.test(id)?'chicken':/slime|blob|ooze/.test(id)?'slime':/rabbit|hare|rat/.test(id)?'rabbit':
+  return /chicken|greenleaf_slime/.test(id)?'chicken':/slime|blob|ooze/.test(id)?'slime':/rabbit|hare|rat/.test(id)?'rabbit':
     /spirit|wisp|mote|bat/.test(id)?'spirit':/guardian|titan|treant/.test(id)?'golem':
     /dragon|drake/.test(id)?'dragon':'beast'
 }
 const reactions={idle:[1,1.18,.13],attack:[1.35,.65,.16],damage:[1.7,1,.09],death:[1.2,.34,.29],roar:[1.6,.48,.68]}
 export type Reaction=keyof typeof reactions
 export function creature(id:string,event:Reaction):Voice {
-  if(id==='pipiyo' && event!=='roar'){
+  if(id==='greenleaf_slime' && event!=='roar'){
     const chirps:Record<Exclude<Reaction,'roar'>,Voice>={
       idle:[1240,2120,.105,.026,2.03],attack:[1780,930,.115,.04,2.1],
       damage:[2070,1460,.085,.065,1.96],death:[1440,470,.29,.07,2.01],

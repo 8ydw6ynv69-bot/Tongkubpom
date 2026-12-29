@@ -14,7 +14,7 @@ import type { Fighter, Slot } from './spawns.ts'
 
 export const defaults = {
   supply:supplyDefaults,farm:farmDefaults,loot:false, mode: "basic" as "basic"|"smart", reserve:20, combo:true, skills:activeIds('beginner'),
-  radius:15, hp:30, types:(Object.keys(monsters) as Species[]).filter(t=>t!=='pipiyo' && monsters[t].rank!=='boss'),
+  radius:15, hp:30, types:(Object.keys(monsters) as Species[]).filter(t=>monsters[t].rank!=='boss'),
 }
 type Preset=typeof defaults
 export interface Profile {name:string,settings:Preset}

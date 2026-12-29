@@ -34,7 +34,7 @@ test('all bridges cross without warp, terrain blocks feet and ranged hits',()=>{
 test('all farming areas and boss have a walkable route home',()=>{
   const plan=createPlanner(world)
   const {slots}=createSpawns()
-  assert.equal(slots.length,16)
+  assert.equal(slots.length,36)
   for(const {home} of slots){
     let from=home
     const path=plan(home,world.spawn)

@@ -174,7 +174,7 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
         r.time=event.time
         r.angle=angle??0
         if(enemies[victim])enemies[victim].clock.hit=event.time
-        if(!low && hit.type==='pipiyo')scatter(hit.position.x,hit.position.y,event.time)
+        if(!low && hit.type==='greenleaf_slime')scatter(hit.position.x,hit.position.y,event.time)
       }
       const n = numbers[index++ % numbers.length]!
       n.y = hit.position.y - (hit.type==='player' ? 55 : monsterHeight(hit.type)+12)
