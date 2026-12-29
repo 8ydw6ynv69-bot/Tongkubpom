@@ -26,7 +26,7 @@ export interface Gear {
 }
 const sword={refine:'atk',slots:['mainHand'],classes:['beginner','warrior','knight'],weapon:'sword',hands:1} as const
 function starter(job:CareerId,weapon:string,refine:'atk'|'matk'='atk'):Gear {
-  return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'?2:1,
+  return {level:10,slots:['mainHand'],weapon,classes:[job],hands:weapon==='bow'||weapon==='slingshot'?2:1,
     refine,flat:refine==='atk'?{atk:10}:{matk:20}}
 }
 function mail(level:number):Gear{
@@ -41,7 +41,8 @@ export const gear:Partial<Record<ItemId,Gear>>={
   starter_throwing:starter('clown','throwing'),
   starter_cards:starter('clown','cards', 'matk'),
   starter_hammer:starter('craftsman','hammer'),
-  starter_bow:starter('hunter','bow'),
+  starter_slingshot:starter('hunter','slingshot'),
+  starter_bow:{...starter('archer','bow'),level:50},
   starter_pan:starter('cook','pan'),
   wooden_sword:{...sword,level:1,flat:{atk:5},visual:{part:'sword',scale:.88}},
   iron_sword:{...sword,level:5,flat:{atk:15},visual:{part:'sword',scale:1.1}},

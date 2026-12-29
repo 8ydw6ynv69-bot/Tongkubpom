@@ -15,7 +15,7 @@ export const minZoom = 0.8
 export const maxZoom = 2
 export const clampZoom = (value: number) => Math.max(minZoom, Math.min(maxZoom, value))
 const defaults = { version: 1, position: spawn, zoom: 1 }
-type Save = typeof defaults & { mounts?:MountSave, pets?:PetSave, journal?:Journal, map?: MapId, inventory?:ReturnType<Inventory['snapshot']>, job?:JobSave, characterId?:string, auto?:Config, attributes?:Attributes, progression?:ReturnType<Progression['snapshot']> }
+type Save = typeof defaults & { hunterWeapon?:2, mounts?:MountSave, pets?:PetSave, journal?:Journal, map?: MapId, inventory?:ReturnType<Inventory['snapshot']>, job?:JobSave, characterId?:string, auto?:Config, attributes?:Attributes, progression?:ReturnType<Progression['snapshot']> }
 export interface Settings {
   saved: Save
   write(value: Save, done?:(ok:boolean)=>void): void
@@ -53,7 +53,9 @@ export function validateSave(value: unknown): Save {
       const who=wearer(saved.progression.level,career.profile.id,saved.attributes??initial)
       const inventory=version===6 && data
         ? {gold:data.gold,slots:data.slots,readyAt:data.readyAt} : data
-      saved.inventory=Inventory.restore(inventory,Date.now(),who).snapshot()
+      const legacyHunter=version===7 && career.profile.id==='hunter' && (value as Save).hunterWeapon!==2
+      if(version===7 && career.profile.id==='hunter')saved.hunterWeapon=2
+      saved.inventory=Inventory.restore(inventory,Date.now(),who,legacyHunter).snapshot()
     }
     if(saved.auto)saved.auto.skills=saved.auto.skills.filter(id=>career.unlocked(id))
   }
@@ -64,7 +66,10 @@ export function validateSave(value: unknown): Save {
 export function characterSave(value:Save,auto:Config,progression:Progression,attributes:Attributes=initial,bag=Inventory.restore(value.inventory,Date.now(),wearer(progression.level,progression.job.profile.id,attributes))):Save {
   const settings=copyConfig(auto)
   settings.skills=settings.skills.filter(id=>progression.job.unlocked(id))
-  return {...value,version:7,inventory:bag.snapshot(),job:progression.job.snapshot(),attributes:{...attributes},map:value.map ?? 'silverhaven',auto:settings,progression:progression.snapshot()}
+  const saved:Save={...value,version:7,inventory:bag.snapshot(),job:progression.job.snapshot(),attributes:{...attributes},map:value.map ?? 'silverhaven',auto:settings,progression:progression.snapshot()}
+  if(progression.job.profile.id==='hunter')saved.hunterWeapon=2
+  else delete saved.hunterWeapon
+  return saved
 }
 
 // A failed, denied or blocked database must never prevent the game from starting.

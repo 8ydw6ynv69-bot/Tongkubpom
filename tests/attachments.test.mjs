@@ -7,7 +7,7 @@ const hands={right:{x:80,y:170},left:{x:110,y:170}}
 const weapon={sheet:'test',frame:'fixture',pivot:[10,20],supportPivot:{x:40,y:20},
   x:0,y:0,angle:0,depth:'front'}
 const held=id=>weaponFor({mainHand:{id}})
-for(const [profile,id,primary] of [['bow','starter_bow','left'],['gun','starter_gun','right'],
+for(const [profile,id,primary] of [['slingshot','starter_slingshot','left'],['bow','starter_bow','left'],['gun','starter_gun','right'],
   ['greatsword','wooden_sword','right']]){
   test(profile+' keeps anatomical contacts through reflection and profile lookup',()=>{
     const pack={weapons:{sword:'greatsword'}}

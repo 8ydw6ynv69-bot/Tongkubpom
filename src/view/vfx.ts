@@ -1,7 +1,7 @@
 import { castingProfile } from '../character/casting.ts'
 import type { SkillDefinition } from '../simulation/skills.ts'
 
-type Shape = 'charge'|'burst'|'ring'|'shield'|'dust'|'arrow'|'bullet'|'knife'|'card'|'bolt'|'arc'
+type Shape = 'charge'|'burst'|'ring'|'shield'|'dust'|'pellet'|'arrow'|'bullet'|'knife'|'card'|'bolt'|'arc'
 export interface Profile {
   shape:Shape
   color:number
@@ -30,6 +30,7 @@ export const vfx = {
   buff:profile('ring',0xffd56a,.42,1,'feet',5),
   guard:profile('shield',0x71dfff,.45,1,'body',4),
   dust:profile('dust',0xffefcc,.23,1,'feet',0,0,.38),
+  pellet:profile('pellet',0xb0bac3,.2,1,'launch'),
   arrow:profile('arrow',0xffdf9c,.2,1,'launch'),
   bullet:profile('bullet',0xffae40,.12,1,'launch'),
   knife:profile('knife',0xacfaff,.2,1,'launch'),
@@ -52,7 +53,7 @@ export function magicEffects(skill?:SkillDefinition,job?:string){
   return elements.get(skill?.element??'')??vfx
 }
 const shots:Partial<Record<string,Profile>> = {
-  bow:vfx.arrow, gun:vfx.bullet, throwing:vfx.knife, cards:vfx.card, staff:vfx.bolt, wand:vfx.bolt,
+  slingshot:vfx.pellet, bow:vfx.arrow, gun:vfx.bullet, throwing:vfx.knife, cards:vfx.card, staff:vfx.bolt, wand:vfx.bolt,
 }
 export function projectile(job:string,weapon?:string,skill?:SkillDefinition) {
   if(skill && skill.delivery!=='projectile')return

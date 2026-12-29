@@ -45,7 +45,7 @@ export function editSave(save:Settings['saved'],edit:Edit,n=1,classId?:string) {
   const record=job.snapshot()
   const tier=record.second??record
   tier.total=edit==='job'?cost(job.costs,n):Math.min(job.maximum,job.total+n)
-  return validateSave({...save,inventory,job:record})
+  return validateSave({...save,inventory,job:record,hunterWeapon:job.profile.id==='hunter'?2:undefined})
 }
 
 export function giveEquipment(bag:Inventory) {

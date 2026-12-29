@@ -17,7 +17,7 @@ test('weapon and support profiles override inherited sword templates',()=>{
 })
 
 test('ranged attacks use the equipped weapon and respect self and melee skills',()=>{
-  for(const [weapon,id] of Object.entries({bow:'arrow',gun:'bullet',throwing:'knife',cards:'card',staff:'bolt',wand:'bolt'}))
+  for(const [weapon,id] of Object.entries({slingshot:'pellet',bow:'arrow',gun:'bullet',throwing:'knife',cards:'card',staff:'bolt',wand:'bolt'}))
     assert.equal(projectile('',weapon),vfx[id])
   assert.equal(projectile('gambler','dagger'),vfx.card)
   assert.equal(projectile('priest','wand',prototypeSkills.get('mend')),undefined)
@@ -37,7 +37,7 @@ function fixture(low=false){
 
 test('flight follows the original actor until the attack deadline without applying hits',()=>{
   const {effects,calls,player,target}=fixture()
-  effects.show({kind:'swing',time:1},player,target,'hunter','bow')
+  effects.show({kind:'swing',time:1},player,target,'hunter','slingshot')
   player.impactAt=1.4
   calls.length=0
   effects.update(1.2,player,false,false)
@@ -171,17 +171,20 @@ test('confirmed support follows the recipient and stays bounded at both quality 
   }
 })
 
-test('Hunter skills release at the bow and cancel cleanly before release',()=>{
-  for(const id of ['aimed_shot','volley','pierce']){
+for(const [job,weapon,ids] of [
+  ['hunter','slingshot',['aimed_shot','volley','pierce']],
+  ['clown','throwing',['trick_shot','fan_throw']],
+])test(job+' skills use the release socket and cancel cleanly before release',()=>{
+  for(const id of ids){
     const {effects,calls,player,target}=fixture()
     const {impact}=prototypeSkills.get(id)
     const swing={kind:'swing',time:0,skill:id}
-    effects.show(swing,player,target,'hunter','bow')
+    effects.show(swing,player,target,job,weapon)
     effects.update(impact*.4,player,false,false)
     calls.length=0
     effects.update(impact*.7,player,false,true)
     assert.deepEqual(calls,[['clear']])
-    effects.show({...swing,time:1},player,target,'hunter','bow')
+    effects.show({...swing,time:1},player,target,job,weapon)
     effects.update(1+impact*.58,player,false,true,{x:-8,y:-25})
     assert.ok(calls.some(([op,x,y])=>op==='translateCanvas' && x===-8 && y===-3))
   }

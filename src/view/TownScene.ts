@@ -681,7 +681,7 @@ export class TownScene extends Phaser.Scene {
       const timed=timedRecovery(job)
       const timing=skill ?? (timed && !walking && basic?.impactAt===null?this.battle?.recovery:undefined)
       this.character.update(this.facing,walking && !riding ? 'walk' : 'idle',delta,
-        hdAction(basic,now,!!timing,job==='warrior'||timed?timing:undefined,releasing),job)
+        hdAction(basic,now,!!timing,job==='warrior'||timed?timing:undefined,releasing,job==='cook'),job)
     } else if (this.player instanceof Phaser.GameObjects.Image && (walking || wasWalking)) {
       if (walking) {
         this.facingBack = dy < -Math.abs(dx) * 0.414

@@ -166,6 +166,7 @@ function draw(g:Phaser.GameObjects.Graphics,s:Slot,t:number,low:boolean){
         .strokeTriangle(-13,-9,13,-9,0,15).lineBetween(-8,-4,8,-4)
       break
     case 'dust':g.fillCircle(-4,-5*t,2+2*t).fillCircle(3,-3*t,2);break
+    case 'pellet':g.fillCircle(0,0,3).fillStyle(0xffffff,alpha).fillCircle(-1,-1,1);break
     case 'arrow':g.lineBetween(-13,0,6,0).fillTriangle(10,0,3,-4,3,4).fillTriangle(-8,0,-14,-4,-14,4);break
     case 'bullet':g.fillTriangle(-17,0,1,-2,1,2).fillStyle(0xfffeed,alpha).fillCircle(2,0,2);break
     case 'knife':g.fillTriangle(10,0,-3,-4,-3,4).lineBetween(-4,0,-10,0).lineBetween(-4,-5,-4,5);break

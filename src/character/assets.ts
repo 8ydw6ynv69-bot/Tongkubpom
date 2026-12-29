@@ -5,7 +5,7 @@ import type { Facing, State } from './manifest.ts'
 
 export const attacks = {
   sword:'slash', dagger:'slash', dual_daggers:'paired', hammer:'heavy', pan:'heavy',
-  staff:'cast', wand:'cast', cards:'throw', throwing:'throw', bow:'draw', gun:'fire',
+  staff:'cast', wand:'cast', cards:'throw', throwing:'throw', slingshot:'draw', bow:'draw', gun:'fire',
 } as const
 
 type Motion = State | 'skill' | 'punch' | typeof attacks[keyof typeof attacks]
@@ -27,7 +27,7 @@ const both = {primary:'right',support:'left',aimAtSupport:true} as const
 export const profiles:Record<Family|'greatsword',Profile>={
   sword:right, greatsword:both, dagger:right, dual_daggers:right,
   hammer:right, pan:right, staff:right, wand:right, throwing:right, cards:right,
-  bow:{primary:'left',support:'right'}, gun:both,
+  slingshot:{primary:'left',support:'right'}, bow:{primary:'left',support:'right'}, gun:both,
 }
 
 export interface Grip {
@@ -50,6 +50,7 @@ export interface Attachment extends Grip {
 export interface Cell {
   sheet:string
   frame:string
+  release?:readonly number[]
   grip?:Grip
   weapon?:Attachment & {profile:keyof typeof profiles}
   hands?:Partial<Record<'left'|'right',Point>>
@@ -145,7 +146,7 @@ export function bodyCell(pack:BodyPack, facing:Facing, state:State, frame:number
   const south=pack.clips.idle?.S?.[0]
   if(south && available(south))return south
   // Keep a same-body stance even if the entire locomotion page failed.
-  for(const motion of ['punch','walk','slash','cast','heavy','draw'] as const){
+  for(const motion of ['punch','walk','slash','cast','heavy','draw','throw'] as const){
     const stance=pack.clips[motion]?.[facing]?.[0]
     if(stance && available(stance))return stance
   }
@@ -159,7 +160,7 @@ export function bodyCell(pack:BodyPack, facing:Facing, state:State, frame:number
 }
 
 // Both manual and AUTO set the same impact and next-swing deadlines (seconds).
-export function hdAction(player:Actor|undefined, now:number, skill:boolean, execution?:{start:number,impact:number,end:number}, casting=false):Action {
+export function hdAction(player:Actor|undefined, now:number, skill:boolean, execution?:{start:number,impact:number,end:number}, casting=false,meleeImpact=false):Action {
   if (!player) return 'locomotion'
   if (!player.alive) return 'idle'
   if (skill && execution) {
@@ -172,6 +173,7 @@ export function hdAction(player:Actor|undefined, now:number, skill:boolean, exec
   const {impactAt,readyAt,stats} = player
   if (impactAt !== null) {
     if(casting)return castFrame(stats.impact+now-impactAt,stats.impact,.15)
+    if(meleeImpact)return stats.impact+now-impactAt < stats.impact*.45 ? 0 : 1
     const remaining = (impactAt-now)/stats.impact
     return remaining > .6 ? 0 : remaining > .2 ? 1 : 2
   }

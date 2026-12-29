@@ -15,7 +15,7 @@ interface Definition {
   recovery?:{resource:'hp'|'sp',amount:number}
 }
 export type ItemId = typeof armor[number]| CardId|'grade_stone'|'protection_scroll'|'refinement_stone'|'slime_jelly'|'rabbit_horn'|'wolf_fang'|'small_hp'|'small_sp'|
-  'starter_dual_daggers'|'starter_dagger'|'starter_gun'|'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_bow'|'starter_pan'|
+  'starter_dual_daggers'|'starter_dagger'|'starter_gun'|'starter_staff'|'starter_wand'|'starter_throwing'|'starter_cards'|'starter_hammer'|'starter_slingshot'|'starter_bow'|'starter_pan'|
   'night_bat_wings'|'spirit_fox_tail'|'shadow_ninja_necklace'|'wooden_sword'|'iron_sword'|'leather_armor'|'silver_ring'
 export const items:Record<ItemId,Definition>={
   slime_card:{name:cards.slime_card.name,category:'card',rarity:'Rare'},
@@ -37,7 +37,8 @@ export const items:Record<ItemId,Definition>={
   starter_throwing:{name:'Throwing Knives',category:'equipment',rarity:'Common'},
   starter_cards:{name:'Trick Cards',category:'equipment',rarity:'Common'},
   starter_hammer:{name:'Forge Hammer',category:'equipment',rarity:'Common'},
-  starter_bow:{name:'Short Bow',category:'equipment',rarity:'Common'},
+  starter_slingshot:{name:'Hunter Slingshot',category:'equipment',rarity:'Common'},
+  starter_bow:{name:'Archer Short Bow',category:'equipment',rarity:'Common'},
   starter_pan:{name:'Iron Pan',category:'equipment',rarity:'Common'},
   wooden_sword:{name:'Wooden Sword',category:'equipment',rarity:'Common'},
   iron_sword:{name:'Iron Sword',category:'equipment',rarity:'Common'},
@@ -228,7 +229,7 @@ export class Inventory {
     return data
   }
 
-  static restore(data?:InventorySave,now=Date.now(),who?:Wearer){
+  static restore(data?:InventorySave,now=Date.now(),who?:Wearer,migrateHunter=false){
     const bag=new Inventory()
     if(!data)return bag
     bag.hideAccessory=data.hideAccessory===true
@@ -240,6 +241,8 @@ export class Inventory {
       const equip=items[s.id].category==='equipment'
       if(!fromGear && typeof s.locked!=='boolean')return
       const entry:Slot={id:s.id,quantity:s.quantity,locked:s.locked===true}
+      // Only on save import, before checking class eligibility. Keep the instance and upgrades.
+      if(migrateHunter && who?.classId==='hunter' && entry.id==='starter_bow')entry.id='starter_slingshot'
       if(equip){
         if(!fromGear && (s.quantity!==1 || !validInstance(s.instance)))return
         if(typeof s.instance==='string' && seen.has(s.instance))return
