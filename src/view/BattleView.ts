@@ -1,3 +1,4 @@
+import {monsterHeight} from '../simulation/monsterScale.ts'
 import { monsterAssets } from './monsterAssets.ts'
 import { monsterPose, pose } from './monsterPose.ts'
 import { timedRecovery } from '../character/casting.ts'
@@ -37,12 +38,20 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
     assets.request(zone.type)
     if(!scene.textures.exists(zone.type))fallback.add(zone.type)
     monsterTexture(scene,zone.type)
-    const rank=monsters[zone.type].rank
-    const size=rank==='boss'?1.55:rank==='normal'?1:1.2
+    const height=monsterHeight(zone.type)
+    const pixels={greenleaf_slime:37,horn_rabbit:49,meadow_wolf:42}[monsters[zone.type].shape]
     return {clock:monsterPose(),image:scene.add.image(0,0,zone.type).setOrigin(.5,50/56),
-      shadow:groundShadow(scene,42*size),scale:size/3}
+      shadow:groundShadow(scene,height*1.08),scale:height/(3*pixels),height}
   }
   const enemies = slots.map(enemyImage)
+  const feathers=Array.from({length:16},()=>({x:0,y:0,start:-Infinity,dx:0,dy:0}))
+  let featherIndex=0
+  function scatter(x:number,y:number,start:number){
+    for(const dx of [-22,-11,13,24]){
+      const feather=feathers[featherIndex++%feathers.length]!
+      Object.assign(feather,{x,y:y-10,start,dx,dy:Math.abs(dx)*.5+8})
+    }
+  }
   const marks = scene.add.graphics().setDepth(510)
   const labels=new Map<number,{source:unknown,lines:Phaser.GameObjects.Text[]}>()
   function removeLabel(id:number){
@@ -137,8 +146,9 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
         shownLife = locked.hp
         meter(life,shownLife,locked.stats.maxHp)
       }
-      ring.lineStyle(4,0x69283b).strokeEllipse(x,y,48,20)
-      ring.lineStyle(2,0xffec7a).strokeEllipse(x,y,48,20)
+      const diameter=monsterHeight(locked.type)*1.28
+      ring.lineStyle(4,0x69283b).strokeEllipse(x,y,diameter,diameter*.4)
+      ring.lineStyle(2,0xffec7a).strokeEllipse(x,y,diameter,diameter*.4)
     }
     while(reactions.length<=slots.length)reactions.push(reaction())
     for (const event of fight.events) {
@@ -163,9 +173,11 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
         const r=reactions[victim+1]!
         r.time=event.time
         r.angle=angle??0
+        if(enemies[victim])enemies[victim].clock.hit=event.time
+        if(!low && hit.type==='pipiyo')scatter(hit.position.x,hit.position.y,event.time)
       }
       const n = numbers[index++ % numbers.length]!
-      n.y = hit.position.y - (hit===player ? 55 : 42)
+      n.y = hit.position.y - (hit.type==='player' ? 55 : monsterHeight(hit.type)+12)
       n.start = event.time
       n.text.setText(event.support ? (event.support==='HP'?'+'+event.amount:event.support) : (event.critical?'CRITICAL!\n':'')+'-'+event.amount)
         .setAlign('center').setScale(event.critical ? 1.12 : 1)
@@ -173,6 +185,14 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
         .setColor(event.support?'#84ffad':hit===player?'#ff867a':event.critical?'#ffa140':'#fff099')
     }
     fight.events.length = 0
+    for(const f of feathers){
+      const t=(now-f.start)/.58
+      if(t<0 || t>=1)continue
+      const x=f.x+f.dx*t+2*Math.sin(t*9),y=f.y-f.dy*4*t*(1-t)+9*t
+      const dx=Math.cos(t*7)*3,dy=Math.sin(t*7)*3
+      marks.fillStyle(0xfff6d9,1-t).fillTriangle(x-dx,y-dy,x+dx,y+dy,x-dy,y+dx)
+      marks.lineStyle(1,0xffde9d,1-t).lineBetween(x-dx,y-dy,x+dx,y+dy)
+    }
     for (const n of numbers) {
       if (!n.text.visible) continue
       const age = now-n.start
@@ -192,11 +212,11 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
     for (let i=0;i<slots.length;i++) {
       const u = slots[i]!.unit
       if(u.type==='player')continue
-      const {image,shadow,scale,clock} = enemies[i] ??= enemyImage(slots[i]!)
+      const {image,shadow,scale,clock,height} = enemies[i] ??= enemyImage(slots[i]!)
       const {x,y} = u.position
       const visual=assets.ready.get(u.type)
       const pack=visual?.pack
-      const pad=pack?pack.size*pack.scale+(pack.lift??0)+10:90
+      const pad=pack?pack.size*pack.scale+(pack.lift??0)+10:height*1.5+10
       shadow.visible = image.visible = (u.alive || !!visual && clock.death!==-Infinity) &&
         x>=view.left-pad && x<=view.right+pad && y>=view.top-pad && y<=view.bottom+pad
       if (!image.visible) continue
@@ -223,7 +243,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
       if (image.depth!==y) image.setDepth(y)
       image.alpha = recoil.alpha
       if(!u.alive)continue
-      const bar=y-(pack?pack.foot[1]*pack.scale+(pack.lift??0)+8:48)
+      const bar=y-height-(pack?.lift??0)-12
+      const width=Math.max(24,height*1.04)
       if(u===locked){
         const top = bar-3 + Math.sin(now*5)*2
         marks.fillStyle(0x682241).fillTriangle(x-8,top-9,x+8,top-9,x,top+1)
@@ -236,8 +257,8 @@ export function battleView(scene: Phaser.Scene, fight: Combat, low:boolean) {
         marks.lineStyle(2,0xffdf8b).strokeCircle(x,y,r*(1-(u.impactAt-now)/u.stats.impact))
       }
       if (u.hp<u.stats.maxHp || u===locked || u.target) {
-        marks.fillStyle(0x382638).fillRoundedRect(x-18,bar,36,5,2)
-        marks.fillStyle(0xff6263).fillRect(x-17,bar+1,34*u.hp/u.stats.maxHp,3)
+        marks.fillStyle(0x382638).fillRoundedRect(x-width/2,bar,width,5,2)
+        marks.fillStyle(0xff6263).fillRect(x-width/2+1,bar+1,(width-2)*u.hp/u.stats.maxHp,3)
       }
     }
   }

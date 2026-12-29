@@ -1,3 +1,4 @@
+import {monsterHeight} from './monsterScale.ts'
 import { attackProfile } from './status.ts'
 import {choose} from './farm.ts'
 import {gear} from './equipment.ts'
@@ -265,12 +266,14 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
 
   function pick(point:Point, radius:number) {
     let best: Actor | undefined
+    let nearest=Infinity
     for (const {unit} of spawns.slots) {
-      if (!unit.alive) continue
-      const d = Math.hypot(point.x-unit.position.x,point.y-unit.position.y+14)
-      if (d<=radius) {
+      if (!unit.alive || unit.type==='player') continue
+      const height=monsterHeight(unit.type)
+      const d=Math.hypot(point.x-unit.position.x,point.y-unit.position.y+height/2)
+      if (d<=Math.max(radius,height*.56) && d<nearest) {
         best = unit
-        radius = d
+        nearest = d
       }
     }
     return best

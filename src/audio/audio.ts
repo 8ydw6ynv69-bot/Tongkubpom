@@ -120,6 +120,12 @@ class AudioManager {
     if(!hit && ['hunter','mage','clown'].includes(id))this.play('flight')
   }
   monster(id:string,event:Reaction,distance:number){
+    // One shared chirp budget across all summoned birds and reactions.
+    if(id==='pipiyo' && this.ctx){
+      const now=this.ctx.currentTime
+      if(now-(this.last.get('pipiyo')??-10)<.45)return
+      this.last.set('pipiyo',now)
+    }
     this.emit(family(id)+event,event==='roar'?'reward':'monster',()=>creature(id,event),1/(1+distance/145))
   }
   private emit(id:string,group:string,sound:()=>Parameters<typeof render>[1],volume=1){

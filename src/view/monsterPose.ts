@@ -22,7 +22,7 @@ export function releasePoint(visual:Visual,dir:Actor['facing'],at:Point){
 }
 
 export function monsterPose(){
-  return {impact:-Infinity,death:-Infinity}
+  return {hit:-Infinity,impact:-Infinity,death:-Infinity}
 }
 
 export function pose(image:Phaser.GameObjects.Image,visual:Visual,u:Actor,
@@ -48,6 +48,12 @@ export function pose(image:Phaser.GameObjects.Image,visual:Visual,u:Actor,
       index=Math.max(0,frame)
     }
   }
+  const hitAge=now-clock.hit
+  if(u.alive && visual.hit && hitAge>=0){
+    const hit=visual.hit[dir]
+    const frame=Math.floor(hitAge*hit.fps)
+    if(frame<hit.frames.length){row=hit;index=frame}
+  }
   const {key,name}=row.frames[index]!
   const changed=image.texture.key!==key || image.frame.name!==name
   if(changed)image.setTexture(key,name)
@@ -56,6 +62,13 @@ export function pose(image:Phaser.GameObjects.Image,visual:Visual,u:Actor,
     image.setFlipX(row.flip).setOrigin(row.flip?1-fx/pack.size:fx/pack.size,fy/pack.size)
   }
   const height=(pack.lift??0)+(low||!u.alive?0:motionHeight(pack.motion,moving,phase))
-  image.setScale(pack.scale).setPosition(u.position.x+recoil.x,u.position.y+recoil.y-height)
+  let bounce=0,stretch=0
+  if(pack.id==='pipiyo' && u.alive && !low){
+    if(row===visual.idle[dir])bounce=2.3*Math.max(0,Math.sin(phase*4))**2
+    stretch=hitAge<.16 ? -.18*Math.sin(Math.PI*hitAge/.16)
+      : moving ? .08*Math.sin(phase*12) : .04*Math.sin(phase*4)+bounce*.02
+  }
+  image.setScale(pack.scale*(1-stretch),pack.scale*(1+stretch))
+    .setPosition(u.position.x+recoil.x,u.position.y+recoil.y-height-bounce)
   return true
 }

@@ -93,3 +93,25 @@ Use the exported `MonsterPack` type in `src/view/monsterAssets.ts`. Import compa
 ## Mobile acceptance
 
 Budget decoded RGBA as width × height × 4 bytes per page. A full 2048² page costs 16 MiB before extra browser copies. Sum all six packs, active player pages and scene buffers on each field. Prefer tightly packed pages and reviewed death reuse. Measure on physical iPhone and iPad Safari with normal and reduced effects, rapid travel and backgrounding, repeated boss kills, Auto Farm, accessories, pet and mount changes. Check directional contact, feet, release sockets, shadows, HP labels, memory after return, heat and sustained frame pacing. No real ART-019 budget has been measured.
+
+## ART-024A · Pipiyo and Monster Scale Standard v1.0
+
+The six natural rosters contain 36 unique species and no chicken. Summon
+pipiyo from GM TEST in a field. It uses the tier-zero first profile and
+generic field drops for testing, outside natural spawns and default Auto
+Farm targets. The existing IDs, quests and drop tables are unchanged.
+
+Source supplied by owner, ART-024A_Pipiyo_Prototype.zip SHA-256
+7f1919944ea80ef5b6c4715274dae87ef11d0fc1eabc559f24d46485747318db.
+Run python art/024a/clean.py PATH_TO_EXTRACTED_ZIP with Pillow, NumPy and
+SciPy. The 24 untrimmed cells share one 1536×1024 PNG (6 MiB decoded).
+One three-quarter family approximates N and S. West facings mirror east.
+Attack contact uses the low peck at frame 3. Chirps use original Web Audio
+sweeps with a shared 450 ms budget. Feather count is capped at 16.
+
+Use the 224 px idle beginner at 0.218 as the reference. The three common
+slots are small (40%), normal (60%) and large (82%). Rare uses 90% and
+elite 115%. Regional bosses use mini boss (155%) except the final Abyss
+Dragon, assigned world boss (235%). These are visual roles only. Runtime
+selection retains a minimum touch radius. New packs should measure the
+opaque idle body and divide monsterHeight(id) by that source height.

@@ -9,7 +9,7 @@ export const roster={
   frostpeak_mountains:['snow_wisp','ice_hare','rime_wolf','elite_rime_wolf','rare_ice_hare','glacier_titan'],
   dragons_abyss:['ash_spirit','ember_imp','lava_drake','elite_lava_drake','rare_ember_imp','abyss_dragon'],
 } as const satisfies Record<Field,readonly string[]>
-export type Species=typeof roster[Field][number]
+export type Species=typeof roster[Field][number]|'pipiyo'
 export const armor=['leather_armor','bark_mail','quartz_mail','sun_mail','frost_mail','dragon_mail'] as const
 export const ranks=['normal','normal','normal','elite','rare','boss'] as const
 export const shapes=['greenleaf_slime','horn_rabbit','meadow_wolf','meadow_wolf','horn_rabbit','meadow_wolf'] as const
@@ -31,3 +31,5 @@ function profile(id:Species,tier:number,index:number){
 }
 export const profiles={} as Record<Species,ReturnType<typeof profile>>
 Object.values(roster).forEach((ids,tier)=>ids.forEach((id,i)=>profiles[id]=profile(id,tier,i)))
+// Summoned by GM only. No changes to population or quest IDs.
+profiles.pipiyo=profile('pipiyo',0,0)

@@ -239,3 +239,8 @@ Greenleaf HD adds three crossings, connected farming loops, cliffs, ruins,
 cave, camp and a boss grove. Whisperwood travel now uses the far east road.
 Blocked Greenleaf saves return to the entrance with progression preserved.
 Field-specific pathing, line of sight and loot checks isolate other maps.
+
+### ART-024A · GM preview
+Add GM-summoned Pipiyo with five animated clips, mirrored directions,
+visual hit reactions, feathers and rate-limited chirps. Apply Monster Scale
+Standard v1.0 to all field rosters, bars, shadows and pointer targets.

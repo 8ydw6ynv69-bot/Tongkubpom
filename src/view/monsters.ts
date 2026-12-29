@@ -43,7 +43,13 @@ export function monsterTexture(scene: Phaser.Scene, kind: Species) {
       oval(side*(x+2),y+3,2.3,1,'#ff8978')
     }
   }
-  if (monsters[kind].shape === 'greenleaf_slime') {
+  if(kind==='pipiyo'){
+    oval(0,-31,6,5,'#ec4444',2)
+    oval(0,-15,15,15,white,2)
+    oval(5,-19,2,3,ink)
+    shape('M11 -17 L19 -14 L11 -12Z','#ffb733',1)
+    oval(-8,-12,6,4,'#ffe6c5',1)
+  } else if (monsters[kind].shape === 'greenleaf_slime') {
     shape('M-1 -22 Q-10 -23 -11 -32 Q0 -32 1 -25 Q4 -36 13 -34 Q10 -23 1 -22Z','#387e42')
     shape('M0 -24 Q-6 -30 -10 -31 Q-2 -33 0 -24 M2 -25 Q5 -34 12 -33Z','#cbef54',0)
     shape('M0 -25 C10 -25 19 -15 18 -7 C17 4 -17 4 -18 -7 C-19 -15 -10 -25 0 -25Z',

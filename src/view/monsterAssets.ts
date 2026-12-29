@@ -1,3 +1,4 @@
+import {pipiyo} from './pipiyo.ts'
 import type Phaser from 'phaser'
 import { monsters, type Species } from '../simulation/entities.ts'
 import { directions, type Facing } from '../simulation/facing.ts'
@@ -25,6 +26,7 @@ export interface MonsterPack {
   shadow: number
   lift?: number
   motion: 'walk'|'bounce'|'fly'|'hover'|'crawl'
+  hit?: Clip
   idle: Clip
   move: Clip
   attack: Clip & {contact:number}
@@ -81,7 +83,7 @@ export function compilePack(pack:MonsterPack) {
   const attack=compile(pack.attack)
   const contact=pack.attack.contact
   check(Number.isInteger(contact) && contact>=0 && directions.every(d=>contact<attack[d].frames.length))
-  return {pack,pages,attack,idle:compile(pack.idle),move:compile(pack.move),death:compile(pack.death,pack.death.reuse)}
+  return {pack,pages,attack,hit:pack.hit && compile(pack.hit),idle:compile(pack.idle),move:compile(pack.move),death:compile(pack.death,pack.death.reuse)}
 }
 export type Visual=ReturnType<typeof compilePack>
 
@@ -100,7 +102,7 @@ export function registry(packs:readonly MonsterPack[],onError?:(id:Species)=>voi
 }
 
 // Register only reviewed, shipped packs here.
-const registered=registry([],id=>console.warn('Invalid monster metadata',id))
+const registered=registry([pipiyo],id=>console.warn('Invalid monster metadata',id))
 
 export async function decode(url:string,signal:AbortSignal){
   const response=await fetch(url,{signal})
