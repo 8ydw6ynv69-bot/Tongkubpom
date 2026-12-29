@@ -70,3 +70,16 @@ The simulation tests feet directly against the two permitted regions, inclusive 
 | Dragon's Abyss | basalt, lava fissures | charred trunk, slag, ember strip |
 
 For these five fields, paint the final color into the replacement tile/overlay with the existing field tint in mind. Test every shared tree base, including paired bases, before approval. Verify zoom, silhouettes behind crowns, mount clearance and sustained travel on physical iPhone and iPad.
+
+## ART-022E · Greenleaf HD (supersedes pilot)
+
+Owner-supplied ART-022 Greenleaf Meadow source package, approved concept A.
+Run python art/022e/pack.py /path/to/source with Pillow. B supplies grass
+and sand, D supplies water, crossings, flora and landmarks. C duplicates
+these motifs. The packer remaps alpha, isolates silhouettes and checks both
+mirrored tile axes. Phaser Canvas uses two transparent pixels inside sprite
+frames and two outside instead of extrusion because tiles are sampled from
+the interior and sprites use alpha. Only the active field retains the 1536×818
+WebP page and a 1960×1208 ground canvas (about 13.8 MiB raw combined before
+browser overhead). The ground is painted once per decode. Scenery is culled
+per camera and sorted at its base. Mobile Safari memory still needs device QA.

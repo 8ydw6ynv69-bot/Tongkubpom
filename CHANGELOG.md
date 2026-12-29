@@ -233,3 +233,9 @@ Added original procedural meadow and canopy art, soft tree shadows, monster cano
 ## 07F.3 · World atmosphere
 
 Added fountain ripples, foliage movement, meadow butterflies, forest leaves, crystal motes, drifting sand, snow and embers. Ambient effects respect low graphics and reduced motion at map entry.
+
+### ART-022E · GM preview
+Greenleaf HD adds three crossings, connected farming loops, cliffs, ruins,
+cave, camp and a boss grove. Whisperwood travel now uses the far east road.
+Blocked Greenleaf saves return to the entrance with progression preserved.
+Field-specific pathing, line of sight and loot checks isolate other maps.

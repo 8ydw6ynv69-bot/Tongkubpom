@@ -79,6 +79,7 @@ export function createCombat(walker: ReturnType<typeof createWalker>, options:Op
     }
   }
   const player = session.player
+  player.field=options.field??'greenleaf_meadow'
   player.position = walker.position
   const hero: Fighter = {unit:player,walker,planAt:0}
   const events: CombatEvent[] = []

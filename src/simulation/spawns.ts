@@ -16,12 +16,14 @@ export const zones = [
 interface Zone extends Point { type: Species; radius: number; count: number }
 export const aiInterval = 0.2
 const idle = { x:0, y:0 }
-const meadow = maps.greenleaf_meadow
 // The protected entrance is outside the monster navigation graph.
-export const habitat: World = {
-  bounds: {...meadow.bounds, x:safeEdge, width:meadow.bounds.x+meadow.bounds.width-safeEdge},
-  obstacles: meadow.obstacles,
+function habitatFor({bounds,obstacles}:World):World {
+  return {
+    bounds: {...bounds,x:safeEdge,width:bounds.x+bounds.width-safeEdge},
+    obstacles,
+  }
 }
+export const habitat=habitatFor(maps.greenleaf_meadow)
 
 export interface Fighter {
   unit: Actor
@@ -55,7 +57,7 @@ export function step(f: Fighter, seconds: number, input = idle) {
 export function reachable(a: Actor,b: Actor,range=a.stats.range) {
   return a.alive && b.alive && a.faction !== b.faction &&
     a.position.x > safeEdge && b.position.x > safeEdge &&
-    distance(a.position,b.position) <= range && clearSegment(a.position,b.position,meadow)
+    distance(a.position,b.position) <= range && clearSegment(a.position,b.position,maps[a.field??b.field??'greenleaf_meadow'])
 }
 
 // Both factions follow a snapshot of a moving goal. Only refresh a stale route.
@@ -79,6 +81,7 @@ let generation = 0
 export function createSpawns(start=0,field:Field='greenleaf_meadow') {
   const prefix = ++generation
   const slots: Slot[] = []
+  const habitat=habitatFor(maps[field])
   const plan = createPlanner(habitat)
   let serial = 0
   function spawn(zone: Zone, index: number, now: number, avoid?:Point): Slot | undefined {
@@ -90,6 +93,7 @@ export function createSpawns(start=0,field:Field='greenleaf_meadow') {
       if (avoid && distance(home,avoid)<24) continue
       if (!canStand(home,habitat) || slots.some(s=>s.unit.alive && distance(s.unit.position,home)<24)) continue
       const unit = actor(`mob-${prefix}-${++serial}`,zone.type,home)
+      unit.field=field
       return { unit, zone, home, walker:createWalker(habitat,home,unit.stats.speed,plan),
         thinkAt:now, wanderAt:now+2+serial%5, respawnAt:0, planAt:0 }
     }
@@ -101,6 +105,11 @@ export function createSpawns(start=0,field:Field='greenleaf_meadow') {
     {type:ids[4],x:-110,y:220,radius:32,count:1},
     {type:ids[5],x:260,y:-195,radius:30,count:1},
   )
+  if(field==='greenleaf_meadow'){
+    Object.assign(local[5]!,{x:740,y:64})
+    Object.assign(local[6]!,{x:970,y:263})
+    Object.assign(local[8]!,{x:873,y:-234})
+  }
   for (const zone of local) for (let i=0;i<zone.count;i++) {
     const slot = spawn(zone,i,start)
     if (slot) slots.push(slot)

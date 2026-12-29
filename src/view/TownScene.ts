@@ -38,8 +38,9 @@ import { origin, town as townLayout, type Kind } from '../simulation/town.ts'
 import { Pixels } from './pixels.ts'
 import { atmosphere } from './atmosphere.ts'
 import { environment } from './environment.ts'
-import { greenleaf, crown } from './greenleaf.ts'
-import { markers, paintMeadow, paintPortal } from './ground.ts'
+import { meadowHD, meadowCanvas } from './meadowHD.ts'
+import { crown } from './greenleaf.ts'
+import { paintMeadow, paintPortal } from './ground.ts'
 import { frames, paintProp } from './props.ts'
 import { paintHero } from './hero.ts'
 
@@ -166,9 +167,10 @@ export class TownScene extends Phaser.Scene {
     const tree = this.textures.get(treeKey).getSourceImage() as HTMLCanvasElement
     if (town) {
       this.textures.createCanvas(area.id,townCanvas.width,townCanvas.height)
+    } else if(preview){
+      this.textures.createCanvas(area.id,meadowCanvas.width,meadowCanvas.height)
     } else if (!this.textures.exists(area.id)) this.texture(area.id, 1320, 960, p => {
-      if(preview){greenleaf(p);markers(p)}
-      else paintMeadow(p)
+      paintMeadow(p)
       for (const { x, y, base } of area.props) {
         if(!preview && base)p.oval(x+4, y+3, base.width/2+5, base.height/2+3, '#35243547')
       }
@@ -179,6 +181,7 @@ export class TownScene extends Phaser.Scene {
       }
     })
     const background=this.add.image(0,0,area.id).setTint(area.tint??0xffffff).setDepth(-1000)
+    if(preview)background.setOrigin(0).setPosition(meadowCanvas.x,meadowCanvas.y)
     if(town){
       background.setOrigin(0).setPosition(townCanvas.x,townCanvas.y)
       for(const {labelCenter:[x,y]} of exits){
@@ -208,7 +211,7 @@ export class TownScene extends Phaser.Scene {
     this.ambient=reduced?undefined:atmosphere(this,area.id,this.scenery)
     if(this.ambient)this.mapObjects.push(this.ambient.layer)
     const ground=this.textures.get(area.id) as Phaser.Textures.CanvasTexture
-    const release=town ? silverhaven(this,ground,this.scenery,()=>this.revealScenery(this.walker.position)) : environment(this,area.id,ground,this.scenery,low)
+    const release=town ? silverhaven(this,ground,this.scenery,()=>this.revealScenery(this.walker.position)) : preview ? meadowHD(this,ground,this.scenery,()=>this.revealScenery(this.walker.position)) : environment(this,area.id,ground,this.scenery,low)
     this.releaseWorld=()=>{
       release?.()
       this.textures.remove(area.id)

@@ -27,7 +27,7 @@ export class Ground {
   constructor(bag=new Inventory()){this.bag=bag}
 
   drop(victim:Actor,random:()=>number) {
-    if(victim.alive || victim.type==='player' || !canStand(victim.position,maps.greenleaf_meadow))return
+    if(victim.alive || victim.type==='player' || !canStand(victim.position,maps[victim.field??'greenleaf_meadow']))return
     const expires=this.clock+lifetime
     const id=++this.serial
     const result=rollDrops(victim.type,random)
@@ -60,7 +60,7 @@ export class Ground {
 
   reachable(p:Pile,hero:Actor) {
     return hero.alive && distance(hero.position,p.position)<=pickupRange &&
-      clearSegment(hero.position,p.position,maps.greenleaf_meadow)
+      clearSegment(hero.position,p.position,maps[hero.field??'greenleaf_meadow'])
   }
 
   collect(p:Pile,hero:Actor,filter?:Supply):Receipt|undefined {

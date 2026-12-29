@@ -28,6 +28,7 @@ export const monsters = {
 
 export type State = 'idle' | 'wander' | 'chase' | 'attack' | 'return' | 'dead'
 export interface Actor {
+  field?: import('./maps.ts').Field
   id: string
   type: Species | 'player'
   faction: 'adventurer' | 'wild'
