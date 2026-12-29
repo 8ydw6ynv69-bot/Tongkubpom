@@ -78,3 +78,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07F.1 · Audio foundation
 
 [Original Web Audio voices and regional loops](docs/AUDIO.md) implemented. Physical Safari listening and performance checks remain open. Hold at 07F.1.
+
+## 07F.2 · World preview
+
+[Greenleaf and studio specification](docs/WORLD_ASSETS.md) ready for visual review. Hold all other map conversions until Game Owner approval.

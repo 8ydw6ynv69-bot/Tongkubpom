@@ -221,3 +221,7 @@ Integrated the supplied eight-direction atlas for bare Beginner locomotion and b
 - Five connected fields and configurable Base 60 / Job 40 curves.
 - Added six field populations, boss warnings, AUTO filters, GM spawns and five armor tiers.
 - Added Adventurer Guild quests with persistent objectives and transactional rewards.
+
+## 07F.2 · Greenleaf Meadow
+
+Added original procedural meadow and canopy art, soft tree shadows, monster canopy fading, optional world atlas data and active-map cleanup. No gameplay or save changes.

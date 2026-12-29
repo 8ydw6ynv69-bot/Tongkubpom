@@ -92,6 +92,10 @@ export function paintMeadow(p: Pixels) {
     const x=p.random(888)-444, y=bend(x)+p.random(38)-19
     p.rect(x,y,2+p.random(6),1+p.random(2),p.random(2)?'#fff1b186':'#b17f5769')
   }
+  markers(p)
+}
+
+export function markers(p:Pixels){
   // Stone trail markers at the edge of the sanctuary.
   for (const y of [-42,62]) {
     p.oval(-252,y,11,5,'#3c524777')

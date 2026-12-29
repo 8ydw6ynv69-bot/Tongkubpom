@@ -35,7 +35,9 @@ import { createCombat, type Combat } from '../simulation/combat.ts'
 import { distance } from '../simulation/entities.ts'
 import { type Kind } from '../simulation/town.ts'
 import { Pixels } from './pixels.ts'
-import { paintGround, paintMeadow, paintPortal } from './ground.ts'
+import { environment } from './environment.ts'
+import { greenleaf, crown } from './greenleaf.ts'
+import { markers, paintGround, paintMeadow, paintPortal } from './ground.ts'
 import { frames, paintProp } from './props.ts'
 import { paintHero } from './hero.ts'
 
@@ -47,9 +49,9 @@ import { facingFor } from '../character/pose.ts'
 class Scenery extends Phaser.GameObjects.Image {
   override willRender(camera: Phaser.Cameras.Scene2D.Camera) {
     const view = camera.worldView
-    const x = this.x - this.displayOriginX, y = this.y - this.displayOriginY
-    return x < view.right + 1 && x + this.width > view.left - 1 &&
-      y < view.bottom + 1 && y + this.height > view.top - 1 && super.willRender(camera)
+    const x = this.x - this.displayOriginX*this.scaleX, y = this.y - this.displayOriginY*this.scaleY
+    return x < view.right + 1 && x + this.displayWidth > view.left - 1 &&
+      y < view.bottom + 1 && y + this.displayHeight > view.top - 1 && super.willRender(camera)
   }
 }
 
@@ -138,36 +140,57 @@ export class TownScene extends Phaser.Scene {
 
   preload() { queueAtlas(this, novice,this.progression.job.profile.id) }
 
+  private releaseWorld?:()=>void
   private drawMap() {
     for (const image of this.mapObjects) {
       this.tweens.killTweensOf(image)
       image.destroy()
     }
+    for(const prop of this.scenery)prop.destroy()
+    this.releaseWorld?.()
     this.mapObjects.length = this.scenery.length = 0
     const area = maps[this.area]
     const town = area.id === 'silverhaven'
     document.querySelector('.location strong')!.textContent = area.title
     document.querySelector('.location small')!.textContent = area.label
-    const tree = this.textures.get('tree').getSourceImage() as HTMLCanvasElement
+    const preview=area.id==='greenleaf_meadow'
+    const treeKey=preview?'green-tree':'tree'
+    if(preview)this.texture(treeKey,160,196,p=>{
+      p.ctx.scale(2,2)
+      crown(p)
+    },172)
+    const tree = this.textures.get(treeKey).getSourceImage() as HTMLCanvasElement
     if (!this.textures.exists(area.id)) this.texture(area.id, 1320, 960, p => {
       if (town) paintGround(p)
+      else if(preview){greenleaf(p);markers(p)}
       else paintMeadow(p)
       for (const { x, y, base } of area.props) {
-        p.oval(x+4, y+3, base.width/2+5, base.height/2+3, '#35243547')
+        if(!preview)p.oval(x+4, y+3, base.width/2+5, base.height/2+3, '#35243547')
       }
       // Stamp the forest outside the walkable boundary from the same tree texture.
       for (let y=-400; y<=480; y+=44) for (let x=-620; x<=620; x+=48) {
         if (Math.abs(x)<479 && y>=-279 && y<390) continue
-        p.ctx.drawImage(tree, x-tree.width/2+p.random(10), y-frames.tree[1]+p.random(8))
+        p.ctx.drawImage(tree, x-40+p.random(10), y-frames.tree[1]+p.random(8),80,98)
       }
     })
     this.mapObjects.push(this.add.image(0,0,area.id).setTint(area.tint??0xffffff).setDepth(-1000))
     for (const { x, y, kind } of area.props) {
       if (!this.textures.exists(kind)) this.propTexture(kind)
-      const image = this.add.existing(new Scenery(this,x,y,kind)).setDepth(y)
+      const image = this.add.existing(new Scenery(this,x,y,preview?treeKey:kind)).setDepth(y)
       image.setDisplayOrigin(image.width / 2, frames[kind][1])
       this.scenery.push(image)
-      this.mapObjects.push(image)
+      if(preview){
+        image.setScale(.5).setDisplayOrigin(80,172)
+        this.mapObjects.push(groundShadow(this,84).setPosition(x+5,y+1))
+      }
+    }
+    const release=environment(this,area.id,this.textures.get(area.id) as Phaser.Textures.CanvasTexture,
+      this.scenery,this.display.density===1 || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        new URLSearchParams(location.search).get('vfx')==='low')
+    this.releaseWorld=()=>{
+      release?.()
+      this.textures.remove(area.id)
+      if(preview)this.textures.remove(treeKey)
     }
 
     for(const {at,to} of portals(this.area)){
@@ -666,6 +689,7 @@ export class TownScene extends Phaser.Scene {
     } else if (wasWalking) {
       this.save.flush()
     }
+    if (!walking && this.area==='greenleaf_meadow')this.revealScenery(next)
     if (!this.battle)this.player.setPosition(next.x,next.y)
     if (this.battle) {
       const {x,y}=this.battle.hero
@@ -712,12 +736,23 @@ export class TownScene extends Phaser.Scene {
     this.player.setPosition(next.x, next.y)
     if (next.y !== this.player.depth) this.player.setDepth(next.y)
 
-    // Reveal the character under tall scenery without changing collision geometry.
+    this.revealScenery(next)
+  }
+
+  private revealScenery(next:Point){
     for (const image of this.scenery) {
       const dy = image.y - next.y
-      const overlaps = dy > 0 && dy < image.displayOriginY &&
-        Math.abs(image.x - next.x) < image.width / 2 + (this.character ? 16 : 6)
-      image.alpha = overlaps ? 0.38 : 1
+      const overlaps = image.depth > next.y && dy >= 0 && dy < image.displayOriginY*image.scaleY &&
+        Math.abs(image.x - next.x) < image.displayWidth / 2 + (this.character ? 16 : 6)
+      let reveal=overlaps
+      if(this.area==='greenleaf_meadow' && this.fight && !reveal){
+        for(const {unit} of this.fight.slots){
+          const pos=unit.position
+          if(unit.alive && image.depth>pos.y && image.y>=pos.y && image.y-pos.y<image.displayHeight &&
+            Math.abs(image.x-pos.x)<image.displayWidth/2+16){reveal=true;break}
+        }
+      }
+      image.alpha = reveal ? 0.38 : 1
     }
   }
 }

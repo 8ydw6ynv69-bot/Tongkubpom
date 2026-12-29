@@ -102,7 +102,7 @@ export function registry(packs:readonly MonsterPack[],onError?:(id:Species)=>voi
 // Register only reviewed, shipped packs here.
 const registered=registry([],id=>console.warn('Invalid monster metadata',id))
 
-async function decode(url:string,signal:AbortSignal){
+export async function decode(url:string,signal:AbortSignal){
   const response=await fetch(url,{signal})
   check(response.ok)
   const image=new Image()
