@@ -1,3 +1,4 @@
+import {audio} from "../audio/audio.ts"
 import { quests,type QuestBook } from '../simulation/quests.ts'
 import { maps,type MapId } from '../simulation/maps.ts'
 import { monsters } from '../simulation/entities.ts'
@@ -48,11 +49,12 @@ export function guildHud(book:QuestBook,p:Progression,bag:Inventory,map:()=>MapI
   action.onclick=()=>{
     if(busy||action.disabled)return
     const index=select.selectedIndex,id=select.value
-    if(book.accept(id,map(),p)){save();render(index,'รับภารกิจแล้ว');return}
+    if(book.accept(id,map(),p)){audio.play('accept');save();render(index,'รับภารกิจแล้ว');return}
     const plan=book.plan(id,map(),p,bag)
     if(!plan)return render(index,'ตรวจสอบพื้นที่กระเป๋าและ Gold')
     busy=select.disabled=action.disabled=close.disabled=true
     write(plan,ok=>{
+      if(ok)audio.play('complete')
       busy=select.disabled=close.disabled=false
       render(index,ok?'รับรางวัลแล้ว':'บันทึกไม่สำเร็จ · ลองอีกครั้ง')
     })

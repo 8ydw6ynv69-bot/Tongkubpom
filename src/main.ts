@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {audio} from "./audio/audio.ts"
 import Phaser from 'phaser'
 import { openSettings } from './persistence.ts'
 import { TownScene } from './view/TownScene.ts'
@@ -55,6 +56,7 @@ async function start() {
     return preview(parent)
   }
   const settings = await openSettings(import.meta.env.GM_TEST ? 'fantasy-camp-gm' : 'fantasy-camp')
+  audio.install()
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
     parent,

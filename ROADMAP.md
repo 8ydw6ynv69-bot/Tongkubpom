@@ -74,3 +74,7 @@ Integrated [ART-010 Warrior](docs/CHARACTERS.md#warrior-male-lv10--art-010) as t
 ## Phase 07E.1 — Shared HD monster rendering
 
 [Monster registry, map lifecycle and ART-019 handoff](docs/MONSTER_ASSETS.md) prepared for 30 non-boss IDs and six regional bosses. Hold artwork integration for actual packages and confirm unmatched IDs before registration. Physical Safari performance review remains pending.
+
+## Phase 07F.1 · Audio foundation
+
+[Original Web Audio voices and regional loops](docs/AUDIO.md) implemented. Physical Safari listening and performance checks remain open. Hold at 07F.1.
